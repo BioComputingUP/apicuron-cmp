@@ -1,67 +1,51 @@
+import { EventSourcedAggregateRoot } from '@biocomputingup/nestjs-kurrent';
 import {
   OrcidPermissionGranted,
-  OrcidPermissionGrantedEventType,
   OrcidPermissionGrantedType,
   Permission,
 } from './events';
-import { FORWARDS, KurrentDBClient, START } from '@kurrent/kurrentdb-client';
 
-export class UserConsent {
-  private id: string;
-  private orcidId: string;
-  private grantedPermissions: Permission[] = [];
-  private lastUpdated: Date;
-  static revision: bigint;
-  static baseStream = 'usersconsent';
+export class UserConsentAggregate extends EventSourcedAggregateRoot {
+  static readonly baseStream = 'usersconsent';
 
-  static getStream(orcidId: string) {
+  static getStream(orcidId: string): string {
     return `${this.baseStream}-${orcidId}`;
   }
 
-  private constructor() {}
+  orcidId = '';
+  grantedPermissions: Permission[] = [];
+  lastUpdated?: Date;
 
-  applyConsentGrantedEvent(event: OrcidPermissionGranted) {
-    this.orcidId = event.orcidId;
-    if (!this.hasConsent(event.permission)) {
-      this.grantedPermissions.push(event.permission);
+  onOrcidConsentGrantedV1(event: { data: OrcidPermissionGranted }) {
+    this.orcidId = event.data.orcidId;
+    if (!this.hasConsent(event.data.permission)) {
+      this.grantedPermissions.push(event.data.permission);
     }
-    this.lastUpdated = event.timestamp;
+    this.lastUpdated = new Date(event.data.timestamp);
   }
 
-  static async loadAggregateFromEvents(
+  grantConsent(
     orcidId: string,
-    client: KurrentDBClient,
+    permission: Permission,
+    timestamp: Date = new Date(),
   ) {
-    const events = client.readStream<OrcidPermissionGrantedEventType>(
-      this.getStream(orcidId),
-      {
-        fromRevision: START,
-        direction: FORWARDS,
-      },
-    );
-    const aggregate = new UserConsent();
-    for await (const { event } of events) {
-      if (event?.type != OrcidPermissionGrantedType) {
-        continue;
-      }
-      const data = event.data;
-      const revision = event?.revision;
-      if (!data || !revision) {
-        throw new Error('Event data or revision is undefined');
-      }
-      this.revision = revision;
-      aggregate.applyConsentGrantedEvent(data);
+    if (this.hasConsent(permission)) {
+      return;
     }
-    return aggregate;
+    this.applyEvent({
+      type: OrcidPermissionGrantedType,
+      data: {
+        orcidId,
+        permission,
+        timestamp,
+      },
+    });
   }
-
-  applyEvents() {}
 
   hasConsent(permission: Permission): boolean {
-    const index = this.grantedPermissions.findIndex(
+    return this.grantedPermissions.some(
       (perm) => perm.identifier === permission.identifier,
     );
-    return index !== -1;
   }
 
   getPermissions(): Permission[] {

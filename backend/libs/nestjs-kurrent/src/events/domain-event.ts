@@ -1,0 +1,94 @@
+import {
+  JSONEventType,
+  JSONType,
+  ResolvedEvent,
+  jsonEvent,
+  EventData,
+} from '@kurrent/kurrentdb-client';
+
+/**
+ * Domain Event representing an event before it is persisted to a stream (To-Be-Appended).
+ */
+export interface DomainEvent<
+  Type extends string = string,
+  Data extends JSONType = JSONType,
+  Metadata extends JSONType = JSONType,
+> {
+  type: Type;
+  data: Data;
+  metadata?: Metadata;
+}
+
+/**
+ * Recorded Event representing an event read from a KurrentDB stream.
+ */
+export interface RecordedEvent<
+  Type extends string = string,
+  Data extends JSONType = JSONType,
+  Metadata extends JSONType = JSONType,
+> {
+  type: Type;
+  data: Data;
+  metadata?: Metadata;
+  streamId: string;
+  revision: bigint;
+  position?: bigint;
+  created: Date;
+}
+
+/**
+ * Converts a DomainEvent into KurrentDB's jsonEvent structure.
+ */
+export function toKurrentJsonEvent<
+  Type extends string = string,
+  Data extends JSONType = JSONType,
+  Metadata extends JSONType = JSONType,
+>(
+  event: DomainEvent<Type, Data, Metadata>,
+): EventData<JSONEventType<Type, Data, Metadata>> {
+  return jsonEvent({
+    type: event.type,
+    data: event.data,
+    metadata: event.metadata,
+  }) as EventData<JSONEventType<Type, Data, Metadata>>;
+}
+
+/**
+ * Converts a KurrentDB ResolvedEvent into a strongly typed RecordedEvent.
+ */
+export function toRecordedEvent<
+  Type extends string = string,
+  Data extends JSONType = JSONType,
+  Metadata extends JSONType = JSONType,
+>(
+  resolvedEvent: ResolvedEvent<JSONEventType<Type, Data, Metadata>>,
+): RecordedEvent<Type, Data, Metadata> | null {
+  const event = resolvedEvent.event;
+  if (!event) {
+    return null;
+  }
+
+  let createdDate = new Date();
+  if (event.created) {
+    if (event.created instanceof Date) {
+      createdDate = event.created;
+    } else if (
+      typeof event.created === 'number' ||
+      typeof event.created === 'string'
+    ) {
+      createdDate = new Date(event.created);
+    } else if (typeof event.created === 'bigint') {
+      createdDate = new Date(Number(event.created / 10000n));
+    }
+  }
+
+  return {
+    type: event.type,
+    data: event.data as Data,
+    metadata: event.metadata as Metadata,
+    streamId: event.streamId,
+    revision: event.revision,
+    position: resolvedEvent.commitPosition,
+    created: createdDate,
+  };
+}
