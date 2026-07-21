@@ -33,7 +33,8 @@ describe('Event Type & Instance Management', () => {
     const jsonEvt = toKurrentJsonEvent(domainEvt);
     expect(jsonEvt.type).toBe('PermissionGranted');
     expect(jsonEvt.data).toEqual({ orcidId: '0000-0001', permission: 'read' });
-    expect(jsonEvt.metadata).toEqual({ correlationId: 'corr-123' });
+    expect(jsonEvt.metadata).toMatchObject({ correlationId: 'corr-123' });
+    expect(jsonEvt.metadata).toHaveProperty('timestamp');
   });
 
   it('should convert ResolvedEvent from KurrentDB to RecordedEvent', () => {

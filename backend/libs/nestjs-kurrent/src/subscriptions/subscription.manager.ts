@@ -17,10 +17,16 @@ import { NestjsKurrentService } from '../nestjs-kurrent.service';
 import { PROJECTION_METADATA, ProjectionOptions, IProjection } from '../projections/projection.decorator';
 import { REACTOR_METADATA, ReactorOptions, IReactor } from '../reactors/reactor.decorator';
 import { ICheckpointStore, InMemoryCheckpointStore } from '../projections/checkpoint-store';
-import { toRecordedEvent } from '../events/domain-event';
+import { RecordedEvent, toRecordedEvent } from '../events/domain-event';
+import { UpcasterChain } from '../upcasting/upcaster';
 import { Subject, takeUntil, from, concatMap } from 'rxjs';
 
 export const CheckpointStoreToken = Symbol('CheckpointStoreToken');
+export const UpcasterChainToken = Symbol('UpcasterChainToken');
+
+export interface DeadLetterHandler {
+  onDeadLetter(event: RecordedEvent, error: Error, handlerName: string): Promise<void>;
+}
 
 @Injectable()
 export class KurrentSubscriptionManager implements OnModuleInit, OnModuleDestroy {
@@ -35,9 +41,12 @@ export class KurrentSubscriptionManager implements OnModuleInit, OnModuleDestroy
     @Optional()
     @Inject(CheckpointStoreToken)
     private readonly checkpointStore: ICheckpointStore = new InMemoryCheckpointStore(),
+    @Optional()
+    @Inject(UpcasterChainToken)
+    private readonly upcasterChain: UpcasterChain = new UpcasterChain(),
   ) {}
 
-  async onModuleInit(): Promise<void> {
+  onModuleInit(): void {
     this.discoverHandlers();
     this.startSubscriptions();
   }
@@ -129,24 +138,34 @@ export class KurrentSubscriptionManager implements OnModuleInit, OnModuleDestroy
     streamName: string,
     resolved: ResolvedEvent<JSONEventType>,
   ): Promise<void> {
-    const recorded = toRecordedEvent(resolved);
-    if (!recorded) {
+    const rawRecorded = toRecordedEvent(resolved);
+    if (!rawRecorded) {
       return;
     }
+
+    // Apply upcasters
+    const recorded = this.upcasterChain.upcast(rawRecorded);
+    const checkpointPosition = recorded.position ?? recorded.revision;
 
     // Process Projections
     const streamProjections = this.projections.get(streamName) ?? [];
     for (const { instance, options } of streamProjections) {
       const lastCheckpoint = await this.checkpointStore.getCheckpoint(options.name);
-      if (lastCheckpoint !== null && recorded.revision <= lastCheckpoint) {
+      if (lastCheckpoint !== null && checkpointPosition <= lastCheckpoint) {
         continue; // Skip already processed event
       }
 
       try {
         await instance.handle(recorded);
-        await this.checkpointStore.storeCheckpoint(options.name, recorded.revision);
+        await this.checkpointStore.storeCheckpoint(options.name, checkpointPosition);
       } catch (err) {
-        this.logger.error(`Projection '${options.name}' failed to process event revision ${recorded.revision}:`, err);
+        const error = err instanceof Error ? err : new Error(String(err));
+        const strategy = options.errorStrategy ?? 'retry';
+        this.logger.error(`Projection '${options.name}' failed to process event position ${checkpointPosition} (Strategy: ${strategy}):`, error);
+
+        if (strategy === 'skip' || strategy === 'dead-letter') {
+          await this.checkpointStore.storeCheckpoint(options.name, checkpointPosition);
+        }
       }
     }
 
@@ -154,15 +173,21 @@ export class KurrentSubscriptionManager implements OnModuleInit, OnModuleDestroy
     const streamReactors = this.reactors.get(streamName) ?? [];
     for (const { instance, options } of streamReactors) {
       const lastCheckpoint = await this.checkpointStore.getCheckpoint(options.name);
-      if (lastCheckpoint !== null && recorded.revision <= lastCheckpoint) {
+      if (lastCheckpoint !== null && checkpointPosition <= lastCheckpoint) {
         continue; // Skip already processed event
       }
 
       try {
         await instance.react(recorded);
-        await this.checkpointStore.storeCheckpoint(options.name, recorded.revision);
+        await this.checkpointStore.storeCheckpoint(options.name, checkpointPosition);
       } catch (err) {
-        this.logger.error(`Reactor '${options.name}' failed to react to event revision ${recorded.revision}:`, err);
+        const error = err instanceof Error ? err : new Error(String(err));
+        const strategy = options.errorStrategy ?? 'retry';
+        this.logger.error(`Reactor '${options.name}' failed to react to event position ${checkpointPosition} (Strategy: ${strategy}):`, error);
+
+        if (strategy === 'skip' || strategy === 'dead-letter') {
+          await this.checkpointStore.storeCheckpoint(options.name, checkpointPosition);
+        }
       }
     }
   }

@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import {
   AppendStreamState,
   FORWARDS,
@@ -8,13 +8,25 @@ import {
   WrongExpectedVersionError,
 } from '@kurrent/kurrentdb-client';
 import { NestjsKurrentService } from '../nestjs-kurrent.service';
-import { DomainEvent, RecordedEvent, toKurrentJsonEvent, toRecordedEvent } from '../events/domain-event';
+import {
+  DomainEvent,
+  RecordedEvent,
+  toKurrentJsonEvent,
+  toRecordedEvent,
+} from '../events/domain-event';
 import { Decider } from '../decider/decider';
 import { EventSourcedAggregateRoot } from '../aggregate/event-sourced-aggregate-root';
+import { UpcasterChain } from '../upcasting/upcaster';
+import { ISnapshotStore } from '../snapshot/snapshot-store';
+import { UpcasterChainToken } from '../subscriptions/subscription.manager';
+
+export const SnapshotStoreToken = Symbol('SnapshotStoreToken');
 
 export class ConcurrencyException extends Error {
   constructor(streamId: string, expectedRevision: bigint, cause?: Error) {
-    super(`Concurrency conflict on stream '${streamId}'. Expected revision: ${expectedRevision}`);
+    super(
+      `Concurrency conflict on stream '${streamId}'. Expected revision: ${expectedRevision}`,
+    );
     this.name = 'ConcurrencyException';
     this.cause = cause;
   }
@@ -24,26 +36,38 @@ export class ConcurrencyException extends Error {
 export class EventSourcedRepository {
   private readonly logger = new Logger(EventSourcedRepository.name);
 
-  constructor(private readonly kurrentService: NestjsKurrentService) {}
+  constructor(
+    private readonly kurrentService: NestjsKurrentService,
+    @Optional()
+    @Inject(UpcasterChainToken)
+    private readonly upcasterChain: UpcasterChain = new UpcasterChain(),
+    @Optional()
+    @Inject(SnapshotStoreToken)
+    private readonly snapshotStore?: ISnapshotStore,
+  ) {}
 
   /**
-   * Reads recorded events from a KurrentDB stream.
+   * Reads recorded events from a KurrentDB stream, applying registered upcasters.
    */
-  async readStream(streamId: string): Promise<{ events: RecordedEvent[]; revision: bigint }> {
+  async readStream(
+    streamId: string,
+    fromRevision: bigint | typeof START = START,
+  ): Promise<{ events: RecordedEvent[]; revision: bigint }> {
     const recordedEvents: RecordedEvent[] = [];
     let lastRevision: bigint = -1n;
 
     try {
       const events = this.kurrentService.client.readStream(streamId, {
-        fromRevision: START,
+        fromRevision,
         direction: FORWARDS,
       });
 
       for await (const resolved of events) {
-        const recorded = toRecordedEvent(resolved);
-        if (recorded) {
-          recordedEvents.push(recorded);
-          lastRevision = recorded.revision;
+        const rawRecorded = toRecordedEvent(resolved);
+        if (rawRecorded) {
+          const upcasted = this.upcasterChain.upcast(rawRecorded);
+          recordedEvents.push(upcasted);
+          lastRevision = upcasted.revision;
         }
       }
     } catch (error) {
@@ -64,6 +88,22 @@ export class EventSourcedRepository {
     streamId: string,
   ): Promise<T> {
     const aggregate = new aggregateType();
+
+    if (this.snapshotStore) {
+      const snapshot = await this.snapshotStore.getSnapshot(streamId);
+      if (snapshot) {
+        Object.assign(aggregate, snapshot.state);
+        aggregate.version = snapshot.revision;
+        const fromRev = snapshot.revision + 1n;
+        const { events, revision } = await this.readStream(streamId, fromRev);
+        if (events.length > 0) {
+          aggregate.loadFromHistory(events);
+          aggregate.version = revision;
+        }
+        return aggregate;
+      }
+    }
+
     const { events, revision } = await this.readStream(streamId);
     aggregate.loadFromHistory(events);
     aggregate.version = revision;
@@ -76,6 +116,7 @@ export class EventSourcedRepository {
   async saveAggregate<T extends EventSourcedAggregateRoot>(
     aggregate: T,
     streamId: string,
+    snapshotThreshold?: number,
   ): Promise<DomainEvent[]> {
     const uncommitted = aggregate.getUncommittedDomainEvents();
     if (uncommitted.length === 0) {
@@ -99,6 +140,17 @@ export class EventSourcedRepository {
     }
 
     aggregate.commitDomainEvents();
+
+    // Take snapshot if configured
+    if (this.snapshotStore && snapshotThreshold && aggregate.version > 0n) {
+      await this.snapshotStore.saveSnapshot({
+        streamId,
+        revision: aggregate.version,
+        state: { ...aggregate },
+        timestamp: new Date(),
+      });
+    }
+
     return uncommitted;
   }
 
@@ -110,7 +162,8 @@ export class EventSourcedRepository {
     decider: Decider<State, Command, Event>,
     command: Command,
   ): Promise<{ events: Event[]; revision: bigint }> {
-    const { events: recordedEvents, revision } = await this.readStream(streamId);
+    const { events: recordedEvents, revision } =
+      await this.readStream(streamId);
 
     // Evolve state
     let state = decider.initialState();
@@ -120,13 +173,16 @@ export class EventSourcedRepository {
 
     // Evaluate decision
     const decisionResult = decider.decide(command, state);
-    const newEvents = Array.isArray(decisionResult) ? decisionResult : [decisionResult];
+    const newEvents = Array.isArray(decisionResult)
+      ? decisionResult
+      : [decisionResult];
 
     if (newEvents.length === 0) {
       return { events: [], revision };
     }
 
-    const expectedState: AppendStreamState = revision === -1n ? NO_STREAM : revision;
+    const expectedState: AppendStreamState =
+      revision === -1n ? NO_STREAM : revision;
     const kurrentEvents = newEvents.map((e) => toKurrentJsonEvent(e));
 
     try {

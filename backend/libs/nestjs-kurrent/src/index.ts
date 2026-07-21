@@ -9,3 +9,5 @@ export * from './repository';
 export * from './projections';
 export * from './reactors';
 export * from './subscriptions';
+export * from './upcasting';
+export * from './snapshot';

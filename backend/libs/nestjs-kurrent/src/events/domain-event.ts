@@ -5,6 +5,7 @@ import {
   jsonEvent,
   EventData,
 } from '@kurrent/kurrentdb-client';
+import { EventContext } from './event-context';
 
 /**
  * Domain Event representing an event before it is persisted to a stream (To-Be-Appended).
@@ -37,19 +38,32 @@ export interface RecordedEvent<
 }
 
 /**
- * Converts a DomainEvent into KurrentDB's jsonEvent structure.
+ * Converts a DomainEvent into KurrentDB's jsonEvent structure, injecting tracing context.
  */
 export function toKurrentJsonEvent<
   Type extends string = string,
   Data extends JSONType = JSONType,
   Metadata extends JSONType = JSONType,
->(
-  event: DomainEvent<Type, Data, Metadata>,
-): EventData<JSONEventType<Type, Data, Metadata>> {
+>(event: DomainEvent<Type, Data, Metadata>): EventData<JSONEventType<Type, Data, Metadata>> {
+  const metadata: Record<string, unknown> = {
+    timestamp: new Date().toISOString(),
+  };
+
+  const context = EventContext.current();
+  if (context) {
+    if (context.correlationId) metadata.correlationId = context.correlationId;
+    if (context.causationId) metadata.causationId = context.causationId;
+    if (context.userId) metadata.userId = context.userId;
+  }
+
+  if (event.metadata && typeof event.metadata === 'object') {
+    Object.assign(metadata, event.metadata);
+  }
+
   return jsonEvent({
     type: event.type,
     data: event.data,
-    metadata: event.metadata,
+    metadata: metadata as Metadata,
   }) as EventData<JSONEventType<Type, Data, Metadata>>;
 }
 
@@ -83,7 +97,7 @@ export function toRecordedEvent<
   }
 
   return {
-    type: event.type,
+    type: event.type as Type,
     data: event.data as Data,
     metadata: event.metadata as Metadata,
     streamId: event.streamId,
