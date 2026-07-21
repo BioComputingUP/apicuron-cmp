@@ -1,9 +1,12 @@
 import { AggregateRoot } from '@nestjs/cqrs';
-import { DomainEvent, RecordedEvent } from '../events/domain-event';
+import {
+  DomainEvent,
+  isRecordedEvent,
+  RecordedEvent,
+} from '../events/domain-event';
 
 export abstract class EventSourcedAggregateRoot extends AggregateRoot {
   private _version: bigint = -1n;
-  private _uncommittedEvents: DomainEvent[] = [];
 
   get version(): bigint {
     return this._version;
@@ -14,31 +17,44 @@ export abstract class EventSourcedAggregateRoot extends AggregateRoot {
   }
 
   /**
-   * Applies an event to the aggregate.
-   * If isNew is true (default when executing commands), it pushes to uncommitted events.
+   * Overrides @nestjs/cqrs getEventName to support plain DomainEvents with a .type property
+   * as well as class-based event instances.
    */
-  applyEvent(event: DomainEvent | RecordedEvent, isNew = true): void {
-    if ('revision' in event) {
-      this._version = event.revision;
+  protected override getEventName(event: any): string {
+    const name = super.getEventName(event);
+
+    // If base @nestjs/cqrs identified a POJO (constructor name === 'Object'),
+    // extract its domain event .type property.
+    if (
+      name === 'Object' &&
+      typeof (event as Record<string, unknown>)?.type === 'string'
+    ) {
+      return (event as { type: string }).type;
     }
 
-    // Invoke state handler method if defined (e.g. onOrcidConsentGranted)
-    const handlerName = `on${event.type}`;
-    if (typeof (this as any)[handlerName] === 'function') {
-      (this as any)[handlerName](event);
-    }
-
-    if (isNew) {
-      this._uncommittedEvents.push(event as DomainEvent);
-      // Also call nestjs/cqrs super.apply if needed
-      super.apply(event);
-    }
+    // Otherwise, return the class constructor name
+    return name;
   }
 
   /**
-   * Rehydrates aggregate state from recorded event stream.
+   * Applies an event to the aggregate.
+   * Updates version if revision is present and delegates to super.apply() to handle state mutation
+   * (invoking on<Type> method) and uncommitted event tracking.
    */
-  loadFromHistory(events: RecordedEvent[]): void {
+  applyEvent(event: DomainEvent | RecordedEvent, isNew = true): void {
+    if (isRecordedEvent(event)) {
+      this._version = event.revision;
+    }
+
+    // super.apply calls handler (on<Type>) and handles uncommitted event tracking:
+    // isFromHistory = !isNew
+    super.apply(event, !isNew);
+  }
+
+  /**
+   * Rehydrates aggregate state from recorded event stream history.
+   */
+  override loadFromHistory(events: RecordedEvent[]): void {
     for (const event of events) {
       this.applyEvent(event, false);
     }
@@ -48,14 +64,13 @@ export abstract class EventSourcedAggregateRoot extends AggregateRoot {
    * Retrieves all uncommitted domain events.
    */
   getUncommittedDomainEvents(): DomainEvent[] {
-    return [...this._uncommittedEvents];
+    return this.getUncommittedEvents() as DomainEvent[];
   }
 
   /**
-   * Clears uncommitted events after successful persistence.
+   * Clears uncommitted events after successful persistence and triggers NestJS CQRS event publishing.
    */
   commitDomainEvents(): void {
-    this._uncommittedEvents = [];
     super.commit();
   }
 }

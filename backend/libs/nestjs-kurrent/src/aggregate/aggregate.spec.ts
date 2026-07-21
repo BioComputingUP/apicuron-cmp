@@ -1,16 +1,14 @@
 import { EventSourcedAggregateRoot } from './event-sourced-aggregate-root';
 import { DomainEvent, RecordedEvent } from '../events/domain-event';
-
+export type ConsentGrantedEvent = DomainEvent<
+  'ConsentGranted',
+  { orcidId: string; permission: string }
+>;
 class TestUserConsentAggregate extends EventSourcedAggregateRoot {
   orcidId = '';
   permissions: string[] = [];
 
-  onConsentGranted(
-    event: DomainEvent<
-      'ConsentGranted',
-      { orcidId: string; permission: string }
-    >,
-  ) {
+  onConsentGranted(event: ConsentGrantedEvent) {
     this.orcidId = event.data.orcidId;
     if (!this.permissions.includes(event.data.permission)) {
       this.permissions.push(event.data.permission);
@@ -21,10 +19,11 @@ class TestUserConsentAggregate extends EventSourcedAggregateRoot {
     if (this.permissions.includes(permission)) {
       return;
     }
-    this.applyEvent({
+    const eventInstance: ConsentGrantedEvent = {
       type: 'ConsentGranted',
       data: { orcidId, permission },
-    });
+    };
+    this.applyEvent(eventInstance);
   }
 }
 
@@ -70,5 +69,29 @@ describe('EventSourcedAggregateRoot', () => {
 
     aggregate.commitDomainEvents();
     expect(aggregate.getUncommittedDomainEvents()).toHaveLength(0);
+  });
+
+  it('should call event handler exactly once per event applied', () => {
+    const aggregate = new TestUserConsentAggregate();
+    const spy = jest.spyOn(aggregate, 'onConsentGranted');
+
+    aggregate.grantConsent('0000-0001', 'admin');
+
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should be fully compatible with native @nestjs/cqrs getUncommittedEvents and commit', () => {
+    const aggregate = new TestUserConsentAggregate();
+    aggregate.grantConsent('0000-0001', 'admin');
+
+    expect(aggregate.getUncommittedEvents()).toEqual([
+      {
+        type: 'ConsentGranted',
+        data: { orcidId: '0000-0001', permission: 'admin' },
+      },
+    ]);
+
+    aggregate.commit();
+    expect(aggregate.getUncommittedEvents()).toHaveLength(0);
   });
 });

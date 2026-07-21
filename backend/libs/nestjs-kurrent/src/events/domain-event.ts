@@ -44,7 +44,9 @@ export function toKurrentJsonEvent<
   Type extends string = string,
   Data extends JSONType = JSONType,
   Metadata extends JSONType = JSONType,
->(event: DomainEvent<Type, Data, Metadata>): EventData<JSONEventType<Type, Data, Metadata>> {
+>(
+  event: DomainEvent<Type, Data, Metadata>,
+): EventData<JSONEventType<Type, Data, Metadata>> {
   const metadata: Record<string, unknown> = {
     timestamp: new Date().toISOString(),
   };
@@ -97,7 +99,7 @@ export function toRecordedEvent<
   }
 
   return {
-    type: event.type as Type,
+    type: event.type,
     data: event.data as Data,
     metadata: event.metadata as Metadata,
     streamId: event.streamId,
@@ -105,4 +107,17 @@ export function toRecordedEvent<
     position: resolvedEvent.commitPosition,
     created: createdDate,
   };
+}
+
+// Utils
+
+/**
+ *
+ * @param event A DomainEvent (to be appended "new") or RecordedEvent (already recorded, "!new")
+ * @returns if the event is a recordedEvent
+ */
+export function isRecordedEvent(
+  event: DomainEvent | RecordedEvent,
+): event is RecordedEvent {
+  return 'revision' in event;
 }
