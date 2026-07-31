@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { RecordedEvent } from '../events/domain-event';
-import { ErrorStrategy } from '../projections/projection.decorator';
+import { ErrorStrategy } from '../util/error-strategy';
 
 export const REACTOR_METADATA = Symbol('REACTOR_METADATA');
 

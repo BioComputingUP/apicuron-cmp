@@ -1,7 +1,7 @@
 import {
   EventSourcedRepository,
-  ConcurrencyException,
 } from './event-sourced-repository';
+import { ConcurrencyException } from '../errors/concurrency-exception';
 import { EventSourcedAggregateRoot } from '../aggregate/event-sourced-aggregate-root';
 import { Decider } from '../decider/decider';
 import {

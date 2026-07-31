@@ -19,18 +19,9 @@ import { EventSourcedAggregateRoot } from '../aggregate/event-sourced-aggregate-
 import { UpcasterChain } from '../upcasting/upcaster';
 import { ISnapshotStore } from '../snapshot/snapshot-store';
 import { UpcasterChainToken } from '../subscriptions/subscription.manager';
+import { ConcurrencyException } from '../errors/concurrency-exception';
 
 export const SnapshotStoreToken = Symbol('SnapshotStoreToken');
-
-export class ConcurrencyException extends Error {
-  constructor(streamId: string, expectedRevision: bigint, cause?: Error) {
-    super(
-      `Concurrency conflict on stream '${streamId}'. Expected revision: ${expectedRevision}`,
-    );
-    this.name = 'ConcurrencyException';
-    this.cause = cause;
-  }
-}
 
 @Injectable()
 export class EventSourcedRepository {
