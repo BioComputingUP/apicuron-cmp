@@ -35,6 +35,11 @@ We have implemented a comprehensive set of Event Sourcing abstractions for `libs
 
 ### 7. Automated Catch-Up Subscriptions (`libs/nestjs-kurrent/src/subscriptions/`)
 - **`KurrentSubscriptionManager`**: Discovers `@Projection` and `@Reactor` providers across NestJS modules using `ModulesContainer`, maintains catch-up subscriptions to streams, and routes events with checkpointing and error handling.
+  - **Resilience and Optimization Fixes**: 
+    - Optimized stream `fromRevision` by intelligently querying the `CheckpointStore` for the minimum required position.
+    - Added resilient auto-reconnects to `subscribeToStream` via RxJS `defer` and `retry`.
+    - Fixed error handling to correctly pause and retry (or route to a `DeadLetterHandler`) when a projection or reactor throws an error, preventing silent data loss.
+    - Implemented checkpoint batching configuration (`SubscriptionManagerOptions`) to reduce database load.
 
 ### 8. Application Refactoring (`src/consent-manager`)
 - Created `UserConsentDecider` in `src/consent-manager/user-consent.decider.ts`.

@@ -30,10 +30,16 @@ import {
 } from '../projections/checkpoint-store';
 import { RecordedEvent, toRecordedEvent } from '../events/domain-event';
 import { UpcasterChain } from '../upcasting/upcaster';
-import { Subject, takeUntil, from, concatMap } from 'rxjs';
+import { Subject, takeUntil, from, concatMap, defer, retry } from 'rxjs';
 
 export const CheckpointStoreToken = Symbol('CheckpointStoreToken');
 export const UpcasterChainToken = Symbol('UpcasterChainToken');
+export const DeadLetterHandlerToken = Symbol('DeadLetterHandlerToken');
+export const SubscriptionManagerOptionsToken = Symbol('SubscriptionManagerOptionsToken');
+
+export interface SubscriptionManagerOptions {
+  checkpointBatchSize?: number;
+}
 
 export interface DeadLetterHandler {
   onDeadLetter(
@@ -57,6 +63,10 @@ export class KurrentSubscriptionManager
     string,
     { instance: IReactor; options: ReactorOptions }[]
   >();
+  private readonly pendingCheckpoints = new Map<
+    string,
+    { position: bigint; count: number }
+  >();
 
   constructor(
     private readonly modulesContainer: ModulesContainer,
@@ -67,6 +77,12 @@ export class KurrentSubscriptionManager
     @Optional()
     @Inject(UpcasterChainToken)
     private readonly upcasterChain: UpcasterChain = new UpcasterChain(),
+    @Optional()
+    @Inject(DeadLetterHandlerToken)
+    private readonly deadLetterHandler: DeadLetterHandler | null = null,
+    @Optional()
+    @Inject(SubscriptionManagerOptionsToken)
+    private readonly options: SubscriptionManagerOptions = {},
   ) {}
 
   onModuleInit(): void {
@@ -74,9 +90,37 @@ export class KurrentSubscriptionManager
     this.startSubscriptions();
   }
 
-  onModuleDestroy(): void {
+  async onModuleDestroy(): Promise<void> {
     this.destroy$.next();
     this.destroy$.complete();
+    await this.flushAllCheckpoints();
+  }
+
+  private async flushAllCheckpoints(): Promise<void> {
+    for (const [handlerName, pending] of this.pendingCheckpoints.entries()) {
+      await this.checkpointStore.storeCheckpoint(handlerName, pending.position);
+    }
+    this.pendingCheckpoints.clear();
+  }
+
+  private async commitCheckpoint(
+    handlerName: string,
+    position: bigint,
+  ): Promise<void> {
+    const batchSize = this.options?.checkpointBatchSize ?? 1;
+    const pending = this.pendingCheckpoints.get(handlerName) ?? {
+      position,
+      count: 0,
+    };
+    pending.position = position;
+    pending.count += 1;
+
+    if (pending.count >= batchSize) {
+      await this.checkpointStore.storeCheckpoint(handlerName, position);
+      this.pendingCheckpoints.delete(handlerName);
+    } else {
+      this.pendingCheckpoints.set(handlerName, pending);
+    }
   }
 
   /**
@@ -144,44 +188,63 @@ export class KurrentSubscriptionManager
   }
 
   private subscribeToStream(streamName: string): void {
-    try {
-      const subscription = this.kurrentService.client.subscribeToStream(
-        streamName,
-        {
-          fromRevision: START,
-          resolveLinkTos: true,
-        },
-      );
-
-      this.logger.log(
-        `Established catch-up subscription for stream '${streamName}'`,
-      );
-
-      from(subscription)
-        .pipe(
-          concatMap(
-            async (
-              resolved: ResolvedEvent<JSONEventType | BinaryEventType>,
-            ) => {
-              await this.processResolvedEvent(
-                streamName,
-                resolved as ResolvedEvent<JSONEventType>,
-              );
-            },
+    defer(() => from(this.createStreamSubscription(streamName)))
+      .pipe(
+        concatMap((subscription) =>
+          from(subscription).pipe(
+            concatMap(
+              async (
+                resolved: ResolvedEvent<JSONEventType | BinaryEventType>,
+              ) => {
+                await this.processResolvedEvent(
+                  streamName,
+                  resolved as ResolvedEvent<JSONEventType>,
+                );
+              },
+            ),
           ),
-          takeUntil(this.destroy$),
-        )
-        .subscribe({
-          error: (err) => {
-            this.logger.error(
-              `Error in subscription to stream '${streamName}':`,
-              err,
-            );
-          },
-        });
-    } catch (err) {
-      this.logger.error(`Failed to subscribe to stream '${streamName}':`, err);
+        ),
+        retry({ delay: 3000 }),
+        takeUntil(this.destroy$),
+      )
+      .subscribe({
+        error: (err) => {
+          this.logger.error(
+            `Fatal error in subscription to stream '${streamName}':`,
+            err,
+          );
+        },
+      });
+  }
+
+  private async createStreamSubscription(streamName: string) {
+    const streamProjections = this.projections.get(streamName) ?? [];
+    const streamReactors = this.reactors.get(streamName) ?? [];
+
+    let minRevision: bigint | undefined = undefined;
+
+    for (const { options } of [...streamProjections, ...streamReactors]) {
+      const checkpoint = await this.checkpointStore.getCheckpoint(options.name);
+      if (checkpoint !== null) {
+        if (minRevision === undefined || checkpoint < minRevision) {
+          minRevision = checkpoint;
+        }
+      } else {
+        minRevision = undefined;
+        break;
+      }
     }
+
+    const fromRevision = minRevision !== undefined ? minRevision : START;
+
+    this.logger.log(
+      `Establishing catch-up subscription for stream '${streamName}' from revision ${fromRevision}`,
+    );
+
+    return this.kurrentService.client.subscribeToStream(streamName, {
+      fromRevision,
+      resolveLinkTos: true,
+    });
   }
 
   private async processResolvedEvent(
@@ -209,10 +272,7 @@ export class KurrentSubscriptionManager
 
       try {
         await instance.handle(recorded);
-        await this.checkpointStore.storeCheckpoint(
-          options.name,
-          checkpointPosition,
-        );
+        await this.commitCheckpoint(options.name, checkpointPosition);
       } catch (err) {
         const error = err instanceof Error ? err : new Error(String(err));
         const strategy = options.errorStrategy ?? 'retry';
@@ -221,11 +281,19 @@ export class KurrentSubscriptionManager
           error,
         );
 
-        if (strategy === 'skip' || strategy === 'dead-letter') {
-          await this.checkpointStore.storeCheckpoint(
-            options.name,
-            checkpointPosition,
-          );
+        if (strategy === 'dead-letter') {
+          if (this.deadLetterHandler) {
+            await this.deadLetterHandler.onDeadLetter(
+              recorded,
+              error,
+              options.name,
+            );
+          }
+          await this.commitCheckpoint(options.name, checkpointPosition);
+        } else if (strategy === 'skip') {
+          await this.commitCheckpoint(options.name, checkpointPosition);
+        } else {
+          throw error;
         }
       }
     }
@@ -242,10 +310,7 @@ export class KurrentSubscriptionManager
 
       try {
         await instance.react(recorded);
-        await this.checkpointStore.storeCheckpoint(
-          options.name,
-          checkpointPosition,
-        );
+        await this.commitCheckpoint(options.name, checkpointPosition);
       } catch (err) {
         const error = err instanceof Error ? err : new Error(String(err));
         const strategy = options.errorStrategy ?? 'retry';
@@ -254,11 +319,19 @@ export class KurrentSubscriptionManager
           error,
         );
 
-        if (strategy === 'skip' || strategy === 'dead-letter') {
-          await this.checkpointStore.storeCheckpoint(
-            options.name,
-            checkpointPosition,
-          );
+        if (strategy === 'dead-letter') {
+          if (this.deadLetterHandler) {
+            await this.deadLetterHandler.onDeadLetter(
+              recorded,
+              error,
+              options.name,
+            );
+          }
+          await this.commitCheckpoint(options.name, checkpointPosition);
+        } else if (strategy === 'skip') {
+          await this.commitCheckpoint(options.name, checkpointPosition);
+        } else {
+          throw error;
         }
       }
     }
