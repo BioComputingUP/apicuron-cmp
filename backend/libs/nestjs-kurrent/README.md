@@ -12,7 +12,67 @@ When configuring your subscriptions, it is vital to select the correct error str
 
 ---
 
-## Walkthrough: Using the Library
+## Rapid Development with `defineModel` (Recommended)
+
+For developers familiar with MVC and Redux Toolkit, `defineModel` provides a simple way to build event-sourced services without CQRS boilerplate. It auto-generates the pure `Decider` and an injectable NestJS `Service`.
+
+### 1. Define Your Model
+```typescript
+import { defineModel, defineEvent } from '@app/nestjs-kurrent';
+
+// Define Events
+export const OrcidPermissionGrantedEvent = defineEvent<
+  'OrcidPermissionGranted',
+  { userId: string; orcidId: string; scopes: string[] }
+>('OrcidPermissionGranted');
+
+// Define Model (Generates Decider and Service)
+export const UserConsentModel = defineModel({
+  name: 'user-consent',
+  initialState: () => ({ granted: false, scopes: [] }),
+  
+  // The 'decide' phase (Business Logic)
+  operations: {
+    grantConsent: (state, orcidId: string, scopes: string[]) => {
+      if (state.granted) throw new Error('Already granted');
+      return OrcidPermissionGrantedEvent({ userId: 'auto-injected-id', orcidId, scopes });
+    }
+  },
+
+  // The 'evolve' phase (State mutations)
+  reducers: {
+    OrcidPermissionGranted: (state, event: typeof OrcidPermissionGrantedEvent.Type) => {
+      state.granted = true;
+      state.scopes = event.data.scopes;
+      return state;
+    }
+  }
+});
+```
+
+### 2. Use the Auto-Generated Service
+Provide `UserConsentModel.Service` in your module and inject it into your controller.
+
+```typescript
+import { Controller, Post, Body, Param } from '@nestjs/common';
+
+@Controller('consent')
+export class UserConsentController {
+  constructor(private readonly consentService: UserConsentModel.Service) {}
+
+  @Post(':userId/grant')
+  async grant(@Param('userId') userId: string, @Body() body: any) {
+    // Strongly-typed operation!
+    await this.consentService.grantConsent(userId, body.orcidId, body.scopes);
+  }
+}
+```
+
+---
+
+## Advanced Usage: Strict CQRS
+
+If you prefer a strict separation of concerns, you can build your Deciders and Command Handlers manually.
 
 ### 1. Define Your Events
 Use `defineEvent` to create type-safe event factories. This ensures your domain events are structured correctly before persistence.
