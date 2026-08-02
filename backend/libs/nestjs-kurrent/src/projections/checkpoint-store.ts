@@ -1,3 +1,5 @@
+export const CheckpointStoreToken = Symbol('CheckpointStoreToken');
+
 export abstract class ICheckpointStore {
   abstract getCheckpoint(projectionId: string): Promise<bigint | null>;
   abstract storeCheckpoint(

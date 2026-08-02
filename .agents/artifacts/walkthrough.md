@@ -34,12 +34,11 @@ We have implemented a comprehensive set of Event Sourcing abstractions for `libs
 - **`@Reactor({ name, stream })`**: Class decorator for asynchronous side-effect handlers implementing `IReactor`.
 
 ### 7. Automated Catch-Up Subscriptions (`libs/nestjs-kurrent/src/subscriptions/`)
-- **`KurrentSubscriptionManager`**: Discovers `@Projection` and `@Reactor` providers across NestJS modules using `ModulesContainer`, maintains catch-up subscriptions to streams, and routes events with checkpointing and error handling.
-  - **Resilience and Optimization Fixes**: 
-    - Optimized stream `fromRevision` by intelligently querying the `CheckpointStore` for the minimum required position.
-    - Added resilient auto-reconnects to `subscribeToStream` via RxJS `defer` and `retry`.
-    - Fixed error handling to correctly pause and retry (or route to a `DeadLetterHandler`) when a projection or reactor throws an error, preventing silent data loss.
-    - Implemented checkpoint batching configuration (`SubscriptionManagerOptions`) to reduce database load.
+- **`KurrentSubscriptionManager`**: Discovers `@Projection` and `@Reactor` providers across NestJS modules using `ModulesContainer`, and delegates stream lifecycle management by instantiating `KurrentStreamSubscription` instances.
+- **`KurrentStreamSubscription`**: A dedicated abstraction extracted to manage the lifecycle of a single stream. It maintains catch-up subscriptions, applies RxJS resilience (reconnects/retries), manages per-stream checkpointing state (batching), and routes events to assigned handlers. This enforces the Single Responsibility Principle and highly decouples the NestJS DI from the underlying KurrentDB subscription logic.
+  > [!WARNING]
+  > **Architectural Note on Error Strategies (`dead-letter` vs `retry`)**: 
+  > The `KurrentStreamSubscription` mechanically commits the checkpoint *after* successfully routing a failing event to the `DeadLetterHandler` (to prevent the stream from permanently halting). However, using `errorStrategy: 'dead-letter'` is an architectural anti-pattern for `@Projection`s because Projections require strict chronological ordering; skipping an event permanently corrupts the read model's state. `dead-letter` is highly recommended for order-independent `@Reactor`s (side-effects), but `@Projection`s should almost always use `errorStrategy: 'retry'` to halt the stream until the underlying issue is fixed.
 
 ### 8. Application Refactoring (`src/consent-manager`)
 - Created `UserConsentDecider` in `src/consent-manager/user-consent.decider.ts`.

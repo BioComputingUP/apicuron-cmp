@@ -16,9 +16,8 @@ import {
 } from '../events/domain-event';
 import { Decider } from '../decider/decider';
 import { EventSourcedAggregateRoot } from '../aggregate/event-sourced-aggregate-root';
-import { UpcasterChain } from '../upcasting/upcaster';
+import { UpcasterChain, UpcasterChainToken } from '../upcasting/upcaster';
 import { ISnapshotStore } from '../snapshot/snapshot-store';
-import { UpcasterChainToken } from '../subscriptions/subscription.manager';
 import { ConcurrencyException } from '../errors/concurrency-exception';
 
 export const SnapshotStoreToken = Symbol('SnapshotStoreToken');

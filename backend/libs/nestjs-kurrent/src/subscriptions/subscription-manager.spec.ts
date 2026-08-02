@@ -67,13 +67,13 @@ describe('KurrentSubscriptionManager', () => {
   it('should discover projections and reactors and subscribe to streams', async () => {
     await manager.onModuleInit();
 
+    // Wait for async stream creation and async iteration
+    await new Promise((r) => setTimeout(r, 100));
+
     expect(mockKurrentService.client.subscribeToStream).toHaveBeenCalledWith(
       '$ce-test',
       expect.anything(),
     );
-
-    // Wait for stream async iteration
-    await new Promise((r) => setTimeout(r, 100));
 
     expect(sampleProjInstance.handled).toHaveLength(1);
     expect(sampleProjInstance.handled[0].type).toBe('TestEvt');
