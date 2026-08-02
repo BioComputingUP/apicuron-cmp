@@ -47,6 +47,10 @@ We have implemented a comprehensive set of Event Sourcing abstractions for `libs
 - Refactored `OrcidPermissionGrantedHandler` in `src/consent-manager/event-handlers/orcid-permission-granted.handler.ts` into a `@Projection()`.
 - Cleaned up obsolete custom subscription services.
 
+### 9. Documentation
+- Created `README.md` for `libs/nestjs-kurrent` to provide usage instructions based on the implemented patterns.
+- Configured automated reviewer agents in `.agents/agents/` to independently verify specific sections of the README.
+
 ---
 
 ## Verification Results
