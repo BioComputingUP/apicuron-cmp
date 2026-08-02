@@ -26,7 +26,7 @@ export class UpcasterChain {
     NewData extends JSONType,
   >(upcaster: Upcaster<OldType, NewType, OldData, NewData>): this {
     const list = this.upcasters.get(upcaster.eventType) ?? [];
-    list.push(upcaster as Upcaster);
+    list.push(upcaster as unknown as Upcaster);
     this.upcasters.set(upcaster.eventType, list);
     return this;
   }
