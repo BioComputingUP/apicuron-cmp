@@ -16,6 +16,13 @@ export type GrantConsentDeciderCommand = {
   timestamp: Date;
 };
 
+export type RevokeConsentDeciderCommand = {
+  type: 'RevokeConsent';
+  orcidId: string;
+  permissionIdentifier: string;
+  timestamp: Date;
+};
+
 export type OrcidPermissionGrantedDomainEvent = DomainEvent<
   typeof OrcidPermissionGrantedType,
   {
@@ -25,10 +32,20 @@ export type OrcidPermissionGrantedDomainEvent = DomainEvent<
   }
 >;
 
+export const OrcidPermissionRevokedType = 'OrcidConsentRevokedV1';
+export type OrcidPermissionRevokedDomainEvent = DomainEvent<
+  typeof OrcidPermissionRevokedType,
+  {
+    orcidId: string;
+    permissionIdentifier: string;
+    timestamp: Date;
+  }
+>;
+
 export const UserConsentDecider: Decider<
   UserConsentState,
-  GrantConsentDeciderCommand,
-  OrcidPermissionGrantedDomainEvent
+  GrantConsentDeciderCommand | RevokeConsentDeciderCommand,
+  OrcidPermissionGrantedDomainEvent | OrcidPermissionRevokedDomainEvent
 > = {
   initialState: () => ({
     orcidId: '',
@@ -51,11 +68,35 @@ export const UserConsentDecider: Decider<
           ? state.grantedPermissions
           : [...state.grantedPermissions, data.permission],
       };
+    } else if (event.type === OrcidPermissionRevokedType) {
+      const data = event.data as { orcidId: string; permissionIdentifier: string };
+      return {
+        orcidId: data.orcidId,
+        grantedPermissions: state.grantedPermissions.filter(
+          (p) => p.identifier !== data.permissionIdentifier
+        ),
+      };
     }
     return state;
   },
 
   decide: (command, state) => {
+    if (command.type === 'RevokeConsent') {
+      const hasConsent = state.grantedPermissions.some(
+        (p) => p.identifier === command.permissionIdentifier,
+      );
+      if (!hasConsent) return []; // Idempotent: already revoked or never granted
+
+      return {
+        type: OrcidPermissionRevokedType,
+        data: {
+          orcidId: command.orcidId,
+          permissionIdentifier: command.permissionIdentifier,
+          timestamp: command.timestamp,
+        }
+      };
+    }
+
     const hasConsent = state.grantedPermissions.some(
       (p) => p.identifier === command.permission.identifier,
     );
@@ -66,9 +107,9 @@ export const UserConsentDecider: Decider<
     return {
       type: OrcidPermissionGrantedType,
       data: {
-        orcidId: command.orcidId,
-        permission: command.permission,
-        timestamp: command.timestamp,
+        orcidId: (command as GrantConsentDeciderCommand).orcidId,
+        permission: (command as GrantConsentDeciderCommand).permission,
+        timestamp: (command as GrantConsentDeciderCommand).timestamp,
       },
     };
   },

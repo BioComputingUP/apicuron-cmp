@@ -26,8 +26,11 @@ export const OrcidPermissionGrantedEvent = defineEvent<
   { userId: string; orcidId: string; scopes: string[] }
 >('OrcidPermissionGranted');
 
+import { Injectable } from '@nestjs/common';
+
 // Define Model (Generates Decider and Service)
-export const UserConsentModel = defineModel({
+@Injectable()
+export class UserConsentModel extends defineModel({
   name: 'user-consent',
   initialState: () => ({ granted: false, scopes: [] }),
   
@@ -47,7 +50,7 @@ export const UserConsentModel = defineModel({
       return state;
     }
   }
-});
+}) {}
 ```
 
 ### 2. Use the Auto-Generated Service
@@ -58,7 +61,7 @@ import { Controller, Post, Body, Param } from '@nestjs/common';
 
 @Controller('consent')
 export class UserConsentController {
-  constructor(private readonly consentService: UserConsentModel.Service) {}
+  constructor(private readonly consentService: UserConsentModel) {}
 
   @Post(':userId/grant')
   async grant(@Param('userId') userId: string, @Body() body: any) {

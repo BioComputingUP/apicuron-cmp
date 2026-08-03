@@ -10,7 +10,7 @@ We have built a developer-friendly abstraction on top of the existing `nestjs-ku
 We created a central utility that packages the strict CQRS patterns into a simple, declarative configuration object. 
 
 - **Pure Decider Generation**: It dynamically generates a pure `Decider` (with `initialState`, `evolve`, and `decide`) from the provided `reducers` and `operations`.
-- **Service Generation**: It automatically spins up an injectable NestJS `Service` class.
+- **Class Mixin Generation**: It automatically spins up an injectable NestJS `Service` class. Developers define their models by extending this returned class (e.g., `export class UserConsentModel extends defineModel(...) {}`), completely solving TypeScript namespace and injection issues.
 - **Strongly Typed RPC Interface**: The generated Service dynamically binds methods corresponding to each operation (e.g., `grantConsent`), bridging the gap between MVC controllers and the `EventSourcedRepository` while maintaining full TypeScript safety.
 
 ### 2. Exporting and Exposing the Abstraction
@@ -22,6 +22,12 @@ We created a sample model inside `src/consent-manager/models/user-consent.model.
 
 ### 4. Comprehensive Documentation Updates
 We updated `libs/nestjs-kurrent/README.md` to introduce **Rapid Development with `defineModel`** as the recommended primary approach. The strict CQRS instructions were moved to an "Advanced Usage" section, ensuring no previous functionality was deprecated or removed.
+
+### 5. Permission Lifecycle & Strict GDPR Consistency
+- **Extended `defineModel`**: Added a `.getState()` method to allow synchronous stream reading. This enables fetching the real-time, strictly-consistent state of any model directly from the event store without waiting for projection lag.
+- **Permission Manager**: Introduced a completely new `PermissionModel` (Create, Modify, Delete) managing the lifecycle of GDPR system permissions, complete with its own controller and read-model projector.
+- **Strict Consent Validation**: Overhauled the `GrantConsent` command handler to synchronously query the `Permission` aggregate stream before granting consent. If a permission is marked as deleted or does not exist, the handler strictly rejects the command (400 Bad Request). This ensures total GDPR compliance without race conditions.
+- **Consent Revocation**: Extended the `UserConsent` domain to support `RevokeConsent` operations. This included creating new domain events, updating the `UserConsentDecider`, and projecting the revocation down to the `userGrantedPermissions` SQL table.
 
 ---
 

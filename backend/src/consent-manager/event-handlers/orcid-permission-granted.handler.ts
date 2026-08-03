@@ -6,9 +6,10 @@ import {
 } from '@biocomputingup/nestjs-kurrent';
 import { InjectDBClient } from '../../database';
 import type { DBClient } from '../../database';
-import { eq } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import { permissions, userConsents } from '../../database/schema/schema';
 import { OrcidPermissionGrantedType, Permission } from '../events';
+import { OrcidPermissionRevokedType } from '../user-consent.decider';
 
 @Injectable()
 @Projection({
@@ -21,7 +22,24 @@ export class OrcidPermissionGrantedHandler implements IProjection {
   constructor(@InjectDBClient() protected dbClient: DBClient) {}
 
   async handle(event: RecordedEvent): Promise<void> {
-    if (event.type !== OrcidPermissionGrantedType) {
+    if (event.type !== OrcidPermissionGrantedType && event.type !== OrcidPermissionRevokedType) {
+      return;
+    }
+
+    if (event.type === OrcidPermissionRevokedType) {
+      const { orcidId, permissionIdentifier } = event.data as any;
+      this.logger.log(`Projecting Revoke for orcidId: ${orcidId}, permission: ${permissionIdentifier}`);
+      const foundUser = await this.dbClient.query.userConsents.findFirst({
+        where: (fields) => eq(fields.user_orcidId, orcidId)
+      });
+      if (foundUser) {
+        await this.dbClient.delete(permissions).where(
+          and(
+            eq(permissions.identifier, permissionIdentifier),
+            eq(permissions.user_id, foundUser.id)
+          )
+        );
+      }
       return;
     }
 

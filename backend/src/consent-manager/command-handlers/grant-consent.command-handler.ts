@@ -1,4 +1,4 @@
-import { Logger } from '@nestjs/common';
+import { Logger, BadRequestException } from '@nestjs/common';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { GrantConsentCommand } from '../commands/grant-consent.command';
 import {
@@ -7,6 +7,7 @@ import {
 } from '@biocomputingup/nestjs-kurrent';
 import { UserConsentAggregate } from '../user-consent.aggregate';
 import { UserConsentDecider } from '../user-consent.decider';
+import { PermissionModel } from '../../permission-manager/models/permission.model';
 
 @CommandHandler(GrantConsentCommand)
 export class GrantConsentCommandHandler
@@ -14,13 +15,22 @@ export class GrantConsentCommandHandler
 {
   private readonly logger = new Logger(GrantConsentCommandHandler.name);
 
-  constructor(private readonly repository: EventSourcedRepository) {}
+  constructor(
+    private readonly repository: EventSourcedRepository,
+    private readonly permissionService: PermissionModel
+  ) {}
 
   async execute(command: GrantConsentCommand): Promise<DomainEvent[]> {
     this.logger.debug(
       `Received GrantConsentCommand: ${JSON.stringify(command)}`,
     );
     const { orcidId, permission, timestamp } = command;
+
+    const permissionState = await this.permissionService.getState(permission.identifier);
+    if (!permissionState.identifier || permissionState.isDeleted) {
+      throw new BadRequestException('Permission does not exist or has been deleted.');
+    }
+
     const streamId = UserConsentAggregate.getStream(orcidId);
 
     const result = await this.repository.loadAndExecuteDecider(

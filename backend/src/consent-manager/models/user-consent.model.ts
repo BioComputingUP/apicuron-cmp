@@ -1,11 +1,17 @@
+import { Injectable } from '@nestjs/common';
 import { defineModel } from '@biocomputingup/nestjs-kurrent';
 import {
   Permission,
   OrcidPermissionGrantedType,
 } from '../events/permission-granted';
-import { OrcidPermissionGrantedDomainEvent } from '../user-consent.decider';
+import {
+  OrcidPermissionGrantedDomainEvent,
+  OrcidPermissionRevokedDomainEvent,
+  OrcidPermissionRevokedType,
+} from '../user-consent.decider';
 
-export const UserConsentModel = defineModel({
+@Injectable()
+export class UserConsentModel extends defineModel({
   name: 'user-consent',
   initialState: () => ({
     orcidId: '',
@@ -35,6 +41,26 @@ export const UserConsentModel = defineModel({
         },
       };
     },
+    revokeConsent: (
+      state,
+      orcidId: string,
+      permissionIdentifier: string,
+      timestamp: Date
+    ): OrcidPermissionRevokedDomainEvent | [] => {
+      const hasConsent = state.grantedPermissions.some(
+        (p) => p.identifier === permissionIdentifier
+      );
+      if (!hasConsent) return []; // Idempotent
+
+      return {
+        type: OrcidPermissionRevokedType,
+        data: {
+          orcidId,
+          permissionIdentifier,
+          timestamp,
+        },
+      };
+    },
   },
 
   reducers: {
@@ -52,5 +78,16 @@ export const UserConsentModel = defineModel({
           : [...state.grantedPermissions, event.data.permission],
       };
     },
+    [OrcidPermissionRevokedType]: (
+      state,
+      event: OrcidPermissionRevokedDomainEvent
+    ) => {
+      return {
+        orcidId: event.data.orcidId,
+        grantedPermissions: state.grantedPermissions.filter(
+          (p) => p.identifier !== event.data.permissionIdentifier
+        ),
+      };
+    },
   },
-});
+}) {}

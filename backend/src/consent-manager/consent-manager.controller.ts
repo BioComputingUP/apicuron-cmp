@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { OrcidGrantConsentDto } from './dto/grant-consent.dto';
 import { GrantConsentCommand } from './commands/grant-consent.command';
+import { RevokeConsentCommand } from './commands/revoke-consent.command';
 import { CommandBus } from '@nestjs/cqrs';
 import {
   ApiExtraModels,
@@ -145,6 +146,27 @@ export class ConsentManagerController {
       throw new InternalServerErrorException(
         `An internal Error occured when granting consent`,
       );
+    }
+  }
+
+  @ApiOperation({
+    summary: 'Revoke consent for a user and a specific permission',
+    description: 'Revokes consent for a user and a specific permission by appending a ConsentRevoked event.',
+  })
+  @Post('revoke')
+  async revokeConsent(@Body() body: { orcidId: string; permissionIdentifier: string }) {
+    const command = new RevokeConsentCommand(body.orcidId, body.permissionIdentifier);
+    this.logger.debug(`Command built: ${JSON.stringify(command)}`);
+
+    try {
+      const savedEvent: any = await this.commandBus.execute(command);
+      this.logger.debug(`Command executed successfully: ${JSON.stringify(command)}`);
+      return savedEvent ? savedEvent.data : { success: true };
+    } catch (error: any) {
+      if (error instanceof Error) {
+        this.logger.error(error?.message, error?.stack, error?.name);
+      }
+      throw new InternalServerErrorException(`An internal Error occured when revoking consent`);
     }
   }
 

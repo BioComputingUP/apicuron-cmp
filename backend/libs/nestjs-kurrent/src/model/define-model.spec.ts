@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { defineModel } from './define-model';
+import { DomainEventOf } from '../events';
 import { EventSourcedRepository } from '../repository/event-sourced-repository';
 import { NestjsKurrentService } from '../nestjs-kurrent.service';
 import { defineEvent } from '../events';
@@ -7,7 +8,7 @@ import { defineEvent } from '../events';
 describe('defineModel', () => {
   const TestEvent = defineEvent<'TestEvent', { value: string }>('TestEvent');
 
-  const TestModel = defineModel({
+  class TestModel extends defineModel({
     name: 'test-model',
     initialState: () => ({ value: 'initial' }),
     operations: {
@@ -19,12 +20,12 @@ describe('defineModel', () => {
       },
     },
     reducers: {
-      TestEvent: (state, event: typeof TestEvent.Type) => {
+      TestEvent: (state, event: DomainEventOf<typeof TestEvent>) => {
         state.value = event.data.value;
         return state;
       },
     },
-  });
+  }) {}
 
   describe('Decider', () => {
     it('should initialize state correctly', () => {
@@ -59,7 +60,7 @@ describe('defineModel', () => {
   });
 
   describe('Service', () => {
-    let service: InstanceType<typeof TestModel.Service>;
+    let service: TestModel;
     let repository: jest.Mocked<EventSourcedRepository>;
 
     beforeEach(async () => {
@@ -69,7 +70,7 @@ describe('defineModel', () => {
 
       const module: TestingModule = await Test.createTestingModule({
         providers: [
-          TestModel.Service,
+          TestModel,
           {
             provide: EventSourcedRepository,
             useValue: repository,
@@ -77,7 +78,7 @@ describe('defineModel', () => {
         ],
       }).compile();
 
-      service = module.get(TestModel.Service);
+      service = module.get(TestModel);
     });
 
     it('should execute operation and map to repository call', async () => {
