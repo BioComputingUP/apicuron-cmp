@@ -6,7 +6,7 @@ import {
   DomainEvent,
 } from '@biocomputingup/nestjs-kurrent';
 import { UserConsentAggregate } from '../user-consent.aggregate';
-import { UserConsentDecider } from '../user-consent.decider';
+import { RevokeConsent, UserConsentDecider } from '../user-consent.decider';
 
 @CommandHandler(RevokeConsentCommand)
 export class RevokeConsentCommandHandler
@@ -23,15 +23,17 @@ export class RevokeConsentCommandHandler
     const { orcidId, permissionIdentifier, timestamp } = command;
     const streamId = UserConsentAggregate.getStream(orcidId);
 
+    const revokeConsent: RevokeConsent = {
+      type: 'RevokeConsent',
+      orcidId,
+      permissionIdentifier,
+      timestamp,
+    };
+
     const result = await this.repository.loadAndExecuteDecider(
       streamId,
       UserConsentDecider,
-      {
-        type: 'RevokeConsent',
-        orcidId,
-        permissionIdentifier,
-        timestamp,
-      },
+      revokeConsent,
     );
 
     this.logger.debug(

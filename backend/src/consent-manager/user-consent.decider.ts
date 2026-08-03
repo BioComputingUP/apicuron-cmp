@@ -9,19 +9,21 @@ export interface UserConsentState {
   grantedPermissions: Permission[];
 }
 
-export type GrantConsentDeciderCommand = {
+export type GrantConsent = {
   type: 'GrantConsent';
   orcidId: string;
   permission: Permission;
   timestamp: Date;
 };
 
-export type RevokeConsentDeciderCommand = {
+export type RevokeConsent = {
   type: 'RevokeConsent';
   orcidId: string;
   permissionIdentifier: string;
   timestamp: Date;
 };
+
+export type UserConsentCommand = GrantConsent | RevokeConsent;
 
 export type OrcidPermissionGrantedDomainEvent = DomainEvent<
   typeof OrcidPermissionGrantedType,
@@ -44,7 +46,7 @@ export type OrcidPermissionRevokedDomainEvent = DomainEvent<
 
 export const UserConsentDecider: Decider<
   UserConsentState,
-  GrantConsentDeciderCommand | RevokeConsentDeciderCommand,
+  UserConsentCommand,
   OrcidPermissionGrantedDomainEvent | OrcidPermissionRevokedDomainEvent
 > = {
   initialState: () => ({
@@ -107,9 +109,9 @@ export const UserConsentDecider: Decider<
     return {
       type: OrcidPermissionGrantedType,
       data: {
-        orcidId: (command as GrantConsentDeciderCommand).orcidId,
-        permission: (command as GrantConsentDeciderCommand).permission,
-        timestamp: (command as GrantConsentDeciderCommand).timestamp,
+        orcidId: command.orcidId,
+        permission: command.permission,
+        timestamp: command.timestamp,
       },
     };
   },
