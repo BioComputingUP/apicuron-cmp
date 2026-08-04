@@ -1,91 +1,136 @@
-import { Logger, Injectable } from '@nestjs/common';
 import {
-  Projection,
-  IProjection,
-  RecordedEvent,
+    IProjection,
+    Projection,
+    RecordedEventOf
 } from '@biocomputingup/nestjs-kurrent';
-import { InjectDBClient } from '../../database';
+import { Injectable, Logger } from '@nestjs/common';
+import { and, eq } from 'drizzle-orm';
 import type { DBClient } from '../../database';
-import { eq, and } from 'drizzle-orm';
-import { permissions, userConsents } from '../../database/schema/schema';
-import { OrcidPermissionGrantedType, Permission } from '../events';
-import { OrcidPermissionRevokedType } from '../user-consent.decider';
+import { InjectDBClient } from '../../database';
+import {
+    permissions,
+    userConsents
+} from '../../database/schema/schema';
+import {
+    PermissionModifiedEvent,
+    UserGrantedConsentEvent,
+    UserRevokedConsentEvent,
+} from '../../permission-manager/models/permission.event';
 
 @Injectable()
 @Projection({
   name: 'OrcidPermissionGrantedProjection',
-  stream: '$ce-usersconsent',
+  stream: '$ce-permission',
 })
 export class OrcidPermissionGrantedHandler implements IProjection {
   private readonly logger = new Logger(OrcidPermissionGrantedHandler.name);
 
   constructor(@InjectDBClient() protected dbClient: DBClient) {}
 
-  async handle(event: RecordedEvent): Promise<void> {
-    if (event.type !== OrcidPermissionGrantedType && event.type !== OrcidPermissionRevokedType) {
+  async handle(
+    event: RecordedEventOf<
+      | typeof PermissionModifiedEvent
+      | typeof UserRevokedConsentEvent
+      | typeof UserGrantedConsentEvent
+    >,
+  ): Promise<void> {
+    const permissionId = event.streamId.replace('permission-', '');
+
+    if (event.type === PermissionModifiedEvent.type) {
+      this.logger.log(
+        `Permission ${permissionId} modified, discarding all related consents.`,
+      );
+      await this.dbClient
+        .delete(permissions)
+        .where(eq(permissions.identifier, permissionId));
       return;
     }
 
-    if (event.type === OrcidPermissionRevokedType) {
-      const { orcidId, permissionIdentifier } = event.data as any;
-      this.logger.log(`Projecting Revoke for orcidId: ${orcidId}, permission: ${permissionIdentifier}`);
+    if (event.type === UserRevokedConsentEvent.type) {
+      const { orcidId } = event.data as any;
+      this.logger.log(
+        `Projecting Revoke for orcidId: ${orcidId}, permission: ${permissionId}`,
+      );
       const foundUser = await this.dbClient.query.userConsents.findFirst({
-        where: (fields) => eq(fields.user_orcidId, orcidId)
+        where: (fields) => eq(fields.user_orcidId, orcidId),
       });
       if (foundUser) {
-        await this.dbClient.delete(permissions).where(
-          and(
-            eq(permissions.identifier, permissionIdentifier),
-            eq(permissions.user_id, foundUser.id)
-          )
-        );
+        await this.dbClient
+          .delete(permissions)
+          .where(
+            and(
+              eq(permissions.identifier, permissionId),
+              eq(permissions.user_id, foundUser.id),
+            ),
+          );
       }
       return;
     }
 
-    const { orcidId, permission, timestamp } = event.data as {
-      orcidId: string;
-      permission: Permission;
-      timestamp: Date;
-    };
+    if (event.type === UserGrantedConsentEvent.type) {
+      const { orcidId, timestamp } = event.data as any;
 
-    this.logger.log(
-      `Projecting OrcidPermissionGrantedEvent for orcidId: ${orcidId}, permission: ${permission?.name}, revision: ${event.revision}`,
-    );
+      this.logger.log(
+        `Projecting UserGrantedConsentEvent for orcidId: ${orcidId}, permission: ${permissionId}, revision: ${event.revision}`,
+      );
 
-    const foundUser = await this.dbClient.query.userConsents
-      .findFirst({
-        where: (fields) => eq(fields.user_orcidId, orcidId),
-        with: {
-          permissions: true,
-        },
-      })
-      .catch((err) => {
-        this.logger.error('Error querying userConsents table:', err);
-        throw err;
+      const systemPermission =
+        await this.dbClient.query.systemPermissions.findFirst({
+          where: (fields) => eq(fields.identifier, permissionId),
+        });
+
+      if (!systemPermission) {
+        this.logger.error(
+          `Permission ${permissionId} not found in systemPermissions`,
+        );
+        return;
+      }
+
+      const foundUser = await this.dbClient.query.userConsents
+        .findFirst({
+          where: (fields) => eq(fields.user_orcidId, orcidId),
+          with: {
+            permissions: true,
+          },
+        })
+        .catch((err) => {
+          this.logger.error('Error querying userConsents table:', err);
+          throw err;
+        });
+
+      if (!foundUser) {
+        await this.createNewUserConsent(
+          orcidId,
+          {
+            identifier: systemPermission.identifier,
+            name: systemPermission.name,
+            description: systemPermission.description,
+          },
+          new Date(timestamp),
+          event.revision,
+        );
+        return;
+      }
+
+      const alreadyHasPermission = foundUser.permissions.some(
+        (p) => p.identifier === permissionId,
+      );
+      if (alreadyHasPermission) {
+        this.logger.warn(
+          `User ${orcidId} already has permission ${permissionId}`,
+        );
+        return;
+      }
+
+      await this.assignPermissionToUser(foundUser.id, {
+        identifier: systemPermission.identifier,
+        name: systemPermission.name,
+        description: systemPermission.description,
       });
-
-    if (!foundUser) {
-      await this.createNewUserConsent(
-        orcidId,
-        permission,
-        timestamp,
-        event.revision,
-      );
-      return;
     }
-
-    if (foundUser.revision >= Number(event.revision)) {
-      this.logger.warn(
-        `Event revision ${event.revision} already processed (stored: ${foundUser.revision})`,
-      );
-      return;
-    }
-
-    await this.assignPermissionToUser(foundUser.id, permission);
   }
 
-  async assignPermissionToUser(userId: number, permission: Permission) {
+  async assignPermissionToUser(userId: number, permission: any) {
     await this.dbClient.insert(permissions).values({
       identifier: permission.identifier,
       name: permission.name,
@@ -99,7 +144,7 @@ export class OrcidPermissionGrantedHandler implements IProjection {
 
   async createNewUserConsent(
     orcidId: string,
-    permission: Permission,
+    permission: any,
     timestamp: Date,
     revision: bigint,
   ) {

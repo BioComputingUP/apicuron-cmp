@@ -49,3 +49,27 @@ Application and library build succeeded cleanly:
 ```bash
 npm run build
 ```
+
+---
+
+## Update: Aggregate Boundary Shift for 100% GDPR Strict Consistency
+
+Following further requirements for GDPR compliance, the architecture was updated to eliminate the "Time of Check to Time of Use" (TOCTOU) race condition when a user grants consent to a permission that might be concurrently deleted or modified.
+
+### 1. Refactored `PermissionModel`
+- The Aggregate Boundary was shifted. Instead of tracking consent in the `UserConsent` aggregate, we now handle consent directly within the `PermissionModel` (the `$ce-permission` stream).
+- New events `UserGrantedConsentEvent` and `UserRevokedConsentEvent` were introduced to the `PermissionModel`.
+- The decider ensures that users cannot grant consent to a permission if its `isDeleted` state is true. Because this validation happens synchronously against the `Permission` aggregate's own stream, EventStoreDB's optimistic concurrency ensures strict mathematical consistency.
+
+### 2. Deprecation of `UserConsentModel`
+- The old `UserConsentModel` and CommandHandlers (`GrantConsentCommandHandler`, `RevokeConsentCommandHandler`) were completely removed.
+- The `ConsentManagerController` now injects `PermissionModel.Service` directly and triggers `permissionService.grantUserConsent` and `permissionService.revokeUserConsent`.
+
+### 3. Read-Model (Projector) Updates
+- The `OrcidPermissionGrantedHandler` was updated to listen to the `$ce-permission` stream.
+- When `PermissionModifiedEvent` is received, the projector automatically discards all user consents attached to that permission.
+- The read models (`USER_CONSENTS` and `PERMISSIONS` mapping tables) remain populated for fast querying in the UI.
+
+### Verification
+- A dedicated test suite was added in `backend/src/permission-manager/models/permission.model.spec.ts` verifying that users cannot grant consent to non-existent or deleted permissions, and that valid grants emit the correct events.
+- All unit tests pass successfully.

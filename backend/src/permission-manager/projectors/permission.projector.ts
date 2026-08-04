@@ -3,6 +3,7 @@ import {
   Projection,
   IProjection,
   RecordedEvent,
+  RecordedEventOf,
 } from '@biocomputingup/nestjs-kurrent';
 import { InjectDBClient } from '../../database';
 import type { DBClient } from '../../database';
@@ -12,7 +13,7 @@ import {
   PermissionCreatedEvent,
   PermissionModifiedEvent,
   PermissionDeletedEvent,
-} from '../models/permission.model';
+} from '../models/permission.event';
 
 @Injectable()
 @Projection({
@@ -24,9 +25,15 @@ export class PermissionProjector implements IProjection {
 
   constructor(@InjectDBClient() protected dbClient: DBClient) {}
 
-  async handle(event: RecordedEvent): Promise<void> {
+  async handle(
+    event: RecordedEventOf<
+      | typeof PermissionCreatedEvent
+      | typeof PermissionModifiedEvent
+      | typeof PermissionDeletedEvent
+    >,
+  ): Promise<void> {
     if (PermissionCreatedEvent.type === event.type) {
-      const { identifier, name, description } = event.data as any;
+      const { identifier, name, description } = event.data;
       await this.dbClient.insert(systemPermissions).values({
         identifier,
         name,
@@ -35,14 +42,14 @@ export class PermissionProjector implements IProjection {
       });
       this.logger.log(`Created permission ${identifier}`);
     } else if (PermissionModifiedEvent.type === event.type) {
-      const { identifier, name, description } = event.data as any;
+      const { identifier, name, description } = event.data;
       await this.dbClient
         .update(systemPermissions)
         .set({ name, description })
         .where(eq(systemPermissions.identifier, identifier));
       this.logger.log(`Modified permission ${identifier}`);
     } else if (PermissionDeletedEvent.type === event.type) {
-      const { identifier } = event.data as any;
+      const { identifier } = event.data;
       await this.dbClient
         .update(systemPermissions)
         .set({ is_deleted: true })

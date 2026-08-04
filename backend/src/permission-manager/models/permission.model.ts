@@ -1,35 +1,28 @@
+import { defineModel, DomainEventOf } from '@biocomputingup/nestjs-kurrent';
 import { Injectable } from '@nestjs/common';
 import {
-  defineModel,
-  defineEvent,
-  DomainEventOf,
-  EventSourcedRepository,
-} from '@biocomputingup/nestjs-kurrent';
+  PermissionCreatedEvent,
+  PermissionDeletedEvent,
+  PermissionModifiedEvent,
+  UserGrantedConsentEvent,
+  UserRevokedConsentEvent,
+} from './permission.event';
 
-export const PermissionCreatedEvent = defineEvent<
-  'PermissionCreated',
-  { identifier: string; name: string; description: string }
->('PermissionCreated');
-
-export const PermissionModifiedEvent = defineEvent<
-  'PermissionModified',
-  Partial<{ identifier: string; name: string; description: string }>
->('PermissionModified');
-
-type PermissionDeletedEventData = { identifier: string };
-export const PermissionDeletedEvent = defineEvent<
-  'PermissionDeleted',
-  PermissionDeletedEventData
->('PermissionDeleted');
+export type PermissionAggregate = {
+  identifier: string;
+  name: string;
+  description: string;
+  isDeleted: boolean;
+};
 
 @Injectable()
 export class PermissionModel extends defineModel({
   name: 'permission',
-  initialState: () => ({
+  initialState: (): PermissionAggregate => ({
     identifier: '',
     name: '',
     description: '',
-    isDeleted: false,
+    isDeleted: true,
   }),
   operations: {
     create: (state, identifier: string, name: string, description: string) => {
@@ -41,16 +34,32 @@ export class PermissionModel extends defineModel({
     modify: (state, name: string, description: string) => {
       if (!state.identifier) throw new Error('Permission does not exist');
       if (state.isDeleted) throw new Error('Permission is deleted');
-      return PermissionModifiedEvent.create({
+      const result = PermissionModifiedEvent.create({
         identifier: state.identifier,
         name,
         description,
+        onTimestamp: Date.now(),
       });
+      return result;
     },
     delete: (state) => {
       if (!state.identifier) throw new Error('Permission does not exist');
       if (state.isDeleted) throw new Error('Permission is already deleted');
-      return PermissionDeletedEvent.create({ identifier: state.identifier });
+      return PermissionDeletedEvent.create({
+        identifier: state.identifier,
+        onTimestamp: Date.now(),
+      });
+    },
+    grantUserConsent: (state, orcidId: string, timestamp: number) => {
+      if (!state.identifier) throw new Error('Permission does not exist');
+      if (state.isDeleted) throw new Error('Permission is deleted');
+
+      return UserGrantedConsentEvent.create({ orcidId, timestamp });
+    },
+    revokeUserConsent: (state, orcidId: string, timestamp: number) => {
+      if (!state.identifier) throw new Error('Permission does not exist');
+
+      return UserRevokedConsentEvent.create({ orcidId, timestamp });
     },
   },
   reducers: {

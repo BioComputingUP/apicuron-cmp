@@ -1,5 +1,6 @@
+import { UserGrantedConsentEvent } from 'src/permission-manager/models/permission.event';
 import { OrcidPermissionGrantedHandler } from './orcid-permission-granted.handler';
-import { RecordedEvent } from '@biocomputingup/nestjs-kurrent';
+import { RecordedEvent, RecordedEventOf } from '@biocomputingup/nestjs-kurrent';
 
 describe('OrcidPermissionGrantedHandler Projection', () => {
   let handler: OrcidPermissionGrantedHandler;
@@ -10,6 +11,13 @@ describe('OrcidPermissionGrantedHandler Projection', () => {
       query: {
         userConsents: {
           findFirst: jest.fn(),
+        },
+        systemPermissions: {
+          findFirst: jest.fn().mockResolvedValue({
+            identifier: 'read',
+            name: 'Read',
+            description: 'Read access',
+          }),
         },
       },
       insert: jest.fn().mockReturnValue({
@@ -28,18 +36,13 @@ describe('OrcidPermissionGrantedHandler Projection', () => {
   it('should project new user consent record when user is not found', async () => {
     mockDbClient.query.userConsents.findFirst.mockResolvedValue(null);
 
-    const recorded: RecordedEvent = {
-      type: 'OrcidConsentGrantedV1',
+    const recorded: RecordedEventOf<typeof UserGrantedConsentEvent> = {
+      type: 'UserGrantedConsent',
       data: {
         orcidId: '0000-0002-1825-0097',
-        permission: {
-          identifier: 'read',
-          name: 'Read',
-          description: 'Read access',
-        },
-        timestamp: new Date(),
+        timestamp: new Date().getTime(),
       },
-      streamId: 'usersconsent-0000-0002-1825-0097',
+      streamId: 'permission-read',
       revision: 0n,
       created: new Date(),
     };

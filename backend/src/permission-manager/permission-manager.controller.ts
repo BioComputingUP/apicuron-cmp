@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { PermissionModel } from './models/permission.model';
+import { assertError } from 'src/util/assert-error';
 
 @ApiTags('Permission Management')
 @Controller('permissions')
@@ -18,18 +19,22 @@ export class PermissionManagerController {
   @Post()
   @ApiOperation({ summary: 'Create a new permission' })
   async createPermission(
-    @Body() body: { identifier: string; name: string; description: string }
+    @Body() body: { identifier: string; name: string; description: string },
   ) {
     try {
       await this.permissionService.create(
         body.identifier,
         body.identifier,
         body.name,
-        body.description
+        body.description,
       );
       return { success: true, identifier: body.identifier };
-    } catch (error: any) {
-      throw new InternalServerErrorException(error?.message || 'Error creating permission');
+    } catch (error: unknown) {
+      assertError(error);
+
+      throw new InternalServerErrorException(
+        error?.message || 'Error creating permission',
+      );
     }
   }
 
@@ -37,13 +42,20 @@ export class PermissionManagerController {
   @ApiOperation({ summary: 'Modify an existing permission' })
   async modifyPermission(
     @Param('identifier') identifier: string,
-    @Body() body: { name: string; description: string }
+    @Body() body: { name: string; description: string },
   ) {
     try {
-      await this.permissionService.modify(identifier, body.name, body.description);
+      await this.permissionService.modify(
+        identifier,
+        body.name,
+        body.description,
+      );
       return { success: true, identifier };
-    } catch (error: any) {
-      throw new InternalServerErrorException(error?.message || 'Error modifying permission');
+    } catch (error: unknown) {
+      assertError(error);
+      throw new InternalServerErrorException(
+        error?.message || 'Error modifying permission',
+      );
     }
   }
 
@@ -53,8 +65,11 @@ export class PermissionManagerController {
     try {
       await this.permissionService.delete(identifier);
       return { success: true, identifier };
-    } catch (error: any) {
-      throw new InternalServerErrorException(error?.message || 'Error deleting permission');
+    } catch (error: unknown) {
+      assertError(error);
+      throw new InternalServerErrorException(
+        error?.message || 'Error deleting permission',
+      );
     }
   }
 }

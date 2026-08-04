@@ -35,7 +35,10 @@ describe('defineModel', () => {
 
     it('should evolve state correctly', () => {
       let state = TestModel.decider.initialState();
-      state = TestModel.decider.evolve(state, TestEvent.create({ value: 'updated' }));
+      state = TestModel.decider.evolve(
+        state,
+        TestEvent.create({ value: 'updated' }),
+      );
       expect(state).toEqual({ value: 'updated' });
     });
 
@@ -43,7 +46,7 @@ describe('defineModel', () => {
       const state = TestModel.decider.initialState();
       const events = TestModel.decider.decide(
         { type: 'updateValue', args: ['updated'] },
-        state
+        state,
       );
       expect(events).toEqual(TestEvent.create({ value: 'updated' }));
     });
@@ -53,7 +56,7 @@ describe('defineModel', () => {
       expect(() => {
         TestModel.decider.decide(
           { type: 'updateValue', args: ['same'] },
-          state
+          state,
         );
       }).toThrow('Value is already set');
     });
@@ -87,7 +90,7 @@ describe('defineModel', () => {
       expect(repository.loadAndExecuteDecider).toHaveBeenCalledWith(
         'test-model-123',
         TestModel.decider,
-        { type: 'updateValue', args: ['new-val'] }
+        { type: 'updateValue', args: ['new-val'] },
       );
     });
   });

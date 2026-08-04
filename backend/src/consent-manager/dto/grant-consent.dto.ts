@@ -1,14 +1,13 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsString, ValidateNested } from 'class-validator';
 import { IsOrcid } from 'src/util/orcid-checksum';
-import { Permission } from '../events';
 
 export const examplePermissionDto = {
   name: 'Send personal data to third party',
   description: 'Allows sending personal data to a third party.',
   identifier: 'send-personal-data-to-third-party',
 } as const;
-export class PermissionDto implements Permission {
+export class PermissionDto {
   @ApiProperty({
     example: examplePermissionDto.name,
     description: 'The name of the permission',

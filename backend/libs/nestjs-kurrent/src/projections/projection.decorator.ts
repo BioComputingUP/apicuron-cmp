@@ -4,15 +4,14 @@ import { ErrorStrategy } from '../util/error-strategy';
 
 export const PROJECTION_METADATA = Symbol('PROJECTION_METADATA');
 
-
 export interface ProjectionOptions {
   name: string;
   stream: string;
   errorStrategy?: ErrorStrategy;
 }
 
-export interface IProjection {
-  handle(event: RecordedEvent): Promise<void>;
+export interface IProjection<Events extends RecordedEvent = RecordedEvent> {
+  handle(event: Events): Promise<void>;
 }
 
 export function Projection(options: ProjectionOptions): ClassDecorator {

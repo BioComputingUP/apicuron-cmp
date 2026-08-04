@@ -3,7 +3,6 @@ import { RecordedEvent } from '../events/domain-event';
 
 export const UpcasterChainToken = Symbol('UpcasterChainToken');
 
-
 export interface Upcaster<
   OldType extends string = string,
   NewType extends string = string,

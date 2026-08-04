@@ -5,7 +5,7 @@ import { EventSourcedRepository } from '../repository/event-sourced-repository';
 export function defineModel<
   State,
   Operations extends Record<string, (state: State, ...args: any[]) => any>,
-  Reducers extends Record<string, (state: State, event: any) => State>
+  Reducers extends Record<string, (state: State, event: any) => State>,
 >(config: {
   name: string;
   initialState: () => State;
@@ -31,7 +31,7 @@ export function defineModel<
         throw new Error(`Operation ${command.type as string} not found`);
       }
       return operation(state, ...command.args);
-    }
+    },
   };
 
   @Injectable()
@@ -50,7 +50,7 @@ export function defineModel<
       await this.repository.loadAndExecuteDecider(
         streamId,
         decider,
-        command as any
+        command as any,
       );
     };
   }
@@ -68,13 +68,15 @@ export function defineModel<
   type ServiceMethods = {
     [K in keyof Operations]: (
       id: string,
-      ...args: Parameters<Operations[K]> extends [any, ...infer Rest] ? Rest : []
+      ...args: Parameters<Operations[K]> extends [any, ...infer Rest]
+        ? Rest
+        : []
     ) => Promise<void>;
   } & { getState: (id: string) => Promise<State> };
 
   type ModelServiceType = ModelService & ServiceMethods;
 
   return ModelService as unknown as (new (
-    repository: EventSourcedRepository
+    repository: EventSourcedRepository,
   ) => ModelServiceType) & { decider: typeof decider };
 }
