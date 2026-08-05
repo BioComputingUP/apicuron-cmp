@@ -1,14 +1,36 @@
-import { Global, Module } from '@nestjs/common';
+import { DynamicModule, Module } from '@nestjs/common';
 import {
-  ConfigurableModuleClass,
   DatabaseConnectionToken,
-  DBClientProvider,
+  INTERNAL_DB_CLIENT_TOKEN,
+  ASYNC_OPTIONS_TYPE,
+  OPTIONS_TYPE,
 } from './database.providers';
 import { DatabaseService } from './database.service';
+import { DatabaseCoreModule } from './database-core.module';
 
-@Global()
 @Module({
-  providers: [DBClientProvider, DatabaseService],
-  exports: [DatabaseConnectionToken],
+  providers: [
+    {
+      provide: DatabaseConnectionToken,
+      inject: [INTERNAL_DB_CLIENT_TOKEN],
+      useFactory: (dbClient) => dbClient,
+    },
+    DatabaseService,
+  ],
+  exports: [DatabaseConnectionToken, DatabaseService],
 })
-export class DatabaseModule extends ConfigurableModuleClass {}
+export class DatabaseModule {
+  static forRoot(options: typeof OPTIONS_TYPE): DynamicModule {
+    return {
+      module: DatabaseModule,
+      imports: [DatabaseCoreModule.forRoot(options)],
+    };
+  }
+
+  static forRootAsync(options: typeof ASYNC_OPTIONS_TYPE): DynamicModule {
+    return {
+      module: DatabaseModule,
+      imports: [DatabaseCoreModule.forRootAsync(options)],
+    };
+  }
+}

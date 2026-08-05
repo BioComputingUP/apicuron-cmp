@@ -7,6 +7,7 @@ import { PermissionManagerModule } from './permission-manager/permission-manager
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { DatabaseModule } from './database/database.module';
 import { OrcidModule } from './orcid/orcid.module';
+import { CqrsModule } from '@nestjs/cqrs';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { OrcidModule } from './orcid/orcid.module';
       isGlobal: true,
       ignoreEnvFile: true,
     }),
+    CqrsModule.forRoot(),
     OrcidModule,
     KurrentModule.forRoot({
       connectionString:

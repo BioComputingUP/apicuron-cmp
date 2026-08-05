@@ -16,12 +16,17 @@ export type DBConfigType = {
   migrationConfig: MigrationConfig;
 };
 
-export const { ConfigurableModuleClass, MODULE_OPTIONS_TOKEN } =
-  new ConfigurableModuleBuilder<DBConfigType>()
-    .setClassMethodName('forRoot')
-    .setFactoryMethodName('forRootAsync')
-    .build();
+export const {
+  ConfigurableModuleClass: DatabaseCoreModuleClass,
+  MODULE_OPTIONS_TOKEN,
+  ASYNC_OPTIONS_TYPE,
+  OPTIONS_TYPE,
+} = new ConfigurableModuleBuilder<DBConfigType>()
+  .setClassMethodName('forRoot')
+  .setFactoryMethodName('forRootAsync')
+  .build();
 
+export const INTERNAL_DB_CLIENT_TOKEN = 'INTERNAL_DB_CLIENT_TOKEN';
 export const DatabaseConnectionToken = 'DatabaseConnectionToken';
 export const InjectDBClient = () => Inject(DatabaseConnectionToken);
 
@@ -42,12 +47,12 @@ async function connectionFactory(options: DBConfigType) {
 }
 export type DBClient = Awaited<ReturnType<typeof connectionFactory>>;
 
-export const DBClientProvider: FactoryProvider<
+export const DBClientCoreProvider: FactoryProvider<
   LibSQLDatabase<typeof schema> & {
     $client: Client;
   }
 > = {
-  provide: DatabaseConnectionToken,
+  provide: INTERNAL_DB_CLIENT_TOKEN,
   inject: [MODULE_OPTIONS_TOKEN],
   useFactory: connectionFactory,
 };

@@ -6,9 +6,10 @@ import { OrcidPermissionGrantedHandler } from './event-handlers';
 import { CheckpointStoreToken } from '@biocomputingup/nestjs-kurrent';
 import { DrizzleCheckpointStore } from '../database';
 import { PermissionManagerModule } from '../permission-manager/permission-manager.module';
+import { DatabaseModule } from 'src/database/database.module';
 
 @Module({
-  imports: [CqrsModule.forRoot(), PermissionManagerModule],
+  imports: [DatabaseModule, PermissionManagerModule],
   controllers: [ConsentManagerController],
   providers: [
     OrcidPermissionGrantedHandler,
