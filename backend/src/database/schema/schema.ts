@@ -1,11 +1,13 @@
 import { relations } from 'drizzle-orm';
-import { text, integer, sqliteTable } from 'drizzle-orm/sqlite-core';
+import { text, integer, sqliteTable, blob } from 'drizzle-orm/sqlite-core';
 
 export const systemPermissions = sqliteTable('SYSTEM_PERMISSIONS', {
   identifier: text().primaryKey(),
   name: text().notNull(),
   description: text().notNull(),
   is_deleted: integer({ mode: 'boolean' }).notNull().default(false),
+  version: blob({ mode: 'bigint'}).notNull(),
+  updatedOn: integer(),
 });
 
 export const permissions = sqliteTable('PERMISSIONS', {

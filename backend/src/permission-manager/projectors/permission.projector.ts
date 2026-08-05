@@ -39,20 +39,21 @@ export class PermissionProjector implements IProjection {
         name,
         description,
         is_deleted: false,
+        version: event.revision,
       });
       this.logger.log(`Created permission ${identifier}`);
     } else if (PermissionModifiedEvent.type === event.type) {
       const { identifier, name, description } = event.data;
       await this.dbClient
         .update(systemPermissions)
-        .set({ name, description })
+        .set({ name, description, updatedOn: Date.now(), version: event.revision })
         .where(eq(systemPermissions.identifier, identifier));
       this.logger.log(`Modified permission ${identifier}`);
     } else if (PermissionDeletedEvent.type === event.type) {
       const { identifier } = event.data;
       await this.dbClient
         .update(systemPermissions)
-        .set({ is_deleted: true })
+        .set({ is_deleted: true, version: event.revision })
         .where(eq(systemPermissions.identifier, identifier));
       this.logger.log(`Deleted permission ${identifier}`);
     }
