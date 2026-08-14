@@ -4,8 +4,8 @@
   "compilerOptions": {
     "paths": {
       "apicuron-consent": [
-        "./node_modules/apicuron-consent"
-      ]
+        "./projects/apicuron-consent/src/public-api"
+      ],
     },
     "baseUrl": "./",
     "outDir": "./dist/out-tsc",
