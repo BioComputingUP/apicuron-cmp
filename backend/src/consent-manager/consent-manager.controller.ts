@@ -1,40 +1,38 @@
 import {
-  applyDecorators,
-  Body,
-  Controller,
-  Get,
-  InternalServerErrorException,
-  Logger,
-  NotFoundException,
-  Param,
-  Post,
+    applyDecorators,
+    Body,
+    Controller,
+    Get,
+    InternalServerErrorException,
+    Logger,
+    NotFoundException,
+    Param,
+    Post,
 } from '@nestjs/common';
-import { OrcidGrantConsentDto } from './dto/grant-consent.dto';
-import { GrantConsentCommand } from './commands/grant-consent.command';
-import { CommandBus } from '@nestjs/cqrs';
 import {
-  ApiExtraModels,
-  ApiNotFoundResponse,
-  ApiOperation,
-  ApiResponse,
-  ApiTags,
-  getSchemaPath,
+    ApiExtraModels,
+    ApiNotFoundResponse,
+    ApiOperation,
+    ApiResponse,
+    ApiTags,
+    getSchemaPath,
 } from '@nestjs/swagger';
-import { OrcidPermissionGrantedEventType } from './events';
-import { EventData } from '@kurrent/kurrentdb-client/dist/types/events';
-import { type DBClient, InjectDBClient } from 'src/database/';
-import {
-  PermissionIdDto,
-  PermissionUserIdDto,
-  UserHasPermissionDto,
-  UserIdentifierDto,
-  UserPermissionsDto,
-} from './dto/user-permissions.dto';
 import { plainToInstance } from 'class-transformer';
 import { eq } from 'drizzle-orm';
+import { type DBClient, InjectDBClient } from 'src/database/';
 import { permissions, userConsents } from 'src/database/schema/schema';
 import { wrapApiResponse } from 'src/util';
+import { assertError } from 'src/util/assert-error';
 import { HttpExceptionBody } from 'src/util/http-exception';
+import { PermissionModel } from '../permission-manager/models/permission.model';
+import { OrcidGrantConsentDto } from './dto/grant-consent.dto';
+import {
+    PermissionIdDto,
+    PermissionUserIdDto,
+    UserHasPermissionDto,
+    UserIdentifierDto,
+    UserPermissionsDto,
+} from './dto/user-permissions.dto';
 
 const GetAllConsentsOperation = () =>
   applyDecorators(
@@ -108,7 +106,7 @@ const GetUserPermissionsOperation = () =>
 export class ConsentManagerController {
   logger = new Logger(ConsentManagerController.name);
   constructor(
-    protected commandBus: CommandBus,
+    protected permissionService: PermissionModel,
     @InjectDBClient() protected dbClient: DBClient,
   ) {}
 
@@ -120,30 +118,53 @@ export class ConsentManagerController {
   })
   @Post('grant')
   async grantConsent(@Body() grantConsent: OrcidGrantConsentDto) {
-    // Build command to call service
-
-    const command = new GrantConsentCommand(
-      grantConsent.orcidId,
-      grantConsent.permission,
-    );
-    this.logger.debug(`Command built: ${JSON.stringify(command)}`);
-
     try {
-      const savedEvent: EventData<OrcidPermissionGrantedEventType> =
-        await this.commandBus.execute(command);
-
-      this.logger.debug(
-        `Command executed successfully: ${JSON.stringify(command)}`,
+      await this.permissionService.grantUserConsent(
+        grantConsent.permission.identifier,
+        grantConsent.orcidId,
+        Date.now(),
       );
-      return savedEvent.data;
-    } catch (error: any) {
-      // Handle error
+      this.logger.debug(
+        `Consent granted successfully for user: ${grantConsent.orcidId} and permission: ${grantConsent.permission.identifier}`,
+      );
+      return { success: true };
+    } catch (error: unknown) {
+      assertError(error);
       if (error instanceof Error) {
         this.logger.error(error?.message, error?.stack, error?.name);
-        this.logger.debug(error?.stack);
       }
       throw new InternalServerErrorException(
         `An internal Error occured when granting consent`,
+      );
+    }
+  }
+
+  @ApiOperation({
+    summary: 'Revoke consent for a user and a specific permission',
+    description:
+      'Revokes consent for a user and a specific permission by appending a ConsentRevoked event.',
+  })
+  @Post('revoke')
+  async revokeConsent(
+    @Body() body: { orcidId: string; permissionIdentifier: string },
+  ) {
+    try {
+      await this.permissionService.revokeUserConsent(
+        body.permissionIdentifier,
+        body.orcidId,
+        Date.now(),
+      );
+      this.logger.debug(
+        `Consent revoked successfully for user: ${body.orcidId} and permission: ${body.permissionIdentifier}`,
+      );
+      return { success: true };
+    } catch (error: unknown) {
+      assertError(error);
+      if (error instanceof Error) {
+        this.logger.error(error?.message, error?.stack, error?.name);
+      }
+      throw new InternalServerErrorException(
+        `An internal Error occured when revoking consent`,
       );
     }
   }

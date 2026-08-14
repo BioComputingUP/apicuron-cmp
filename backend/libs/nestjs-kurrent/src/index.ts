@@ -11,3 +11,4 @@ export * from './reactors';
 export * from './subscriptions';
 export * from './upcasting';
 export * from './snapshot';
+export * from './model';

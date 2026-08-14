@@ -1,0 +1,18 @@
+{
+   "languages": {
+      "TypeScript": {
+         "language_servers": ["vtsls"],
+      },
+   },
+   "lsp": {
+      "vtsls": {
+         "settings": {
+            "typescript": {
+               "tsserver": {
+                  "log": "verbose",
+               },
+            },
+         },
+      },
+   },
+}

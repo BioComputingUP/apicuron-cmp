@@ -3,9 +3,11 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { KurrentModule } from '@biocomputingup/nestjs-kurrent';
 import { ConsentManagerModule } from './consent-manager/consent-manager.module';
+import { PermissionManagerModule } from './permission-manager/permission-manager.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { DatabaseModule } from './database/database.module';
 import { OrcidModule } from './orcid/orcid.module';
+import { CqrsModule } from '@nestjs/cqrs';
 
 @Module({
   imports: [
@@ -13,12 +15,14 @@ import { OrcidModule } from './orcid/orcid.module';
       isGlobal: true,
       ignoreEnvFile: true,
     }),
+    CqrsModule.forRoot(),
     OrcidModule,
     KurrentModule.forRoot({
       connectionString:
         'kurrentdb://kurrentdb:2113?tls=false&gossipTimeout=10&defaultDeadline=10000&keepAliveInterval=15000&keepAliveTimeout=15',
     }),
     ConsentManagerModule,
+    PermissionManagerModule,
     DatabaseModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({

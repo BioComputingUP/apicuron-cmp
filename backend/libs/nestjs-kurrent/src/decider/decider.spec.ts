@@ -25,7 +25,7 @@ describe('Pure Decider Pattern', () => {
     initialState: () => ({ orcidId: '', permissions: [] }),
     evolve: (state, event) => {
       if (event.type === 'ConsentGranted') {
-        const data = event.data;
+        const data = event.data as { orcidId: string; permission: string };
         return {
           orcidId: data.orcidId,
           permissions: state.permissions.includes(data.permission)

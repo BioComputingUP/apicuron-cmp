@@ -10,7 +10,10 @@ import { NestjsKurrentService } from '../nestjs-kurrent.service';
 import { ICheckpointStore } from '../projections/checkpoint-store';
 import { UpcasterChain } from '../upcasting/upcaster';
 import { toRecordedEvent } from '../events/domain-event';
-import { IProjection, ProjectionOptions } from '../projections/projection.decorator';
+import {
+  IProjection,
+  ProjectionOptions,
+} from '../projections/projection.decorator';
 import { IReactor, ReactorOptions } from '../reactors/reactor.decorator';
 import type {
   DeadLetterHandler,
@@ -27,8 +30,14 @@ export class KurrentStreamSubscription {
 
   constructor(
     private readonly streamName: string,
-    private readonly projections: { instance: IProjection; options: ProjectionOptions }[],
-    private readonly reactors: { instance: IReactor; options: ReactorOptions }[],
+    private readonly projections: {
+      instance: IProjection;
+      options: ProjectionOptions;
+    }[],
+    private readonly reactors: {
+      instance: IReactor;
+      options: ReactorOptions;
+    }[],
     private readonly kurrentService: NestjsKurrentService,
     private readonly checkpointStore: ICheckpointStore,
     private readonly upcasterChain: UpcasterChain,
