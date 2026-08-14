@@ -4,8 +4,8 @@ import { ConsentManagerController } from './consent-manager.controller';
 import { CqrsModule } from '@nestjs/cqrs';
 import { GrantConsentCommandHandler } from './command-handlers/grant-consent.command-handler';
 import { OrcidPermissionGrantedHandler } from './event-handlers';
-import { SubscriptionService } from './services/subscription.service';
-import { HandlerManagerService } from './services/event-handler-manager.service';
+import { CheckpointStoreToken } from '@biocomputingup/nestjs-kurrent';
+import { DrizzleCheckpointStore } from '../database';
 
 @Module({
   imports: [CqrsModule.forRoot()],
@@ -14,8 +14,11 @@ import { HandlerManagerService } from './services/event-handler-manager.service'
     GrantConsentCommandHandler,
     ConsentManagerService,
     OrcidPermissionGrantedHandler,
-    HandlerManagerService,
-    SubscriptionService,
+    DrizzleCheckpointStore,
+    {
+      provide: CheckpointStoreToken,
+      useExisting: DrizzleCheckpointStore,
+    },
   ],
   exports: [],
 })

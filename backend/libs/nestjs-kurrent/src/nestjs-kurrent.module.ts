@@ -5,10 +5,17 @@ import {
   KurrentDBClientProvider,
   NestjsKurrentModuleOptions,
 } from './nestjs-kurrent.providers';
+import { EventSourcedRepository } from './repository/event-sourced-repository';
+import { KurrentSubscriptionManager } from './subscriptions/subscription.manager';
 
 @Module({
-  providers: [KurrentDBClientProvider, KurrentService],
-  exports: [KurrentService],
+  providers: [
+    KurrentDBClientProvider,
+    KurrentService,
+    EventSourcedRepository,
+    KurrentSubscriptionManager,
+  ],
+  exports: [KurrentService, EventSourcedRepository, KurrentSubscriptionManager],
 })
 export class KurrentModule extends ConfigurableModuleClass {
   static forRoot(options: NestjsKurrentModuleOptions): DynamicModule {

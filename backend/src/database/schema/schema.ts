@@ -20,10 +20,16 @@ export const userConsents = sqliteTable('USER_CONSENTS', {
     .$defaultFn(() => new Date())
     .$onUpdateFn(() => new Date()),
   revision: integer().notNull(),
-  // Permission information
-  // permissions_json: text().notNull(),
-  // User information
   user_orcidId: text(),
+});
+
+export const projectionCheckpoints = sqliteTable('PROJECTION_CHECKPOINTS', {
+  projection_name: text().primaryKey(),
+  position: text().notNull(),
+  updated_at: integer({ mode: 'timestamp_ms' })
+    .notNull()
+    .$defaultFn(() => new Date())
+    .$onUpdateFn(() => new Date()),
 });
 
 export const perimissionsRelations = relations(permissions, ({ one }) => ({
