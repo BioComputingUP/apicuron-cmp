@@ -4,12 +4,13 @@ import {
   ResolvedEvent,
   JSONEventType,
   BinaryEventType,
+  EventType,
 } from '@kurrent/kurrentdb-client';
 import { Subject, takeUntil, from, concatMap, defer, retry } from 'rxjs';
 import { NestjsKurrentService } from '../nestjs-kurrent.service';
 import { ICheckpointStore } from '../projections/checkpoint-store';
 import { UpcasterChain } from '../upcasting/upcaster';
-import { toRecordedEvent } from '../events/domain-event';
+import { toRecordedEvent, RecordedEvent } from '../events/domain-event';
 import {
   IProjection,
   ProjectionOptions,
@@ -109,12 +110,36 @@ export class KurrentStreamSubscription {
     }
   }
 
-  private async createStreamSubscription() {
+  private streamEndRevisionAtStartup: bigint = -1n;
+
+  private async fetchStreamEndRevision(): Promise<bigint> {
+    try {
+      const lastEvents = await this.kurrentService.client.readStream(this.streamName, {
+        direction: 'backwards',
+        maxCount: 1,
+        fromRevision: 'end'
+      });
+
+      const lastEvent: ResolvedEvent<EventType>[] = [];
+      for await (const event of lastEvents) {
+          lastEvent.push(event);
+      }
+      return lastEvent.length > 0 ? (lastEvent[0].event?.revision ?? -1n) : -1n;
+    } catch (e) {
+      return -1n;
+    }
+  }
+
+  private async initializeProjections(): Promise<bigint | typeof START> {
     let minRevision: bigint | typeof START = START;
     let requiresStart = false;
 
-    for (const { options } of [...this.projections, ...this.reactors]) {
+    for (const { options, instance } of this.projections) {
       const checkpoint = await this.checkpointStore.getCheckpoint(options.name);
+
+      if (typeof instance.init === 'function') {
+        await instance.init({ isInitialRun: checkpoint === null });
+      }
 
       if (checkpoint === null) {
         requiresStart = true;
@@ -126,14 +151,53 @@ export class KurrentStreamSubscription {
       }
     }
 
-    if (requiresStart) {
-      minRevision = START;
+    return requiresStart ? START : minRevision;
+  }
+
+  private async initializeReactors(): Promise<bigint | typeof START> {
+    let minRevision: bigint | typeof START = START;
+    let requiresStart = false;
+
+    for (const { options } of this.reactors) {
+      let checkpoint = await this.checkpointStore.getCheckpoint(options.name);
+      const shouldStartFromNow = options.startFrom === 'now' || checkpoint === null;
+
+      if (shouldStartFromNow) {
+        checkpoint = this.streamEndRevisionAtStartup;
+        await this.checkpointStore.storeCheckpoint(options.name, checkpoint);
+      }
+
+      if (checkpoint === null) {
+        requiresStart = true;
+        continue;
+      }
+
+      if (minRevision === START || checkpoint < minRevision) {
+        minRevision = checkpoint;
+      }
     }
 
-    const fromRevision = minRevision;
+    return requiresStart ? START : minRevision;
+  }
+
+  private async createStreamSubscription() {
+    this.streamEndRevisionAtStartup = await this.fetchStreamEndRevision();
+
+    const [projMinRevision, reactMinRevision] = await Promise.all([
+      this.initializeProjections(),
+      this.initializeReactors()
+    ]);
+
+    let fromRevision: bigint | typeof START = START;
+
+    if (projMinRevision === START || reactMinRevision === START) {
+      fromRevision = START;
+    } else {
+      fromRevision = projMinRevision < reactMinRevision ? projMinRevision : reactMinRevision;
+    }
 
     this.logger.log(
-      `Establishing catch-up subscription for stream '${this.streamName}' from revision ${fromRevision}`,
+      `Establishing multiplexed subscription for stream '${this.streamName}' from revision ${fromRevision}`,
     );
 
     return this.kurrentService.client.subscribeToStream(this.streamName, {
@@ -150,21 +214,35 @@ export class KurrentStreamSubscription {
       return;
     }
 
-    // Apply upcasters
     const recorded = this.upcasterChain.upcast(rawRecorded);
     const checkpointPosition = recorded.position ?? recorded.revision;
+    const isReplaying = checkpointPosition <= this.streamEndRevisionAtStartup;
 
-    // Process Projections
+    await Promise.all([
+      this.processProjections(recorded, checkpointPosition, isReplaying),
+      this.processReactors(recorded, checkpointPosition, isReplaying),
+    ]);
+  }
+
+  private async processProjections(
+    recorded: RecordedEvent,
+    checkpointPosition: bigint,
+    isReplaying: boolean,
+  ): Promise<void> {
     for (const { instance, options } of this.projections) {
       const lastCheckpoint = await this.checkpointStore.getCheckpoint(
         options.name,
       );
       if (lastCheckpoint !== null && checkpointPosition <= lastCheckpoint) {
-        continue; // Skip already processed event
+        continue;
       }
 
       try {
-        await instance.handle(recorded);
+        await instance.handle(recorded, {
+          streamName: this.streamName,
+          position: checkpointPosition,
+          isReplaying,
+        });
         await this.commitCheckpoint(options.name, checkpointPosition);
       } catch (err) {
         const error = err instanceof Error ? err : new Error(String(err));
@@ -190,18 +268,27 @@ export class KurrentStreamSubscription {
         }
       }
     }
+  }
 
-    // Process Reactors
+  private async processReactors(
+    recorded: RecordedEvent,
+    checkpointPosition: bigint,
+    isReplaying: boolean,
+  ): Promise<void> {
     for (const { instance, options } of this.reactors) {
       const lastCheckpoint = await this.checkpointStore.getCheckpoint(
         options.name,
       );
       if (lastCheckpoint !== null && checkpointPosition <= lastCheckpoint) {
-        continue; // Skip already processed event
+        continue;
       }
 
       try {
-        await instance.react(recorded);
+        await instance.react(recorded, {
+          streamName: this.streamName,
+          position: checkpointPosition,
+          isReplaying,
+        });
         await this.commitCheckpoint(options.name, checkpointPosition);
       } catch (err) {
         const error = err instanceof Error ? err : new Error(String(err));

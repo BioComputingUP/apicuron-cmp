@@ -8,10 +8,17 @@ export interface ReactorOptions {
   name: string;
   stream: string;
   errorStrategy?: ErrorStrategy;
+  startFrom?: 'now' | 'checkpoint';
 }
 
-export interface IReactor {
-  react(event: RecordedEvent): Promise<void>;
+export interface ReactorHandlerContext {
+  streamName: string;
+  position: bigint;
+  isReplaying: boolean;
+}
+
+export interface IReactor<Events extends RecordedEvent = RecordedEvent> {
+  react(event: Events, context: ReactorHandlerContext): Promise<void>;
 }
 
 export function Reactor(options: ReactorOptions): ClassDecorator {

@@ -10,8 +10,19 @@ export interface ProjectionOptions {
   errorStrategy?: ErrorStrategy;
 }
 
+export interface ProjectionInitContext {
+  isInitialRun: boolean; 
+}
+
+export interface ProjectionHandlerContext {
+  streamName: string;
+  position: bigint;
+  isReplaying: boolean;
+}
+
 export interface IProjection<Events extends RecordedEvent = RecordedEvent> {
-  handle(event: Events): Promise<void>;
+  init?(context: ProjectionInitContext): Promise<void>;
+  handle(event: Events, context: ProjectionHandlerContext): Promise<void>;
 }
 
 export function Projection(options: ProjectionOptions): ClassDecorator {
