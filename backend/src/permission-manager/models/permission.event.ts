@@ -1,30 +1,41 @@
 import { defineEvent } from '@biocomputingup/nestjs-kurrent';
 
-export const PermissionCreatedEvent = defineEvent<
-  'PermissionCreated',
+const ClauseCreatedEvent = defineEvent<
+  'ClauseCreated',
   { identifier: string; name: string; description: string }
->('PermissionCreated');
+>('ClauseCreated');
 
-export const PermissionModifiedEvent = defineEvent<
-  'PermissionModified',
+const ClauseModifiedEvent = defineEvent<
+  'ClauseModified',
   Partial<{ name: string; description: string }> & {
     onTimestamp: number;
     identifier: string;
   }
->('PermissionModified');
+>('ClauseModified');
 
-type PermissionDeletedEventData = { identifier: string; onTimestamp: number };
-export const PermissionDeletedEvent = defineEvent<
-  'PermissionDeleted',
-  PermissionDeletedEventData
->('PermissionDeleted');
+type ClauseDeletedEventData = { identifier: string; onTimestamp: number };
+const PermissionDeletedEvent = defineEvent<
+  'ClauseDeleted',
+  ClauseDeletedEventData
+>('ClauseDeleted');
 
-export const UserGrantedConsentEvent = defineEvent<
+const UserGrantedConsentEvent = defineEvent<
   'UserGrantedConsent',
-  { orcidId: string; timestamp: number }
+  { orcidId: string; timestamp: number, clause_id: string }
 >('UserGrantedConsent');
 
-export const UserRevokedConsentEvent = defineEvent<
+const UserRevokedConsentEvent = defineEvent<
   'UserRevokedConsent',
-  { orcidId: string; timestamp: number }
+  { orcidId: string; timestamp: number, clause_id: string }
 >('UserRevokedConsent');
+
+export const ClauseEvents = {
+  Created: ClauseCreatedEvent,
+  Deleted: PermissionDeletedEvent,
+  Modified: ClauseModifiedEvent,
+  UserGranted: UserGrantedConsentEvent,
+  UserRevoked: UserRevokedConsentEvent,
+};
+
+export type ClauseEvents =
+  (typeof ClauseEvents)[keyof typeof ClauseEvents];

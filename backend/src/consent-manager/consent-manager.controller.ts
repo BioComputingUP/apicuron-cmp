@@ -1,37 +1,37 @@
 import {
-    applyDecorators,
-    Body,
-    Controller,
-    Get,
-    InternalServerErrorException,
-    Logger,
-    NotFoundException,
-    Param,
-    Post,
+  applyDecorators,
+  Body,
+  Controller,
+  Get,
+  InternalServerErrorException,
+  Logger,
+  NotFoundException,
+  Param,
+  Post,
 } from '@nestjs/common';
 import {
-    ApiExtraModels,
-    ApiNotFoundResponse,
-    ApiOperation,
-    ApiResponse,
-    ApiTags,
-    getSchemaPath,
+  ApiExtraModels,
+  ApiNotFoundResponse,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+  getSchemaPath,
 } from '@nestjs/swagger';
 import { plainToInstance } from 'class-transformer';
-import { eq } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
 import { type DBClient, InjectDBClient } from 'src/database/';
-import { permissions, userConsents } from 'src/database/schema/schema';
+import { clauses, userConsentDecisions } from 'src/database/schema/schema';
 import { wrapApiResponse } from 'src/util';
 import { assertError } from 'src/util/assert-error';
 import { HttpExceptionBody } from 'src/util/http-exception';
-import { PermissionModel } from '../permission-manager/models/permission.model';
+import { ClauseModel } from '../permission-manager/models/permission.model';
 import { OrcidGrantConsentDto } from './dto/grant-consent.dto';
 import {
-    PermissionIdDto,
-    PermissionUserIdDto,
-    UserHasPermissionDto,
-    UserIdentifierDto,
-    UserPermissionsDto,
+  PermissionIdDto,
+  PermissionUserIdDto,
+  UserHasPermissionDto,
+  UserIdentifierDto,
+  UserPermissionsDto,
 } from './dto/user-permissions.dto';
 
 const GetAllConsentsOperation = () =>
@@ -101,12 +101,13 @@ const GetUserPermissionsOperation = () =>
       type: NotFoundException,
     }),
   );
+
 @Controller('consent')
 @ApiTags('Consent Management')
 export class ConsentManagerController {
   logger = new Logger(ConsentManagerController.name);
   constructor(
-    protected permissionService: PermissionModel,
+    protected permissionService: ClauseModel,
     @InjectDBClient() protected dbClient: DBClient,
   ) {}
 
@@ -173,10 +174,10 @@ export class ConsentManagerController {
   @GetAllConsentsOperation()
   async getAllUsersConsents() {
     const response = { data: [] as UserPermissionsDto[] };
-    const data = await this.dbClient.query.userConsents.findMany({
+    const data = await this.dbClient.query.userConsentDecisions.findMany({
       with: {
-        permissions: true,
-      },
+        clause: true
+      }
     });
 
     for (const userConsent of data) {
@@ -203,12 +204,7 @@ export class ConsentManagerController {
   async getUsersByPermission(@Param() permissionDto: PermissionIdDto) {
     const { permission_id } = permissionDto;
     const response = { data: [] as UserIdentifierDto[] };
-    const permissionsData = await this.dbClient.query.permissions.findMany({
-      where: eq(permissions.identifier, permission_id),
-      with: {
-        user: true,
-      },
-    });
+    const permissionsData = await this.dbClient.query.clauses;
 
     response.data = permissionsData.map((permission) =>
       plainToInstance(UserIdentifierDto, {
@@ -225,11 +221,11 @@ export class ConsentManagerController {
     @Param() userDto: PermissionUserIdDto,
   ): Promise<UserHasPermissionDto> {
     const { orcid, permission_id } = userDto;
-    const user = await this.dbClient.query.userConsents.findFirst({
-      where: eq(userConsents.user_orcidId, orcid),
+    const user = await this.dbClient.query.userConsentDecisions.findFirst({
+      where: eq(userConsentDecisions.user_orcidId, orcid),
       with: {
         permissions: {
-          where: eq(permissions.identifier, permission_id),
+          where: eq(clauses.identifier, permission_id),
         },
       },
     });

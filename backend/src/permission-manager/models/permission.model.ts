@@ -1,14 +1,8 @@
 import { defineModel, DomainEventOf } from '@biocomputingup/nestjs-kurrent';
 import { Injectable } from '@nestjs/common';
-import {
-  PermissionCreatedEvent,
-  PermissionDeletedEvent,
-  PermissionModifiedEvent,
-  UserGrantedConsentEvent,
-  UserRevokedConsentEvent,
-} from './permission.event';
+import { ClauseEvents } from './permission.event';
 
-export type PermissionAggregate = {
+export type ClauseAggregate = {
   identifier: string;
   name: string;
   description: string;
@@ -16,9 +10,9 @@ export type PermissionAggregate = {
 };
 
 @Injectable()
-export class PermissionModel extends defineModel({
-  name: 'permission',
-  initialState: (): PermissionAggregate => ({
+export class ClauseModel extends defineModel({
+  name: 'clause',
+  initialState: (): ClauseAggregate => ({
     identifier: '',
     name: '',
     description: '',
@@ -29,12 +23,12 @@ export class PermissionModel extends defineModel({
       if (state.identifier) {
         throw new Error('Permission already exists');
       }
-      return PermissionCreatedEvent.create({ identifier, name, description });
+      return ClauseEvents.Created.create({ identifier, name, description });
     },
     modify: (state, name: string, description: string) => {
       if (!state.identifier) throw new Error('Permission does not exist');
       if (state.isDeleted) throw new Error('Permission is deleted');
-      const result = PermissionModifiedEvent.create({
+      const result = ClauseEvents.Modified.create({
         identifier: state.identifier,
         name,
         description,
@@ -45,7 +39,7 @@ export class PermissionModel extends defineModel({
     delete: (state) => {
       if (!state.identifier) throw new Error('Permission does not exist');
       if (state.isDeleted) throw new Error('Permission is already deleted');
-      return PermissionDeletedEvent.create({
+      return ClauseEvents.Deleted.create({
         identifier: state.identifier,
         onTimestamp: Date.now(),
       });
@@ -54,18 +48,27 @@ export class PermissionModel extends defineModel({
       if (!state.identifier) throw new Error('Permission does not exist');
       if (state.isDeleted) throw new Error('Permission is deleted');
 
-      return UserGrantedConsentEvent.create({ orcidId, timestamp });
+      return ClauseEvents.UserGranted.create({
+        orcidId,
+        timestamp,
+        clause_id: state.identifier,
+      });
     },
     revokeUserConsent: (state, orcidId: string, timestamp: number) => {
       if (!state.identifier) throw new Error('Permission does not exist');
+      if (state.isDeleted) throw new Error('Permission is deleted');
 
-      return UserRevokedConsentEvent.create({ orcidId, timestamp });
+      return ClauseEvents.UserRevoked.create({
+        orcidId,
+        timestamp,
+        clause_id: state.identifier,
+      });
     },
   },
   reducers: {
     PermissionCreated: (
       state,
-      event: DomainEventOf<typeof PermissionCreatedEvent>,
+      event: DomainEventOf<typeof ClauseEvents.Created>,
     ) => {
       return {
         ...state,
@@ -77,7 +80,7 @@ export class PermissionModel extends defineModel({
     },
     PermissionModified: (
       state,
-      event: DomainEventOf<typeof PermissionModifiedEvent>,
+      event: DomainEventOf<typeof ClauseEvents.Modified>,
     ) => {
       return {
         ...state,
@@ -87,7 +90,7 @@ export class PermissionModel extends defineModel({
     },
     PermissionDeleted: (
       state,
-      event: DomainEventOf<typeof PermissionDeletedEvent>,
+      event: DomainEventOf<typeof ClauseEvents.Deleted>,
     ) => {
       return {
         ...state,

@@ -10,6 +10,7 @@ import { drizzle, LibSQLDatabase } from 'drizzle-orm/libsql';
 import * as schema from './schema/schema';
 import { migrate } from 'drizzle-orm/libsql/migrator';
 import { MigrationConfig } from 'drizzle-orm/migrator';
+import { ExtractTablesWithRelations } from 'drizzle-orm';
 
 export type DBConfigType = {
   connection: Config;
@@ -34,8 +35,9 @@ async function connectionFactory(options: DBConfigType) {
   const logger = new Logger('ConnectionProvider');
   try {
     const libsqlClient = createClient(options.connection);
-    const client = drizzle(libsqlClient, {
-      schema,
+    const client = drizzle({
+      client: libsqlClient,
+      relations: schema.relations,
     });
     await migrate(client, options.migrationConfig);
     logger.log('DB Client Instantiated and Schema Migrated');
@@ -47,11 +49,7 @@ async function connectionFactory(options: DBConfigType) {
 }
 export type DBClient = Awaited<ReturnType<typeof connectionFactory>>;
 
-export const DBClientCoreProvider: FactoryProvider<
-  LibSQLDatabase<typeof schema> & {
-    $client: Client;
-  }
-> = {
+export const DBClientCoreProvider: FactoryProvider<DBClient> = {
   provide: INTERNAL_DB_CLIENT_TOKEN,
   inject: [MODULE_OPTIONS_TOKEN],
   useFactory: connectionFactory,

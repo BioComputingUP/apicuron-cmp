@@ -4,16 +4,16 @@ import {
   PermissionCreatedEvent,
   PermissionDeletedEvent,
 } from './permission.event';
-import { PermissionModel } from './permission.model';
+import { ClauseModel } from './permission.model';
 import { Decider } from '@biocomputingup/nestjs-kurrent';
 
 describe('PermissionModel', () => {
-  let model: PermissionModel;
+  let model: ClauseModel;
   let decider: Decider<any, any, any>;
 
   beforeEach(() => {
     // In a real nestjs app this is injected, but we can just instantiate it for unit tests.
-    decider = PermissionModel.decider;
+    decider = ClauseModel.decider;
   });
 
   describe('User Consent Operations', () => {

@@ -8,13 +8,13 @@ import {
   InternalServerErrorException,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
-import { PermissionModel } from './models/permission.model';
+import { ClauseModel } from './models/permission.model';
 import { assertError } from 'src/util/assert-error';
 
 @ApiTags('Permission Management')
 @Controller('permissions')
 export class PermissionManagerController {
-  constructor(private readonly permissionService: PermissionModel) {}
+  constructor(private readonly permissionService: ClauseModel) {}
 
   @Post()
   @ApiOperation({ summary: 'Create a new permission' })
