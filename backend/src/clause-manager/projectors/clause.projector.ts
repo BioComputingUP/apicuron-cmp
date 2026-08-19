@@ -33,8 +33,8 @@ export class ClauseProjector implements IProjection {
 
     this.logger.verbose(`Flushing clauses and consent decisions`);
     await this.dbClient.transaction(async (tx) => {
-      await tx.delete(clauses);
       await tx.delete(userConsentDecisions);
+      await tx.delete(clauses);
     });
   }
 

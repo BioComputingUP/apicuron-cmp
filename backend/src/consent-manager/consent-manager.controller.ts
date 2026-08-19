@@ -1,5 +1,4 @@
 import {
-  applyDecorators,
   Body,
   Controller,
   Get,
@@ -9,37 +8,28 @@ import {
   Param,
   Post,
 } from '@nestjs/common';
-import {
-  ApiExtraModels,
-  ApiNotFoundResponse,
-  ApiOperation,
-  ApiResponse,
-  ApiTags,
-  getSchemaPath,
-} from '@nestjs/swagger';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { plainToInstance } from 'class-transformer';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { type DBClient, InjectDBClient } from 'src/database/';
-import { clauses, userConsentDecisions } from 'src/database/schema/schema';
-import { wrapApiResponse } from 'src/util';
-import { assertError } from 'src/util/assert-error';
-import { HttpExceptionBody } from 'src/util/http-exception';
-import { ClauseModel } from '../clause-manager/models/permission.model';
-import { OrcidGrantConsentDto } from './dto/grant-consent.dto';
-import {
-  ClauseIdDto,
-  ClauseUserIdDto,
-  UserDecidedOnClauseDto,
-  UserIdentifierDto,
-  UserClauseDecisionsDto,
-  ClauseDecisionDto,
-} from './dto/user-clause.dto';
+import { userConsentDecisions } from 'src/database/schema/schema';
 import { ConsentStatus } from 'src/database/types';
+import { assertError } from 'src/util/assert-error';
+import { ClauseModel } from '../clause-manager/models/permission.model';
 import {
   GetAllConsentsOperation,
-  GetUsersByClauseOperation,
   GetUserClauseDecisionOperation,
+  GetUsersByClauseOperation,
 } from './consent-manager.decorators';
+import { OrcidGrantConsentDto } from './dto/grant-consent.dto';
+import {
+  ClauseDecisionDto,
+  ClauseIdDto,
+  ClauseUserIdDto,
+  UserClauseDecisionsDto,
+  UserDecidedOnClauseDto,
+  UserIdentifierDto,
+} from './dto/user-clause.dto';
 
 @Controller('consent')
 @ApiTags('Consent Management')

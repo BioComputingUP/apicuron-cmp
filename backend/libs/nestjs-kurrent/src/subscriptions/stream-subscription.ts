@@ -6,7 +6,7 @@ import {
   BinaryEventType,
   EventType,
 } from '@kurrent/kurrentdb-client';
-import { Subject, takeUntil, from, concatMap, defer, retry } from 'rxjs';
+import { Subject, takeUntil, from, concatMap, defer, retry, tap } from 'rxjs';
 import { NestjsKurrentService } from '../nestjs-kurrent.service';
 import { ICheckpointStore } from '../projections/checkpoint-store';
 import { UpcasterChain } from '../upcasting/upcaster';
@@ -64,6 +64,7 @@ export class KurrentStreamSubscription {
             ),
           ),
         ),
+        tap({ error: (err) => console.error('SUBSCRIPTION ERROR', err) }),
         retry({ delay: 3000 }),
         takeUntil(this.destroy$),
       )
@@ -114,15 +115,18 @@ export class KurrentStreamSubscription {
 
   private async fetchStreamEndRevision(): Promise<bigint> {
     try {
-      const lastEvents = await this.kurrentService.client.readStream(this.streamName, {
-        direction: 'backwards',
-        maxCount: 1,
-        fromRevision: 'end'
-      });
+      const lastEvents = await this.kurrentService.client.readStream(
+        this.streamName,
+        {
+          direction: 'backwards',
+          maxCount: 1,
+          fromRevision: 'end',
+        },
+      );
 
       const lastEvent: ResolvedEvent<EventType>[] = [];
       for await (const event of lastEvents) {
-          lastEvent.push(event);
+        lastEvent.push(event);
       }
       return lastEvent.length > 0 ? (lastEvent[0].event?.revision ?? -1n) : -1n;
     } catch (e) {
@@ -160,7 +164,8 @@ export class KurrentStreamSubscription {
 
     for (const { options } of this.reactors) {
       let checkpoint = await this.checkpointStore.getCheckpoint(options.name);
-      const shouldStartFromNow = options.startFrom === 'now' || checkpoint === null;
+      const shouldStartFromNow =
+        options.startFrom === 'now' || checkpoint === null;
 
       if (shouldStartFromNow) {
         checkpoint = this.streamEndRevisionAtStartup;
@@ -185,7 +190,7 @@ export class KurrentStreamSubscription {
 
     const [projMinRevision, reactMinRevision] = await Promise.all([
       this.initializeProjections(),
-      this.initializeReactors()
+      this.initializeReactors(),
     ]);
 
     let fromRevision: bigint | typeof START = START;
@@ -193,7 +198,8 @@ export class KurrentStreamSubscription {
     if (projMinRevision === START || reactMinRevision === START) {
       fromRevision = START;
     } else {
-      fromRevision = projMinRevision < reactMinRevision ? projMinRevision : reactMinRevision;
+      fromRevision =
+        projMinRevision < reactMinRevision ? projMinRevision : reactMinRevision;
     }
 
     this.logger.log(
