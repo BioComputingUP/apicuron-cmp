@@ -19,17 +19,19 @@ import { ClauseEvents } from '../models/permission.event';
 
 @Injectable()
 @Projection({
-  name: 'SystemPermissionProjection',
-  stream: '$ce-permission',
+  name: 'ClauseProjection',
+  stream: '$ce-clause',
 })
-export class PermissionProjector implements IProjection {
-  private readonly logger = new Logger(PermissionProjector.name);
+export class ClauseProjector implements IProjection {
+  private readonly logger = new Logger(ClauseProjector.name);
 
   constructor(@InjectDBClient() protected dbClient: DBClient) {}
   async init(context: ProjectionInitContext): Promise<void> {
     if (!context.isInitialRun) {
       return;
     }
+
+    this.logger.verbose(`Flushing clauses and consent decisions`);
     await this.dbClient.transaction(async (tx) => {
       await tx.delete(clauses);
       await tx.delete(userConsentDecisions);

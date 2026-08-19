@@ -6,7 +6,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConsentManagerModule } from './consent-manager/consent-manager.module';
 import { OrcidModule } from './orcid/orcid.module';
-import { PermissionManagerModule } from './permission-manager/permission-manager.module';
+import { ClauseManagerModule } from './clause-manager/clause-manager.module';
 import { DatabaseModule } from './database/database.module';
 
 @Module({
@@ -22,7 +22,7 @@ import { DatabaseModule } from './database/database.module';
         'kurrentdb://kurrentdb:2113?tls=false&gossipTimeout=10&defaultDeadline=10000&keepAliveInterval=15000&keepAliveTimeout=15',
     }),
     ConsentManagerModule,
-    PermissionManagerModule,
+    ClauseManagerModule,
     DatabaseModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({

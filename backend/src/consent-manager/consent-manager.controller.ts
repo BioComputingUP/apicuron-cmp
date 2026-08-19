@@ -24,7 +24,7 @@ import { clauses, userConsentDecisions } from 'src/database/schema/schema';
 import { wrapApiResponse } from 'src/util';
 import { assertError } from 'src/util/assert-error';
 import { HttpExceptionBody } from 'src/util/http-exception';
-import { ClauseModel } from '../permission-manager/models/permission.model';
+import { ClauseModel } from '../clause-manager/models/permission.model';
 import { OrcidGrantConsentDto } from './dto/grant-consent.dto';
 import {
   ClauseIdDto,

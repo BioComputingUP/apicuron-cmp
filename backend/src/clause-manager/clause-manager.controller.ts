@@ -11,9 +11,9 @@ import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { ClauseModel } from './models/permission.model';
 import { assertError } from 'src/util/assert-error';
 
-@ApiTags('Permission Management')
-@Controller('permissions')
-export class PermissionManagerController {
+@ApiTags('Clause Management')
+@Controller('clauses')
+export class ClauseManagerController {
   constructor(private readonly permissionService: ClauseModel) {}
 
   @Post()
