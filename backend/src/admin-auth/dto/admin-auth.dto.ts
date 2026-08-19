@@ -1,0 +1,24 @@
+import { IsString, MinLength } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
+
+export class SetupDto {
+  @ApiProperty()
+  @IsString()
+  @MinLength(4)
+  username!: string;
+
+  @ApiProperty()
+  @IsString()
+  @MinLength(6)
+  password!: string;
+}
+
+export class LoginDto {
+  @ApiProperty()
+  @IsString()
+  username!: string;
+
+  @ApiProperty()
+  @IsString()
+  password!: string;
+}

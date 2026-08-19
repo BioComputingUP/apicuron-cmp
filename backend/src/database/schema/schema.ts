@@ -72,3 +72,12 @@ export const relations = defineRelations(
     },
   }),
 );
+
+export const adminAccounts = sqliteTable('admin_accounts', {
+  id: integer('id', { mode: 'number' }).primaryKey({ autoIncrement: true }),
+  username: text('username').notNull().unique(),
+  password: text('password').notNull(),
+  createdAt: integer('created_at', { mode: 'timestamp_ms' })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});

@@ -11,12 +11,15 @@ import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { ClauseModel } from './models/permission.model';
 import { assertError } from 'src/util/assert-error';
 
+import { Authenticated } from '../admin-auth/authenticated.decorator';
+
 @ApiTags('Clause Management')
 @Controller('clauses')
 export class ClauseManagerController {
   constructor(private readonly permissionService: ClauseModel) {}
 
   @Post()
+  @Authenticated()
   @ApiOperation({ summary: 'Create a new permission' })
   async createPermission(
     @Body() body: { identifier: string; name: string; description: string },
@@ -39,6 +42,7 @@ export class ClauseManagerController {
   }
 
   @Put(':identifier')
+  @Authenticated()
   @ApiOperation({ summary: 'Modify an existing permission' })
   async modifyPermission(
     @Param('identifier') identifier: string,
@@ -60,6 +64,7 @@ export class ClauseManagerController {
   }
 
   @Delete(':identifier')
+  @Authenticated()
   @ApiOperation({ summary: 'Delete a permission' })
   async deletePermission(@Param('identifier') identifier: string) {
     try {

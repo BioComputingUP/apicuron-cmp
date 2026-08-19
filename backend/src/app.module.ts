@@ -8,6 +8,7 @@ import { ConsentManagerModule } from './consent-manager/consent-manager.module';
 import { OrcidModule } from './orcid/orcid.module';
 import { ClauseManagerModule } from './clause-manager/clause-manager.module';
 import { DatabaseModule } from './database/database.module';
+import { AdminAuthModule } from './admin-auth/admin-auth.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { DatabaseModule } from './database/database.module';
     }),
     ConsentManagerModule,
     ClauseManagerModule,
+    AdminAuthModule,
     DatabaseModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
