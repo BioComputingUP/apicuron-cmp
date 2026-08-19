@@ -21,8 +21,8 @@ export class ClauseManagerController {
 
   @Post()
   @Authenticated()
-  @ApiOperation({ summary: 'Create a new permission' })
-  async createPermission(
+  @ApiOperation({ summary: 'Create a new clause' })
+  async createClause(
     @Body() body: { identifier: string; name: string; description: string },
     @User() admin: { sub: number },
   ) {
@@ -46,8 +46,8 @@ export class ClauseManagerController {
 
   @Put(':identifier')
   @Authenticated()
-  @ApiOperation({ summary: 'Modify an existing permission' })
-  async modifyPermission(
+  @ApiOperation({ summary: 'Modify an existing clause' })
+  async modifyClause(
     @Param('identifier') identifier: string,
     @Body() body: { name: string; description: string },
     @User() admin: { sub: number },

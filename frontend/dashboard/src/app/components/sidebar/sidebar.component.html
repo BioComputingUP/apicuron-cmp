@@ -4,11 +4,14 @@
   </div>
   <div class="flex-1 overflow-y-auto">
     <nav class="px-2 py-4 space-y-1 text-gray-300">
-      <a href="#" class="bg-gray-900 text-white group flex items-center px-2 py-2 text-sm font-medium rounded-md">
-        Home
+      <a routerLink="/dashboard/overview" routerLinkActive="bg-gray-900 text-white" class="hover:bg-gray-700 hover:text-white group flex items-center px-2 py-2 text-sm font-medium rounded-md">
+        Overview
       </a>
-      <a href="#" class="hover:bg-gray-700 hover:text-white group flex items-center px-2 py-2 text-sm font-medium rounded-md">
-        Settings
+      <a routerLink="/dashboard/clauses" routerLinkActive="bg-gray-900 text-white" class="hover:bg-gray-700 hover:text-white group flex items-center px-2 py-2 text-sm font-medium rounded-md">
+        Clauses
+      </a>
+      <a routerLink="/dashboard/users" routerLinkActive="bg-gray-900 text-white" class="hover:bg-gray-700 hover:text-white group flex items-center px-2 py-2 text-sm font-medium rounded-md">
+        Users
       </a>
     </nav>
   </div>

@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterOutlet } from '@angular/router';
 import { SidebarComponent } from '../../components/sidebar/sidebar.component';
 import { DashboardNavbarComponent } from '../../components/dashboard-navbar/dashboard-navbar.component';
 import { AuthService } from '../../services/auth.service';
@@ -7,7 +7,7 @@ import { AuthService } from '../../services/auth.service';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [SidebarComponent, DashboardNavbarComponent],
+  imports: [SidebarComponent, DashboardNavbarComponent, RouterOutlet],
   templateUrl: './dashboard.component.html',
 })
 export class DashboardComponent {
