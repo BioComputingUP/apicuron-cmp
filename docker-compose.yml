@@ -16,6 +16,20 @@ services:
     depends_on:
       - kurrentdb
 
+  dashboard:
+    build:
+      context: ./frontend/dashboard
+      dockerfile: Dockerfile
+      args:
+        - UID=${UID:-1000}
+        - GID=${GID:-1000}
+    volumes:
+      - ./frontend/dashboard/:/home/node/app
+    ports:
+      - "${DASHBOARD_PORT:-4200}:4200"
+    env_file:
+      - .env
+
   kurrentdb:
     image: kurrentplatform/kurrentdb:25.0.1-x64-8.0-bookworm-slim
     environment:
