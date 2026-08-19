@@ -1,8 +1,18 @@
-import { applyDecorators, NotFoundException } from "@nestjs/common";
-import { ApiExtraModels, ApiOperation, ApiResponse, getSchemaPath, ApiNotFoundResponse } from "@nestjs/swagger";
-import { wrapApiResponse } from "src/util";
-import { HttpExceptionBody } from "src/util/http-exception";
-import { UserClauseDecisionsDto, UserIdentifierDto, UserDecidedOnClauseDto } from "./dto/user-clause.dto";
+import { applyDecorators, NotFoundException } from '@nestjs/common';
+import {
+  ApiExtraModels,
+  ApiOperation,
+  ApiResponse,
+  getSchemaPath,
+  ApiNotFoundResponse,
+} from '@nestjs/swagger';
+import { wrapApiResponse } from 'src/util';
+import { HttpExceptionBody } from 'src/util/http-exception';
+import {
+  UserClauseDecisionsDto,
+  UserIdentifierDto,
+  UserDecidedOnClauseDto,
+} from './dto/user-clause.dto';
 
 export const GetAllConsentsOperation = () =>
   applyDecorators(
@@ -29,8 +39,7 @@ export const GetUsersByClauseOperation = () =>
     ApiExtraModels(UserIdentifierDto),
     ApiResponse({
       status: 200,
-      description:
-        'List of users that have consented to a specific clause.',
+      description: 'List of users that have consented to a specific clause.',
       schema: wrapApiResponse(UserIdentifierDto),
     }),
   );

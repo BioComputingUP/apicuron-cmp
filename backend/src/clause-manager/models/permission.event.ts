@@ -21,12 +21,12 @@ const PermissionDeletedEvent = defineEvent<
 
 const UserGrantedConsentEvent = defineEvent<
   'UserGrantedConsent',
-  { orcidId: string; timestamp: number, clause_id: string }
+  { orcidId: string; timestamp: number; clause_id: string }
 >('UserGrantedConsent');
 
 const UserRevokedConsentEvent = defineEvent<
   'UserRevokedConsent',
-  { orcidId: string; timestamp: number, clause_id: string }
+  { orcidId: string; timestamp: number; clause_id: string }
 >('UserRevokedConsent');
 
 export const ClauseEvents = {
@@ -37,5 +37,4 @@ export const ClauseEvents = {
   UserRevoked: UserRevokedConsentEvent,
 };
 
-export type ClauseEvents =
-  (typeof ClauseEvents)[keyof typeof ClauseEvents];
+export type ClauseEvents = (typeof ClauseEvents)[keyof typeof ClauseEvents];
