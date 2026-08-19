@@ -18,17 +18,21 @@ export const clauses = sqliteTable('clauses', {
 });
 
 export const users = sqliteTable('users', {
-  orcid_id: text().notNull().primaryKey()
+  orcid_id: text().notNull().primaryKey(),
 });
 
 export const userConsentDecisions = sqliteTable(
   'userConsentDecisions',
   {
-    status: integer().$type<ConsentStatus>(),
+    status: integer().$type<ConsentStatus>().notNull(),
     revision: blob({ mode: 'bigint' }).notNull(),
-    timestamp: integer({ mode: 'timestamp_ms' }),
-    clause_id: text().references(() => clauses.identifier),
-    user_orcidId: text().references(() => users.orcid_id)
+    timestamp: integer({ mode: 'timestamp_ms' }).notNull(),
+    clause_id: text()
+      .references(() => clauses.identifier)
+      .notNull(),
+    user_orcidId: text()
+      .references(() => users.orcid_id)
+      .notNull(),
   },
   (table) => [
     primaryKey({
@@ -40,14 +44,31 @@ export const userConsentDecisions = sqliteTable(
 export const relations = defineRelations(
   { users, userConsentDecisions, clauses },
   (r) => ({
+    userConsentDecisions: {
+      user: r.one.users({
+        from: r.userConsentDecisions.user_orcidId,
+        to: r.users.orcid_id,
+        optional: false,
+      }),
+      clause: r.one.clauses({
+        from: r.userConsentDecisions.clause_id,
+        to: r.clauses.identifier,
+        optional: false,
+      }),
+    },
     users: {
       clauses: r.many.clauses({
         from: r.users.orcid_id.through(r.userConsentDecisions.user_orcidId),
         to: r.clauses.identifier.through(r.userConsentDecisions.clause_id),
       }),
+      userConsentDecisions: r.many.userConsentDecisions(),
     },
     clauses: {
-      consentDecisions: r.many.userConsentDecisions(),
+      users: r.many.users({
+        from: r.clauses.identifier.through(r.userConsentDecisions.clause_id),
+        to: r.users.orcid_id.through(r.userConsentDecisions.user_orcidId),
+      }),
+      userConsentDecisions: r.many.userConsentDecisions(),
     },
   }),
 );

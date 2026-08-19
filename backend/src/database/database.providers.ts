@@ -1,4 +1,4 @@
-import { Client, Config, createClient } from '@libsql/client';
+import { Config, createClient } from '@libsql/client';
 import {
   ConfigurableModuleBuilder,
   FactoryProvider,
@@ -6,11 +6,10 @@ import {
   Logger,
 } from '@nestjs/common';
 // import { DrizzleConfig } from 'drizzle-orm';
-import { drizzle, LibSQLDatabase } from 'drizzle-orm/libsql';
-import * as schema from './schema/schema';
+import { drizzle } from 'drizzle-orm/libsql';
 import { migrate } from 'drizzle-orm/libsql/migrator';
 import { MigrationConfig } from 'drizzle-orm/migrator';
-import { ExtractTablesWithRelations } from 'drizzle-orm';
+import * as schema from './schema/schema';
 
 export type DBConfigType = {
   connection: Config;

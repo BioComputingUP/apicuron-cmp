@@ -18,7 +18,7 @@ import {
   getSchemaPath,
 } from '@nestjs/swagger';
 import { plainToInstance } from 'class-transformer';
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { type DBClient, InjectDBClient } from 'src/database/';
 import { clauses, userConsentDecisions } from 'src/database/schema/schema';
 import { wrapApiResponse } from 'src/util';
@@ -27,106 +27,45 @@ import { HttpExceptionBody } from 'src/util/http-exception';
 import { ClauseModel } from '../permission-manager/models/permission.model';
 import { OrcidGrantConsentDto } from './dto/grant-consent.dto';
 import {
-  PermissionIdDto,
-  PermissionUserIdDto,
-  UserHasPermissionDto,
+  ClauseIdDto,
+  ClauseUserIdDto,
+  UserDecidedOnClauseDto,
   UserIdentifierDto,
-  UserPermissionsDto,
-} from './dto/user-permissions.dto';
-
-const GetAllConsentsOperation = () =>
-  applyDecorators(
-    ApiExtraModels(UserPermissionsDto),
-    ApiOperation({
-      summary: 'Get permissions consented status for all users recorded',
-      description:
-        'Retrieves a list of all users and the permissions they have consented to.',
-      responses: {
-        '200': {
-          description: 'List of users and the permissions they consented to.',
-          content: {
-            'application/json': {
-              schema: wrapApiResponse(UserPermissionsDto),
-            },
-          },
-        },
-      },
-    }),
-  );
-
-const GetUsersByPermissionOperation = () =>
-  applyDecorators(
-    ApiExtraModels(UserIdentifierDto),
-    ApiResponse({
-      status: 200,
-      description:
-        'List of users that have consented to a specific permission.',
-      schema: wrapApiResponse(UserIdentifierDto),
-    }),
-  );
-
-const GetUserPermissionsOperation = () =>
-  applyDecorators(
-    ApiExtraModels(UserHasPermissionDto, HttpExceptionBody),
-    ApiOperation({
-      summary: 'Check if a user has consented to a specific permission',
-      description:
-        'Retrieves whether a user has consented to a specific permission based on their ORCID ID and the permission identifier.',
-      responses: {
-        '200': {
-          description:
-            'User found and their consent status for the specified permission.',
-          content: {
-            'application/json': {
-              schema: {
-                $ref: getSchemaPath(UserHasPermissionDto),
-              },
-            },
-          },
-        },
-        '404': {
-          description:
-            'User with the given ORCID ID Not Found or no permissions at all found for the user.',
-          content: {
-            'application/json': {
-              schema: {
-                $ref: getSchemaPath(HttpExceptionBody),
-              },
-            },
-          },
-        },
-      },
-    }),
-    ApiNotFoundResponse({
-      type: NotFoundException,
-    }),
-  );
+  UserClauseDecisionsDto,
+  ClauseDecisionDto,
+} from './dto/user-clause.dto';
+import { ConsentStatus } from 'src/database/types';
+import {
+  GetAllConsentsOperation,
+  GetUsersByClauseOperation,
+  GetUserClauseDecisionOperation,
+} from './consent-manager.decorators';
 
 @Controller('consent')
 @ApiTags('Consent Management')
 export class ConsentManagerController {
   logger = new Logger(ConsentManagerController.name);
   constructor(
-    protected permissionService: ClauseModel,
+    protected clauseModel: ClauseModel,
     @InjectDBClient() protected dbClient: DBClient,
   ) {}
 
   @ApiOperation({
-    summary: 'Grant consent for a user and a specific permission',
+    summary: 'Grant consent for a user and a specific clause',
     description:
-      'Grants consent for a user and a specific permission by appending a ConsentGranted event to the consent stream.',
+      'Grants consent for a user and a specific clause by appending a ConsentGranted event to the consent stream.',
     // tags: ['Consent Management'],
   })
   @Post('grant')
   async grantConsent(@Body() grantConsent: OrcidGrantConsentDto) {
     try {
-      await this.permissionService.grantUserConsent(
-        grantConsent.permission.identifier,
+      await this.clauseModel.grantUserConsent(
+        grantConsent.clause.identifier,
         grantConsent.orcidId,
         Date.now(),
       );
       this.logger.debug(
-        `Consent granted successfully for user: ${grantConsent.orcidId} and permission: ${grantConsent.permission.identifier}`,
+        `Consent granted successfully for user: ${grantConsent.orcidId} and clause: ${grantConsent.clause.identifier}`,
       );
       return { success: true };
     } catch (error: unknown) {
@@ -141,22 +80,22 @@ export class ConsentManagerController {
   }
 
   @ApiOperation({
-    summary: 'Revoke consent for a user and a specific permission',
+    summary: 'Revoke consent for a user and a specific clause',
     description:
-      'Revokes consent for a user and a specific permission by appending a ConsentRevoked event.',
+      'Revokes consent for a user and a specific clause by appending a ConsentRevoked event.',
   })
   @Post('revoke')
   async revokeConsent(
-    @Body() body: { orcidId: string; permissionIdentifier: string },
+    @Body() body: { orcidId: string; clauseIdentifier: string },
   ) {
     try {
-      await this.permissionService.revokeUserConsent(
-        body.permissionIdentifier,
+      await this.clauseModel.revokeUserConsent(
+        body.clauseIdentifier,
         body.orcidId,
         Date.now(),
       );
       this.logger.debug(
-        `Consent revoked successfully for user: ${body.orcidId} and permission: ${body.permissionIdentifier}`,
+        `Consent revoked successfully for user: ${body.orcidId} and clause: ${body.clauseIdentifier}`,
       );
       return { success: true };
     } catch (error: unknown) {
@@ -173,78 +112,93 @@ export class ConsentManagerController {
   @Get('')
   @GetAllConsentsOperation()
   async getAllUsersConsents() {
-    const response = { data: [] as UserPermissionsDto[] };
-    const data = await this.dbClient.query.userConsentDecisions.findMany({
+    const response = { data: [] as UserClauseDecisionsDto[] };
+    const data = await this.dbClient.query.users.findMany({
       with: {
-        clause: true
-      }
+        userConsentDecisions: {
+          with: {
+            clause: true,
+          },
+        },
+      },
     });
 
-    for (const userConsent of data) {
-      if (!userConsent.user_orcidId) continue;
+    for (const user of data) {
+      if (!user.orcid_id) continue;
+
       console.log(
-        `user ${userConsent.user_orcidId} has consented to: ${userConsent.permissions.length} permissions`,
+        `user ${user.orcid_id} has decisions for: ${user.userConsentDecisions.length} clauses`,
       );
-      const entry: UserPermissionsDto = {
-        user: { orcid: userConsent.user_orcidId },
-        permissions: userConsent.permissions.map((perm) => ({
-          identifier: perm.identifier,
-          name: perm.name,
-          description: perm.description,
-        })),
+
+      const entry: UserClauseDecisionsDto = {
+        user: { orcid: user.orcid_id },
+        decisions: user.userConsentDecisions.map(
+          (decision: any): ClauseDecisionDto => ({
+            clause: decision.clause,
+            status: decision.status,
+            timestamp: decision.timestamp,
+          }),
+        ),
       };
-      const userPermissionsDto = plainToInstance(UserPermissionsDto, entry);
+
+      const userPermissionsDto = plainToInstance(UserClauseDecisionsDto, entry);
       response.data.push(userPermissionsDto);
     }
     return response;
   }
 
-  @Get(':permission_id')
-  @GetUsersByPermissionOperation()
-  async getUsersByPermission(@Param() permissionDto: PermissionIdDto) {
-    const { permission_id } = permissionDto;
+  @Get(':clause_id')
+  @GetUsersByClauseOperation()
+  async getUsersByClause(@Param() clauseDto: ClauseIdDto) {
+    const { clause_id } = clauseDto;
     const response = { data: [] as UserIdentifierDto[] };
-    const permissionsData = await this.dbClient.query.clauses;
+    const decisionsData =
+      await this.dbClient.query.userConsentDecisions.findMany({
+        where: eq(userConsentDecisions.clause_id, clause_id) as any,
+        with: {
+          user: true,
+        },
+      });
 
-    response.data = permissionsData.map((permission) =>
+    response.data = decisionsData.map((decision) =>
       plainToInstance(UserIdentifierDto, {
-        orcid: permission.user.user_orcidId,
+        orcid: decision.user_orcidId,
       }),
     );
 
     return response;
   }
 
-  @Get(':permission_id/:orcid')
-  @GetUserPermissionsOperation()
-  async getUserPermissionStatus(
-    @Param() userDto: PermissionUserIdDto,
-  ): Promise<UserHasPermissionDto> {
-    const { orcid, permission_id } = userDto;
-    const user = await this.dbClient.query.userConsentDecisions.findFirst({
-      where: eq(userConsentDecisions.user_orcidId, orcid),
+  @Get(':clause_id/:orcid')
+  @GetUserClauseDecisionOperation()
+  async getUserClauseDecisionStatus(
+    @Param() userDto: ClauseUserIdDto,
+  ): Promise<UserDecidedOnClauseDto> {
+    const { orcid, clause_id } = userDto;
+    const decision = await this.dbClient.query.userConsentDecisions.findFirst({
+      where: and(
+        eq(userConsentDecisions.user_orcidId, orcid),
+        eq(userConsentDecisions.clause_id, clause_id),
+      ) as any,
       with: {
-        permissions: {
-          where: eq(clauses.identifier, permission_id),
-        },
+        clause: true,
       },
     });
-    if (!user) {
-      throw new NotFoundException(`User with ORCID ID ${orcid} not found`);
-    }
-    if (!user.permissions) {
+
+    if (!decision) {
       throw new NotFoundException(
-        `No permissions found for user with ORCID ID ${orcid}`,
+        `Decision for user with ORCID ID ${orcid} and clause ${clause_id} not found`,
       );
     }
-    const userHasPermission = user.permissions.length > 0;
-    const hasPermission = plainToInstance(UserHasPermissionDto, {
+
+    const hasClause = decision.status === ConsentStatus.Granted;
+    const userHasClause = plainToInstance(UserDecidedOnClauseDto, {
       user: {
-        orcid: user?.user_orcidId,
+        orcid: decision.user_orcidId,
       },
-      permission: userHasPermission ? user?.permissions[0] : null,
-      hasPermission: userHasPermission,
+      clause: (decision as any).clause,
+      isGranted: hasClause,
     });
-    return hasPermission;
+    return userHasClause;
   }
 }

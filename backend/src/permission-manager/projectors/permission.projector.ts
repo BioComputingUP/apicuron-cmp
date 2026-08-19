@@ -1,26 +1,21 @@
-import { Logger, Injectable } from '@nestjs/common';
 import {
-  Projection,
   IProjection,
-  RecordedEvent,
-  RecordedEventOf,
+  Projection,
   ProjectionInitContext,
+  RecordedEventOf,
 } from '@biocomputingup/nestjs-kurrent';
-import { InjectDBClient } from '../../database';
-import type { DBClient, schema } from '../../database';
+import { Injectable, Logger } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
+import { SQLiteAsyncTransaction } from 'drizzle-orm/sqlite-core';
+import { ConsentStatus } from 'src/database/types';
+import type { DBClient, schema } from '../../database';
+import { InjectDBClient } from '../../database';
 import {
   clauses,
   userConsentDecisions,
   users,
 } from '../../database/schema/schema';
 import { ClauseEvents } from '../models/permission.event';
-import { ConsentStatus } from 'src/database/types';
-import { Transaction } from '@libsql/client';
-import { SQLiteAsyncTransaction } from 'drizzle-orm/sqlite-core';
-import { DataSource } from 'typeorm';
-import { Clause } from 'src/core/entities/clause.entity';
-import { ConsentDecision } from 'src/core/entities/clause-to-orcid-user.entity';
 
 @Injectable()
 @Projection({
@@ -30,15 +25,11 @@ import { ConsentDecision } from 'src/core/entities/clause-to-orcid-user.entity';
 export class PermissionProjector implements IProjection {
   private readonly logger = new Logger(PermissionProjector.name);
 
-  constructor(@InjectDBClient() protected dataSource: DataSource) {}
+  constructor(@InjectDBClient() protected dbClient: DBClient) {}
   async init(context: ProjectionInitContext): Promise<void> {
     if (!context.isInitialRun) {
       return;
     }
-    await this.dataSource.transaction(async (tx) => {
-      await tx.createQueryBuilder().delete().from(Clause);
-      await tx.createQueryBuilder().delete().from(ConsentDecision)
-    })
     await this.dbClient.transaction(async (tx) => {
       await tx.delete(clauses);
       await tx.delete(userConsentDecisions);
@@ -112,7 +103,6 @@ export class PermissionProjector implements IProjection {
       });
     }
     if (ClauseEvents.UserRevoked.type == event.type) {
-
     }
   }
 }

@@ -1,0 +1,107 @@
+{
+  "dialect": "sqlite",
+  "id": "90a1c647-c011-4525-bd81-5ef960add703",
+  "prevIds": [
+    "f9efc44c-0d55-4cdb-a17d-e92e1783673f"
+  ],
+  "version": "7",
+  "ddl": [
+    {
+      "name": "REVISIONTRACKER",
+      "entityType": "tables"
+    },
+    {
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": true,
+      "default": null,
+      "generated": null,
+      "name": "id",
+      "table": "REVISIONTRACKER",
+      "entityType": "columns"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "name": "REVISIONTRACKER_pk",
+      "table": "REVISIONTRACKER",
+      "entityType": "pks"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "hash",
+      "table": "REVISIONTRACKER",
+      "entityType": "columns"
+    },
+    {
+      "name": "USER_CONSENTS",
+      "entityType": "tables"
+    },
+    {
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": true,
+      "default": null,
+      "generated": null,
+      "name": "id",
+      "table": "USER_CONSENTS",
+      "entityType": "columns"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "name": "USER_CONSENTS_pk",
+      "table": "USER_CONSENTS",
+      "entityType": "pks"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "timestamp",
+      "table": "USER_CONSENTS",
+      "entityType": "columns"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "revision",
+      "table": "USER_CONSENTS",
+      "entityType": "columns"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "permission_name",
+      "table": "USER_CONSENTS",
+      "entityType": "columns"
+    },
+    {
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "user_orcidId",
+      "table": "USER_CONSENTS",
+      "entityType": "columns"
+    }
+  ],
+  "renames": []
+}
