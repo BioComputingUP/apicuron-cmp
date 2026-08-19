@@ -39,6 +39,20 @@ describe('AdminAuthService', () => {
     service = module.get<AdminAuthService>(AdminAuthService);
   });
 
+  describe('needsSetup', () => {
+    it('should return true if no admins exist', async () => {
+      dbMock.limit.mockResolvedValueOnce([]);
+      const result = await service.needsSetup();
+      expect(result).toEqual({ needsSetup: true });
+    });
+
+    it('should return false if admins exist', async () => {
+      dbMock.limit.mockResolvedValueOnce([{ id: 1 }]);
+      const result = await service.needsSetup();
+      expect(result).toEqual({ needsSetup: false });
+    });
+  });
+
   describe('setup', () => {
     it('should throw ConflictException if admin exists', async () => {
       dbMock.limit.mockResolvedValueOnce([{ id: 1 }]);

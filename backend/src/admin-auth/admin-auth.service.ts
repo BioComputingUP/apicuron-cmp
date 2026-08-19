@@ -12,7 +12,11 @@ import {
   type DBClient,
 } from '../database/database.providers';
 import { adminAccounts } from '../database/schema/schema';
-import { SetupResponseDto, LoginResponseDto } from './dto/admin-auth.dto';
+import {
+  SetupResponseDto,
+  LoginResponseDto,
+  NeedsSetupResponseDto,
+} from './dto/admin-auth.dto';
 
 @Injectable()
 export class AdminAuthService {
@@ -20,6 +24,11 @@ export class AdminAuthService {
     @Inject(DatabaseConnectionToken) private readonly db: DBClient,
     private readonly jwtService: JwtService,
   ) {}
+
+  async needsSetup(): Promise<NeedsSetupResponseDto> {
+    const existingAdmins = await this.db.select().from(adminAccounts).limit(1);
+    return { needsSetup: existingAdmins.length === 0 };
+  }
 
   async setup(
     username: string,

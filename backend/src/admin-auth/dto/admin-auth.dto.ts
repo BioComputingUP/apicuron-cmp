@@ -35,3 +35,9 @@ export class LoginResponseDto {
   @ApiProperty()
   access_token!: string;
 }
+
+export class NeedsSetupResponseDto {
+  @ApiProperty()
+  needsSetup!: boolean;
+}
+
