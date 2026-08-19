@@ -22,3 +22,16 @@ export class LoginDto {
   @IsString()
   password!: string;
 }
+
+export class SetupResponseDto {
+  @ApiProperty()
+  id!: number;
+
+  @ApiProperty()
+  username!: string;
+}
+
+export class LoginResponseDto {
+  @ApiProperty()
+  access_token!: string;
+}

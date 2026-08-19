@@ -12,6 +12,7 @@ import {
   type DBClient,
 } from '../database/database.providers';
 import { adminAccounts } from '../database/schema/schema';
+import { SetupResponseDto, LoginResponseDto } from './dto/admin-auth.dto';
 
 @Injectable()
 export class AdminAuthService {
@@ -20,7 +21,10 @@ export class AdminAuthService {
     private readonly jwtService: JwtService,
   ) {}
 
-  async setup(username: string, passwordPlain: string) {
+  async setup(
+    username: string,
+    passwordPlain: string,
+  ): Promise<SetupResponseDto> {
     const existingAdmins = await this.db.select().from(adminAccounts).limit(1);
     if (existingAdmins.length > 0) {
       throw new ConflictException('Admin account already exists');
@@ -35,7 +39,10 @@ export class AdminAuthService {
     return { id: newAdmin.id, username: newAdmin.username };
   }
 
-  async login(username: string, passwordPlain: string) {
+  async login(
+    username: string,
+    passwordPlain: string,
+  ): Promise<LoginResponseDto> {
     const [admin] = await this.db
       .select()
       .from(adminAccounts)
