@@ -11,7 +11,7 @@ export interface ProjectionOptions {
 }
 
 export interface ProjectionInitContext {
-  isInitialRun: boolean; 
+  isInitialRun: boolean;
 }
 
 export interface ProjectionHandlerContext {

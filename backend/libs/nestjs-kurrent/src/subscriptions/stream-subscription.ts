@@ -64,7 +64,7 @@ export class KurrentStreamSubscription {
             ),
           ),
         ),
-        tap({ error: (err) => console.error('SUBSCRIPTION ERROR', err) }),
+        tap({ error: (err) => this.logger.error('SUBSCRIPTION ERROR', err) }),
         retry({ delay: 3000 }),
         takeUntil(this.destroy$),
       )
@@ -139,19 +139,30 @@ export class KurrentStreamSubscription {
     let requiresStart = false;
 
     for (const { options, instance } of this.projections) {
-      const checkpoint = await this.checkpointStore.getCheckpoint(options.name);
+      try {
+        const checkpoint = await this.checkpointStore.getCheckpoint(
+          options.name,
+        );
 
-      if (typeof instance.init === 'function') {
-        await instance.init({ isInitialRun: checkpoint === null });
-      }
+        if (typeof instance.init === 'function') {
+          await instance.init({ isInitialRun: checkpoint === null });
+        }
 
-      if (checkpoint === null) {
-        requiresStart = true;
-        continue;
-      }
+        if (checkpoint === null) {
+          requiresStart = true;
+          continue;
+        }
 
-      if (minRevision === START || checkpoint < minRevision) {
-        minRevision = checkpoint;
+        if (minRevision === START || checkpoint < minRevision) {
+          minRevision = checkpoint;
+        }
+      } catch (err) {
+        const error = err instanceof Error ? err : new Error(String(err));
+        this.logger.error(
+          `Failed to initialize projection '${options.name}':`,
+          error,
+        );
+        throw error;
       }
     }
 
@@ -163,22 +174,31 @@ export class KurrentStreamSubscription {
     let requiresStart = false;
 
     for (const { options } of this.reactors) {
-      let checkpoint = await this.checkpointStore.getCheckpoint(options.name);
-      const shouldStartFromNow =
-        options.startFrom === 'now' || checkpoint === null;
+      try {
+        let checkpoint = await this.checkpointStore.getCheckpoint(options.name);
+        const shouldStartFromNow =
+          options.startFrom === 'now' || checkpoint === null;
 
-      if (shouldStartFromNow) {
-        checkpoint = this.streamEndRevisionAtStartup;
-        await this.checkpointStore.storeCheckpoint(options.name, checkpoint);
-      }
+        if (shouldStartFromNow) {
+          checkpoint = this.streamEndRevisionAtStartup;
+          await this.checkpointStore.storeCheckpoint(options.name, checkpoint);
+        }
 
-      if (checkpoint === null) {
-        requiresStart = true;
-        continue;
-      }
+        if (checkpoint === null) {
+          requiresStart = true;
+          continue;
+        }
 
-      if (minRevision === START || checkpoint < minRevision) {
-        minRevision = checkpoint;
+        if (minRevision === START || checkpoint < minRevision) {
+          minRevision = checkpoint;
+        }
+      } catch (err) {
+        const error = err instanceof Error ? err : new Error(String(err));
+        this.logger.error(
+          `Failed to initialize reactor '${options.name}':`,
+          error,
+        );
+        throw error;
       }
     }
 

@@ -1,12 +1,16 @@
 import { defineModel, DomainEventOf } from '@biocomputingup/nestjs-kurrent';
 import { Injectable } from '@nestjs/common';
-import { ClauseEvents } from './permission.event';
+import { ClauseEvents } from './clause.event';
 
 export type ClauseAggregate = {
   identifier: string;
   name: string;
   description: string;
   isDeleted: boolean;
+  createdByAdminId?: number;
+  lastModifiedByAdminId?: number;
+  createdOn?: number;
+  lastModifiedOn?: number;
 };
 
 @Injectable()
@@ -19,13 +23,19 @@ export class ClauseModel extends defineModel({
     isDeleted: true,
   }),
   operations: {
-    create: (state, identifier: string, name: string, description: string) => {
+    create: (state, identifier: string, name: string, description: string, adminId: number) => {
       if (state.identifier) {
         throw new Error('Permission already exists');
       }
-      return ClauseEvents.Created.create({ identifier, name, description });
+      return ClauseEvents.Created.create({
+        identifier,
+        name,
+        description,
+        adminId: adminId,
+        onTimestamp: Date.now()
+      });
     },
-    modify: (state, name: string, description: string) => {
+    modify: (state, name: string, description: string, adminId: number) => {
       if (!state.identifier) throw new Error('Permission does not exist');
       if (state.isDeleted) throw new Error('Permission is deleted');
       const result = ClauseEvents.Modified.create({
@@ -33,15 +43,17 @@ export class ClauseModel extends defineModel({
         name,
         description,
         onTimestamp: Date.now(),
+        adminId: adminId,
       });
       return result;
     },
-    delete: (state) => {
+    delete: (state, adminId: number) => {
       if (!state.identifier) throw new Error('Permission does not exist');
       if (state.isDeleted) throw new Error('Permission is already deleted');
       return ClauseEvents.Deleted.create({
         identifier: state.identifier,
         onTimestamp: Date.now(),
+        adminId: adminId,
       });
     },
     grantUserConsent: (state, orcidId: string, timestamp: number) => {
@@ -66,7 +78,7 @@ export class ClauseModel extends defineModel({
     },
   },
   reducers: {
-    PermissionCreated: (
+    ClauseCreated: (
       state,
       event: DomainEventOf<typeof ClauseEvents.Created>,
     ) => {
@@ -76,9 +88,13 @@ export class ClauseModel extends defineModel({
         name: event.data.name,
         description: event.data.description,
         isDeleted: false,
+        createdByAdminId: event.data.adminId,
+        createdOn: event.data.onTimestamp,
+        lastModifiedByAdminId: event.data.adminId,
+        lastModifiedOn: event.data.onTimestamp,
       };
     },
-    PermissionModified: (
+    ClauseModified: (
       state,
       event: DomainEventOf<typeof ClauseEvents.Modified>,
     ) => {
@@ -86,15 +102,19 @@ export class ClauseModel extends defineModel({
         ...state,
         name: event.data.name ?? state.name,
         description: event.data.description ?? state.description,
+        lastModifiedByAdminId: event.data.adminId,
+        lastModifiedOn: event.data.onTimestamp,
       };
     },
-    PermissionDeleted: (
+    ClauseDeleted: (
       state,
       event: DomainEventOf<typeof ClauseEvents.Deleted>,
     ) => {
       return {
         ...state,
         isDeleted: true,
+        lastModifiedByAdminId: event.data.adminId,
+        lastModifiedOn: event.data.onTimestamp,
       };
     },
   },

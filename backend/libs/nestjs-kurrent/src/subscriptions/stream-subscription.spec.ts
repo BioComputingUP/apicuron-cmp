@@ -2,7 +2,10 @@ import { KurrentStreamSubscription } from './stream-subscription';
 import { ICheckpointStore } from '../projections/checkpoint-store';
 import { UpcasterChain } from '../upcasting/upcaster';
 import { NestjsKurrentService } from '../nestjs-kurrent.service';
-import { IProjection, ProjectionOptions } from '../projections/projection.decorator';
+import {
+  IProjection,
+  ProjectionOptions,
+} from '../projections/projection.decorator';
 import { IReactor, ReactorOptions } from '../reactors/reactor.decorator';
 import { START } from '@kurrent/kurrentdb-client';
 
@@ -10,7 +13,7 @@ describe('KurrentStreamSubscription', () => {
   let mockCheckpointStore: jest.Mocked<ICheckpointStore>;
   let mockKurrentService: any;
   let mockUpcasterChain: jest.Mocked<UpcasterChain>;
-  
+
   let mockProjection: jest.Mocked<IProjection>;
   let mockReactor: jest.Mocked<IReactor>;
 
@@ -28,7 +31,7 @@ describe('KurrentStreamSubscription', () => {
     };
 
     mockUpcasterChain = {
-      upcast: jest.fn().mockImplementation(event => event),
+      upcast: jest.fn().mockImplementation((event) => event),
     } as any;
 
     mockProjection = {
@@ -43,7 +46,7 @@ describe('KurrentStreamSubscription', () => {
 
   function createSubscription(
     projectionOptions: ProjectionOptions,
-    reactorOptions: ReactorOptions
+    reactorOptions: ReactorOptions,
   ) {
     return new KurrentStreamSubscription(
       'test-stream',
@@ -53,19 +56,23 @@ describe('KurrentStreamSubscription', () => {
       mockCheckpointStore,
       mockUpcasterChain,
       null,
-      {}
+      {},
     );
   }
 
   describe('createStreamSubscription initialization logic', () => {
     it('should call init on projections with isInitialRun: true when checkpoint is null', async () => {
       mockCheckpointStore.getCheckpoint.mockResolvedValue(null);
-      mockKurrentService.client.readStream.mockRejectedValue(new Error('Stream not found'));
-      mockKurrentService.client.subscribeToStream.mockReturnValue(async function* () {}());
+      mockKurrentService.client.readStream.mockRejectedValue(
+        new Error('Stream not found'),
+      );
+      mockKurrentService.client.subscribeToStream.mockReturnValue(
+        (async function* () {})(),
+      );
 
       const sub = createSubscription(
         { name: 'Proj1', stream: 'test-stream' },
-        { name: 'React1', stream: 'test-stream' }
+        { name: 'React1', stream: 'test-stream' },
       );
 
       // We access the private method for unit testing the complex initialization logic
@@ -76,12 +83,16 @@ describe('KurrentStreamSubscription', () => {
 
     it('should call init on projections with isInitialRun: false when checkpoint exists', async () => {
       mockCheckpointStore.getCheckpoint.mockResolvedValue(10n);
-      mockKurrentService.client.readStream.mockRejectedValue(new Error('Stream not found'));
-      mockKurrentService.client.subscribeToStream.mockReturnValue(async function* () {}());
+      mockKurrentService.client.readStream.mockRejectedValue(
+        new Error('Stream not found'),
+      );
+      mockKurrentService.client.subscribeToStream.mockReturnValue(
+        (async function* () {})(),
+      );
 
       const sub = createSubscription(
         { name: 'Proj1', stream: 'test-stream' },
-        { name: 'React1', stream: 'test-stream' }
+        { name: 'React1', stream: 'test-stream' },
       );
 
       await (sub as any).createStreamSubscription();
@@ -99,25 +110,30 @@ describe('KurrentStreamSubscription', () => {
       mockKurrentService.client.readStream.mockReturnValue(
         (async function* () {
           yield { event: { revision: 50n } };
-        })()
+        })(),
       );
-      mockKurrentService.client.subscribeToStream.mockReturnValue(async function* () {}());
+      mockKurrentService.client.subscribeToStream.mockReturnValue(
+        (async function* () {})(),
+      );
 
       const sub = createSubscription(
         { name: 'Proj1', stream: 'test-stream' },
-        { name: 'React1', stream: 'test-stream', startFrom: 'now' }
+        { name: 'React1', stream: 'test-stream', startFrom: 'now' },
       );
 
       await (sub as any).createStreamSubscription();
 
       // Reactor should have its checkpoint stored at 50n
-      expect(mockCheckpointStore.storeCheckpoint).toHaveBeenCalledWith('React1', 50n);
-      
-      // The subscription should start from the projection's checkpoint (5n) 
+      expect(mockCheckpointStore.storeCheckpoint).toHaveBeenCalledWith(
+        'React1',
+        50n,
+      );
+
+      // The subscription should start from the projection's checkpoint (5n)
       // because it's the minimum, even though the reactor is at 50n.
       expect(mockKurrentService.client.subscribeToStream).toHaveBeenCalledWith(
-        'test-stream', 
-        expect.objectContaining({ fromRevision: 5n })
+        'test-stream',
+        expect.objectContaining({ fromRevision: 5n }),
       );
     });
   });
@@ -128,12 +144,12 @@ describe('KurrentStreamSubscription', () => {
       mockKurrentService.client.readStream.mockReturnValue(
         (async function* () {
           yield { event: { revision: 10n } };
-        })()
+        })(),
       );
-      
+
       const sub = createSubscription(
         { name: 'Proj1', stream: 'test-stream' },
-        { name: 'React1', stream: 'test-stream' }
+        { name: 'React1', stream: 'test-stream' },
       );
 
       // Initialize the startup state
@@ -153,7 +169,7 @@ describe('KurrentStreamSubscription', () => {
           type: 'TestEvent',
           data: new Uint8Array(),
           revision: 5n,
-        }
+        },
       };
 
       await (sub as any).processResolvedEvent(mockResolvedEvent);
@@ -164,8 +180,8 @@ describe('KurrentStreamSubscription', () => {
         expect.objectContaining({
           streamName: 'test-stream',
           position: 5n,
-          isReplaying: true
-        })
+          isReplaying: true,
+        }),
       );
 
       // Reactor should NOT process it, because its checkpoint (100n) >= event pos (5n)
@@ -176,29 +192,37 @@ describe('KurrentStreamSubscription', () => {
   describe('lifecycle: start, stop, delete checkpoints, restart', () => {
     it('should run init with isInitialRun: true when checkpoints are deleted and subscription is restarted', async () => {
       let checkpoints: Record<string, bigint | null> = {
-        'Proj1': null,
-        'React1': null
+        Proj1: null,
+        React1: null,
       };
 
-      mockCheckpointStore.getCheckpoint.mockImplementation(async (name) => checkpoints[name]);
-      mockCheckpointStore.storeCheckpoint.mockImplementation(async (name, position) => {
-        checkpoints[name] = position;
-      });
+      mockCheckpointStore.getCheckpoint.mockImplementation(
+        async (name) => checkpoints[name],
+      );
+      mockCheckpointStore.storeCheckpoint.mockImplementation(
+        async (name, position) => {
+          checkpoints[name] = position;
+        },
+      );
 
-      mockKurrentService.client.readStream.mockRejectedValue(new Error('no stream'));
-      mockKurrentService.client.subscribeToStream.mockReturnValue(async function* () {}());
+      mockKurrentService.client.readStream.mockRejectedValue(
+        new Error('no stream'),
+      );
+      mockKurrentService.client.subscribeToStream.mockReturnValue(
+        (async function* () {})(),
+      );
 
       // 1. Initial Start
       let sub = createSubscription(
         { name: 'Proj1', stream: 'test-stream' },
-        { name: 'React1', stream: 'test-stream' }
+        { name: 'React1', stream: 'test-stream' },
       );
       await (sub as any).createStreamSubscription();
       expect(mockProjection.init).toHaveBeenCalledWith({ isInitialRun: true });
 
       // Simulate processing events
       const mockResolvedEvent: any = {
-        event: { type: 'TestEvent', data: new Uint8Array(), revision: 2n }
+        event: { type: 'TestEvent', data: new Uint8Array(), revision: 2n },
       };
       await (sub as any).processResolvedEvent(mockResolvedEvent);
 
@@ -209,7 +233,7 @@ describe('KurrentStreamSubscription', () => {
       (mockProjection.init as jest.Mock).mockClear();
       sub = createSubscription(
         { name: 'Proj1', stream: 'test-stream' },
-        { name: 'React1', stream: 'test-stream' }
+        { name: 'React1', stream: 'test-stream' },
       );
       await (sub as any).createStreamSubscription();
       expect(mockProjection.init).toHaveBeenCalledWith({ isInitialRun: false });
@@ -217,16 +241,16 @@ describe('KurrentStreamSubscription', () => {
       await sub.stop();
 
       // 3. Delete checkpoints and Restart
-      checkpoints = { 'Proj1': null, 'React1': null }; // Simulated deletion
+      checkpoints = { Proj1: null, React1: null }; // Simulated deletion
       (mockProjection.init as jest.Mock).mockClear();
 
       sub = createSubscription(
         { name: 'Proj1', stream: 'test-stream' },
-        { name: 'React1', stream: 'test-stream' }
+        { name: 'React1', stream: 'test-stream' },
       );
       await (sub as any).createStreamSubscription();
       expect(mockProjection.init).toHaveBeenCalledWith({ isInitialRun: true });
-      
+
       await sub.stop();
     });
   });

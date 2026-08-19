@@ -15,7 +15,7 @@ import { type DBClient, InjectDBClient } from 'src/database/';
 import { userConsentDecisions } from 'src/database/schema/schema';
 import { ConsentStatus } from 'src/database/types';
 import { assertError } from 'src/util/assert-error';
-import { ClauseModel } from '../clause-manager/models/permission.model';
+import { ClauseModel } from '../clause-manager/models/clause.model';
 import {
   GetAllConsentsOperation,
   GetUserClauseDecisionOperation,

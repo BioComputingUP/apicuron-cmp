@@ -15,7 +15,7 @@ import {
   userConsentDecisions,
   users,
 } from '../../database/schema/schema';
-import { ClauseEvents } from '../models/permission.event';
+import { ClauseEvents } from '../models/clause.event';
 
 @Injectable()
 @Projection({
@@ -42,7 +42,7 @@ export class ClauseProjector implements IProjection {
     tx: SQLiteAsyncTransaction<'async', unknown, typeof schema.relations>,
     orcid_id: string,
   ): Promise<boolean> {
-    const response = await (!!tx ? tx : this.dbClient).query.users.findFirst({
+    const response = await (tx ? tx : this.dbClient).query.users.findFirst({
       where: {
         orcid_id,
       },
