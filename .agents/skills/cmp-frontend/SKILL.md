@@ -1,9 +1,12 @@
 ---
 name: cmp-frontend
-description: Development guidelines for the apicuron-cmp Angular 14 frontend, consent widget component library, and Web Component target.
+description: Development guidelines for the apicuron-cmp Angular 14 frontend, consent widget component library, and Web Component target. Use this skill ONLY when working in the `frontend/consent-lib` directory.
 ---
 
 # CMP Frontend Development Guidelines
+
+> [!TIP]
+> When working on Angular code in this library, it is highly recommended to also invoke the `/angular-best-practices` slash command to load the angular expert skill.
 
 This skill provides guidelines for working on the `frontend` directory of the APICURON Consent Management Platform (apicuron-cmp).
 
