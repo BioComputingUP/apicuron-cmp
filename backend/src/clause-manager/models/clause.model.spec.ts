@@ -1,14 +1,8 @@
-import {
-  UserGrantedConsentEvent,
-  UserRevokedConsentEvent,
-  PermissionCreatedEvent,
-  PermissionDeletedEvent,
-} from './permission.event';
-import { ClauseModel } from './permission.model';
+import { ClauseEvents } from './clause.event';
+import { ClauseModel } from './clause.model';
 import { Decider } from '@biocomputingup/nestjs-kurrent';
 
 describe('PermissionModel', () => {
-  let model: ClauseModel;
   let decider: Decider<any, any, any>;
 
   beforeEach(() => {
@@ -22,10 +16,12 @@ describe('PermissionModel', () => {
       let state = decider.initialState();
       state = decider.evolve(
         state,
-        PermissionCreatedEvent.create({
+        ClauseEvents.Created.create({
           identifier: 'perm-1',
           name: 'Perm 1',
           description: 'desc',
+          adminId: 1,
+          onTimestamp: 1234567890,
         }),
       );
 
@@ -37,9 +33,10 @@ describe('PermissionModel', () => {
 
       // 3. Assert
       expect(events).toEqual(
-        UserGrantedConsentEvent.create({
+        ClauseEvents.UserGranted.create({
           orcidId: 'orcid-123',
           timestamp: 1234567890,
+          clause_id: 'perm-1',
         }),
       );
     });
@@ -59,17 +56,20 @@ describe('PermissionModel', () => {
       let state = decider.initialState();
       state = decider.evolve(
         state,
-        PermissionCreatedEvent.create({
+        ClauseEvents.Created.create({
           identifier: 'perm-1',
           name: 'Perm 1',
           description: 'desc',
+          adminId: 1,
+          onTimestamp: 1234567890,
         }),
       );
       state = decider.evolve(
         state,
-        PermissionDeletedEvent.create({
+        ClauseEvents.Deleted.create({
           identifier: 'perm-1',
           onTimestamp: 1234567890,
+          adminId: 1,
         }),
       );
 
@@ -85,10 +85,12 @@ describe('PermissionModel', () => {
       let state = decider.initialState();
       state = decider.evolve(
         state,
-        PermissionCreatedEvent.create({
+        ClauseEvents.Created.create({
           identifier: 'perm-1',
           name: 'Perm 1',
           description: 'desc',
+          adminId: 1,
+          onTimestamp: 1234567890,
         }),
       );
 
@@ -98,9 +100,10 @@ describe('PermissionModel', () => {
       );
 
       expect(events).toEqual(
-        UserRevokedConsentEvent.create({
+        ClauseEvents.UserRevoked.create({
           orcidId: 'orcid-123',
           timestamp: 1234567890,
+          clause_id: 'perm-1',
         }),
       );
     });

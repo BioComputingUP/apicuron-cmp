@@ -15,7 +15,7 @@ import {
   userConsentDecisions,
   users,
 } from '../../database/schema/schema';
-import { ClauseEvents } from '../models/permission.event';
+import { ClauseEvents } from '../models/clause.event';
 
 @Injectable()
 @Projection({
