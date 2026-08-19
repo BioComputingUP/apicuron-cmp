@@ -1,8 +1,7 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, inject } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { environment } from '../../../environments/environment';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login-card',
@@ -12,19 +11,18 @@ import { environment } from '../../../environments/environment';
 })
 export class LoginCardComponent {
   isLoading = signal(false);
-
-  constructor(private http: HttpClient, private router: Router) {}
+  private authService = inject(AuthService);
+  private router = inject(Router);
 
   onSubmit(form: NgForm) {
     if (form.invalid) return;
     this.isLoading.set(true);
-    this.http.post<{access_token: string}>(`${environment.apiUrl}/admin-auth/login`, form.value).subscribe({
-      next: (res) => {
-        localStorage.setItem('access_token', res.access_token);
+    this.authService.login(form.value).subscribe({
+      next: () => {
         this.router.navigate(['/dashboard']);
         this.isLoading.set(false);
       },
-      error: (err) => {
+      error: () => {
         alert('Login failed');
         this.isLoading.set(false);
       }

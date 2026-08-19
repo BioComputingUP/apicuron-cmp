@@ -20,8 +20,8 @@ This skill provides guidelines for working on the `frontend` directory of the AP
   - `apicuron-consent-wc`: A Web Component (Custom Element) wrapper built using `@angular/elements`.
   - `src/app`: The demo application demonstrating usage of the library.
 
-## 3. Testing (Ignored)
-- Frontend tests are **not yet written**. Do not generate or address frontend test coverage at this time.
+## 3. Testing
+- Write automated tests for all new frontend features (components, services, guards) to ensure high code quality.
 
 ## 4. Scripts & Build
 There are specific package.json scripts tailored for the library vs. the Web Component:
