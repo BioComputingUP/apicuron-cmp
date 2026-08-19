@@ -5,11 +5,17 @@ import {
   Param,
   Post,
   Put,
+  Get,
+  Query,
   InternalServerErrorException,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { ClauseModel } from './models/clause.model';
-import { assertError } from 'src/util/assert-error';
+import { assertError } from '../util/assert-error';
+import { InjectDBClient, type DBClient } from '../database';
+import { clauses } from '../database/schema/schema';
+import { ClauseResponseDto, GetClausesQueryDto } from './dtos/clause.dto';
+import { eq } from 'drizzle-orm';
 
 import { Authenticated } from '../admin-auth/authenticated.decorator';
 import { User } from '../admin-auth/current-admin.decorator';
@@ -17,7 +23,38 @@ import { User } from '../admin-auth/current-admin.decorator';
 @ApiTags('Clause Management')
 @Controller('clauses')
 export class ClauseManagerController {
-  constructor(private readonly clauseService: ClauseModel) {}
+  constructor(
+    private readonly clauseService: ClauseModel,
+    @InjectDBClient() private readonly dbClient: DBClient,
+  ) {}
+
+  @Get()
+  @ApiOperation({ summary: 'Get all clauses' })
+  async getClauses(
+    @Query() queryDto: GetClausesQueryDto,
+  ): Promise<ClauseResponseDto[]> {
+    try {
+      let query = this.dbClient.select().from(clauses);
+      
+      if (!queryDto.includeDeleted) {
+        query = query.where(eq(clauses.is_deleted, false)) as any;
+      }
+        
+      const allClauses = await query;
+        
+      return allClauses.map((clause) => ({
+        identifier: clause.identifier,
+        name: clause.name,
+        description: clause.description,
+        isDeleted: clause.is_deleted,
+      }));
+    } catch (error: unknown) {
+      assertError(error);
+      throw new InternalServerErrorException(
+        error?.message || 'Error fetching clauses',
+      );
+    }
+  }
 
   @Post()
   @Authenticated()
