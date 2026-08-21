@@ -1,24 +1,28 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DashboardComponent } from './dashboard.component';
 import { AuthService } from '../../services/auth.service';
-import { Router } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
+import { Component } from '@angular/core';
 import { vi } from 'vitest';
+
+@Component({ standalone: true, template: '' })
+class DummyComponent {}
 
 describe('DashboardComponent', () => {
   let component: DashboardComponent;
   let fixture: ComponentFixture<DashboardComponent>;
   let authServiceMock: any;
-  let routerMock: any;
 
   beforeEach(async () => {
     authServiceMock = { logout: vi.fn() };
-    routerMock = { navigate: vi.fn() };
 
     await TestBed.configureTestingModule({
-      imports: [DashboardComponent],
+      imports: [DashboardComponent, DummyComponent],
       providers: [
         { provide: AuthService, useValue: authServiceMock },
-        { provide: Router, useValue: routerMock }
+        provideRouter([
+          { path: 'login', component: DummyComponent }
+        ])
       ]
     })
     .compileComponents();
@@ -33,8 +37,12 @@ describe('DashboardComponent', () => {
   });
 
   it('should call AuthService logout and navigate to login on logout', () => {
+    const router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, 'navigate');
+    
     component.logout();
+    
     expect(authServiceMock.logout).toHaveBeenCalled();
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/login']);
+    expect(navigateSpy).toHaveBeenCalledWith(['/login']);
   });
 });

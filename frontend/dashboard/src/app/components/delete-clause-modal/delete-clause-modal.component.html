@@ -1,0 +1,10 @@
+<div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-sm mx-auto border border-gray-100">
+  <h2 class="text-xl font-bold mb-4 text-gray-900">Confirm Deletion</h2>
+  <p class="text-gray-600 mb-6 font-normal">
+    Are you sure you want to delete the clause <span class="font-semibold text-gray-900">{{ data.name }}</span> (<code class="bg-gray-100 text-xs px-1 py-0.5 rounded font-mono">{{ data.identifier }}</code>)? This action cannot be undone.
+  </p>
+  <div class="flex justify-end space-x-3">
+    <button type="button" (click)="dialogRef.close(false)" class="px-4 py-2 text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 font-medium">Cancel</button>
+    <button type="button" (click)="dialogRef.close(true)" class="px-4 py-2 text-white bg-red-600 rounded-md hover:bg-red-700 font-medium">Delete</button>
+  </div>
+</div>
