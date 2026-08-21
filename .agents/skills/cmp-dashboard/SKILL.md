@@ -1,12 +1,12 @@
 ---
-name: cmp-dashboard-architecture
-description: Architectural guidelines for the dashboard components and authentication. Use this skill primarily when working in the `frontend/dashboard` directory.
+name: cmp-dashboard
+description: Guidelines for the dashboard components and authentication. Use this skill primarily when working in the `frontend/dashboard` directory.
 ---
 
-# Dashboard Architecture Guidelines
+# Dashboard Guidelines
 
 > [!TIP]
-> When working on Angular code in the dashboard, it is highly recommended to also invoke the `/angular-best-practices` slash command to load the angular expert skill.
+> When working on Angular code in the dashboard, leverage the `angular-developer` skill for framework best practices, components, services, and forms.
 
 ## 1. Smart / Dumb Component Pattern
 - The Dashboard UI leverages the Container / Presenter (Smart / Dumb) component pattern.
