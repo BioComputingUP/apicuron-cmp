@@ -24,7 +24,13 @@ export class ClauseModel extends defineModel({
     isDeleted: true,
   }),
   operations: {
-    create: (state, identifier: string, name: string, description: string, adminId: number) => {
+    create: (
+      state,
+      identifier: string,
+      name: string,
+      description: string,
+      adminId: number,
+    ) => {
       if (state.identifier) {
         throw new Error('Clause already exists');
       }
@@ -33,7 +39,7 @@ export class ClauseModel extends defineModel({
         name,
         description,
         adminId: adminId,
-        onTimestamp: Date.now()
+        onTimestamp: Date.now(),
       });
     },
     modify: (state, name: string, description: string, adminId: number) => {

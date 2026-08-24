@@ -1,9 +1,13 @@
+import {
+  Decider,
+  DomainEvent,
+  RecordedEvent,
+} from '@biocomputingup/nestjs-kurrent';
 import { ClauseEvents } from './clause.event';
 import { ClauseModel } from './clause.model';
-import { Decider } from '@biocomputingup/nestjs-kurrent';
 
 describe('ClauseModel', () => {
-  let decider: Decider<any, any, any>;
+  let decider: Decider<unknown, unknown, DomainEvent, RecordedEvent>;
 
   beforeEach(() => {
     // In a real nestjs app this is injected, but we can just instantiate it for unit tests.
@@ -46,7 +50,10 @@ describe('ClauseModel', () => {
 
       expect(() => {
         decider.decide(
-          { type: 'grantUserConsent', args: ['0000-0002-1825-0097', 1234567890] },
+          {
+            type: 'grantUserConsent',
+            args: ['0000-0002-1825-0097', 1234567890],
+          },
           state,
         );
       }).toThrow('Clause does not exist');
@@ -75,7 +82,10 @@ describe('ClauseModel', () => {
 
       expect(() => {
         decider.decide(
-          { type: 'grantUserConsent', args: ['0000-0002-1825-0097', 1234567890] },
+          {
+            type: 'grantUserConsent',
+            args: ['0000-0002-1825-0097', 1234567890],
+          },
           state,
         );
       }).toThrow('Clause is deleted');
@@ -116,7 +126,10 @@ describe('ClauseModel', () => {
       );
 
       const events = decider.decide(
-        { type: 'revokeUserConsent', args: ['0000-0002-1825-0097', 1234567890] },
+        {
+          type: 'revokeUserConsent',
+          args: ['0000-0002-1825-0097', 1234567890],
+        },
         state,
       );
 

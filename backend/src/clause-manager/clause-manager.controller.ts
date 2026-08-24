@@ -17,7 +17,7 @@ import { clauses } from '../database/schema/schema';
 import { ClauseResponseDto, GetClausesQueryDto } from './dtos/clause.dto';
 import { eq } from 'drizzle-orm';
 
-import { Authenticated } from '../admin-auth/authenticated.decorator';
+import { Authenticated } from '../auth/decorators/authenticated.decorator';
 import { User } from '../admin-auth/current-admin.decorator';
 
 @ApiTags('Clause Management')

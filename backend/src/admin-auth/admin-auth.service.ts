@@ -4,7 +4,6 @@ import {
   UnauthorizedException,
   ConflictException,
 } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { eq } from 'drizzle-orm';
 import {
@@ -17,12 +16,14 @@ import {
   LoginResponseDto,
   NeedsSetupResponseDto,
 } from './dto/admin-auth.dto';
+import { AuthService } from '../auth/auth.service';
+import { UserRole } from '../auth/auth.types';
 
 @Injectable()
 export class AdminAuthService {
   constructor(
     @Inject(DatabaseConnectionToken) private readonly db: DBClient,
-    private readonly jwtService: JwtService,
+    private readonly authService: AuthService,
   ) {}
 
   async needsSetup(): Promise<NeedsSetupResponseDto> {
@@ -67,9 +68,13 @@ export class AdminAuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const payload = { sub: admin.id, username: admin.username };
+    const payload = {
+      sub: admin.id.toString(),
+      role: UserRole.Admin,
+      username: admin.username,
+    };
     return {
-      access_token: await this.jwtService.signAsync(payload),
+      access_token: await this.authService.generateToken(payload),
     };
   }
 }

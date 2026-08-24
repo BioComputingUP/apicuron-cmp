@@ -1,16 +1,17 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { AdminAuthService } from './admin-auth.service';
-import { JwtService } from '@nestjs/jwt';
 import { DatabaseConnectionToken } from '../database/database.providers';
 import { ConflictException, UnauthorizedException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
+import { AuthService } from '../auth/auth.service';
+import { UserRole } from '../auth/auth.types';
 
 jest.mock('bcrypt');
 
 describe('AdminAuthService', () => {
   let service: AdminAuthService;
   let dbMock: any;
-  let jwtMock: any;
+  let authServiceMock: any;
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -24,15 +25,15 @@ describe('AdminAuthService', () => {
       returning: jest.fn(),
     };
 
-    jwtMock = {
-      signAsync: jest.fn(),
+    authServiceMock = {
+      generateToken: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AdminAuthService,
         { provide: DatabaseConnectionToken, useValue: dbMock },
-        { provide: JwtService, useValue: jwtMock },
+        { provide: AuthService, useValue: authServiceMock },
       ],
     }).compile();
 
@@ -56,7 +57,9 @@ describe('AdminAuthService', () => {
   describe('setup', () => {
     it('should throw ConflictException if admin exists', async () => {
       dbMock.limit.mockResolvedValueOnce([{ id: 1 }]);
-      await expect(service.setup('admin', 'password')).rejects.toThrow(ConflictException);
+      await expect(service.setup('admin', 'password')).rejects.toThrow(
+        ConflictException,
+      );
     });
 
     it('should hash password and create admin', async () => {
@@ -74,27 +77,38 @@ describe('AdminAuthService', () => {
   describe('login', () => {
     it('should throw UnauthorizedException if admin not found', async () => {
       dbMock.limit.mockResolvedValueOnce([]);
-      await expect(service.login('admin', 'password')).rejects.toThrow(UnauthorizedException);
+      await expect(service.login('admin', 'password')).rejects.toThrow(
+        UnauthorizedException,
+      );
     });
 
     it('should throw UnauthorizedException if password incorrect', async () => {
-      dbMock.limit.mockResolvedValueOnce([{ id: 1, username: 'admin', password: 'hashed' }]);
+      dbMock.limit.mockResolvedValueOnce([
+        { id: 1, username: 'admin', password: 'hashed' },
+      ]);
       (bcrypt.compare as jest.Mock).mockResolvedValueOnce(false as never);
 
-      await expect(service.login('admin', 'wrong')).rejects.toThrow(UnauthorizedException);
+      await expect(service.login('admin', 'wrong')).rejects.toThrow(
+        UnauthorizedException,
+      );
       expect(bcrypt.compare).toHaveBeenCalledWith('wrong', 'hashed');
     });
 
     it('should return token if credentials are valid', async () => {
-      dbMock.limit.mockResolvedValueOnce([{ id: 1, username: 'admin', password: 'hashed' }]);
+      dbMock.limit.mockResolvedValueOnce([
+        { id: 1, username: 'admin', password: 'hashed' },
+      ]);
       (bcrypt.compare as jest.Mock).mockResolvedValueOnce(true as never);
-      jwtMock.signAsync.mockResolvedValueOnce('token');
+      authServiceMock.generateToken.mockResolvedValueOnce('token');
 
       const result = await service.login('admin', 'password');
 
       expect(result).toEqual({ access_token: 'token' });
-      expect(jwtMock.signAsync).toHaveBeenCalledWith({ sub: 1, username: 'admin' });
+      expect(authServiceMock.generateToken).toHaveBeenCalledWith({
+        sub: '1',
+        role: UserRole.Admin,
+        username: 'admin',
+      });
     });
   });
 });
-

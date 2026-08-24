@@ -5,7 +5,7 @@ import {
   RecordedEventOf,
 } from '@biocomputingup/nestjs-kurrent';
 import { Injectable, Logger } from '@nestjs/common';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { SQLiteAsyncTransaction } from 'drizzle-orm/sqlite-core';
 import { ConsentStatus } from 'src/database/types';
 import type { DBClient, schema } from '../../database';
@@ -105,6 +105,28 @@ export class ClauseProjector implements IProjection {
       });
     }
     if (ClauseEvents.UserRevoked.type == event.type) {
+      const { orcidId, timestamp, clause_id } = event.data;
+      await this.dbClient.transaction(async (tx) => {
+        const userExists = await this.userExists(tx, orcidId);
+        if (!userExists) {
+          await tx.insert(users).values({
+            orcid_id: orcidId,
+          });
+        }
+        await tx
+          .update(userConsentDecisions)
+          .set({
+            status: ConsentStatus.Revoked,
+            timestamp: new Date(timestamp),
+            revision: event.revision,
+          })
+          .where(
+            and(
+              eq(userConsentDecisions.clause_id, clause_id),
+              eq(userConsentDecisions.user_orcidId, orcidId),
+            ),
+          );
+      });
     }
   }
 }

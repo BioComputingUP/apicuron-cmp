@@ -1,10 +1,13 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ClauseManagerController } from './clause-manager.controller';
 import { ClauseModel } from './models/clause.model';
-import { DBClient, DatabaseConnectionToken } from '../database/database.providers';
+import {
+  DBClient,
+  DatabaseConnectionToken,
+} from '../database/database.providers';
 import { InternalServerErrorException } from '@nestjs/common';
 import { GetClausesQueryDto } from './dtos/clause.dto';
-import { JwtService } from '@nestjs/jwt';
+import { AuthService } from '../auth/auth.service';
 
 describe('ClauseManagerController', () => {
   let controller: ClauseManagerController;
@@ -26,7 +29,7 @@ describe('ClauseManagerController', () => {
       ]),
       then: function (resolve: any, reject: any) {
         if (this.shouldReject) {
-            return reject(new Error('DB Error'));
+          return reject(new Error('DB Error'));
         }
         resolve([
           {
@@ -38,7 +41,7 @@ describe('ClauseManagerController', () => {
             updatedOn: null,
           },
         ]);
-      }
+      },
     };
 
     dbClient = {
@@ -58,7 +61,7 @@ describe('ClauseManagerController', () => {
       providers: [
         { provide: ClauseModel, useValue: clauseModel },
         { provide: DatabaseConnectionToken, useValue: dbClient },
-        { provide: JwtService, useValue: {} },
+        { provide: AuthService, useValue: {} },
       ],
     }).compile();
 

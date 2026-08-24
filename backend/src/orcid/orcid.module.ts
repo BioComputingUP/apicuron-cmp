@@ -7,6 +7,6 @@ import { HttpModule } from '@nestjs/axios';
   imports: [HttpModule],
   controllers: [OrcidController],
   providers: [OrcidService],
-  exports: [],
+  exports: [OrcidService],
 })
 export class OrcidModule {}

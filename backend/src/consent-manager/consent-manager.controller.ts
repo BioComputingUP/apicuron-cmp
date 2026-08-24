@@ -1,21 +1,26 @@
 import {
+  BadRequestException,
   Body,
   Controller,
+  ForbiddenException,
   Get,
   InternalServerErrorException,
   Logger,
   NotFoundException,
   Param,
   Post,
+  Req,
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { plainToInstance } from 'class-transformer';
-import { and, eq } from 'drizzle-orm';
+import { Request } from 'express';
 import { type DBClient, InjectDBClient } from 'src/database/';
-import { userConsentDecisions } from 'src/database/schema/schema';
 import { ConsentStatus } from 'src/database/types';
 import { assertError } from 'src/util/assert-error';
+import { JwtPayload } from '../auth/auth.types';
 import { ClauseModel } from '../clause-manager/models/clause.model';
+import { OrcidAuthenticated } from '../orcid/orcid-authenticated.decorator';
+import { OrcidService } from '../orcid/orcid.service';
 import {
   GetAllConsentsOperation,
   GetUserClauseDecisionOperation,
@@ -38,6 +43,7 @@ export class ConsentManagerController {
   constructor(
     protected clauseModel: ClauseModel,
     @InjectDBClient() protected dbClient: DBClient,
+    protected orcidService: OrcidService,
   ) {}
 
   @ApiOperation({
@@ -47,7 +53,27 @@ export class ConsentManagerController {
     // tags: ['Consent Management'],
   })
   @Post('grant')
-  async grantConsent(@Body() grantConsent: OrcidGrantConsentDto) {
+  @OrcidAuthenticated()
+  async grantConsent(
+    @Body() grantConsent: OrcidGrantConsentDto,
+    @Req() req: Request & { user: JwtPayload },
+  ) {
+    const authenticatedOrcid = req.user.sub;
+    if (authenticatedOrcid !== grantConsent.orcidId) {
+      throw new ForbiddenException(
+        'You cannot grant consent for another ORCID user',
+      );
+    }
+
+    const verified = await this.orcidService.verifyOrcidId(
+      grantConsent.orcidId,
+    );
+    if (!verified) {
+      throw new BadRequestException(
+        `ORCID ID ${grantConsent.orcidId} is invalid or does not exist on the registry`,
+      );
+    }
+
     try {
       await this.clauseModel.grantUserConsent(
         grantConsent.clause.identifier,
@@ -75,9 +101,25 @@ export class ConsentManagerController {
       'Revokes consent for a user and a specific clause by appending a ConsentRevoked event.',
   })
   @Post('revoke')
+  @OrcidAuthenticated()
   async revokeConsent(
     @Body() body: { orcidId: string; clauseIdentifier: string },
+    @Req() req: Request & { user: JwtPayload },
   ) {
+    const authenticatedOrcid = req.user.sub;
+    if (authenticatedOrcid !== body.orcidId) {
+      throw new ForbiddenException(
+        'You cannot revoke consent for another ORCID user',
+      );
+    }
+
+    const verified = await this.orcidService.verifyOrcidId(body.orcidId);
+    if (!verified) {
+      throw new BadRequestException(
+        `ORCID ID ${body.orcidId} is invalid or does not exist on the registry`,
+      );
+    }
+
     try {
       await this.clauseModel.revokeUserConsent(
         body.clauseIdentifier,
@@ -123,7 +165,7 @@ export class ConsentManagerController {
       const entry: UserClauseDecisionsDto = {
         user: { orcid: user.orcid_id },
         decisions: user.userConsentDecisions.map(
-          (decision: any): ClauseDecisionDto => ({
+          (decision): ClauseDecisionDto => ({
             clause: decision.clause,
             status: decision.status,
             timestamp: decision.timestamp,
@@ -144,7 +186,9 @@ export class ConsentManagerController {
     const response = { data: [] as UserIdentifierDto[] };
     const decisionsData =
       await this.dbClient.query.userConsentDecisions.findMany({
-        where: eq(userConsentDecisions.clause_id, clause_id) as any,
+        where: {
+          clause_id,
+        },
         with: {
           user: true,
         },
@@ -166,10 +210,10 @@ export class ConsentManagerController {
   ): Promise<UserDecidedOnClauseDto> {
     const { orcid, clause_id } = userDto;
     const decision = await this.dbClient.query.userConsentDecisions.findFirst({
-      where: and(
-        eq(userConsentDecisions.user_orcidId, orcid),
-        eq(userConsentDecisions.clause_id, clause_id),
-      ) as any,
+      where: {
+        user_orcidId: orcid,
+        clause_id: clause_id,
+      },
       with: {
         clause: true,
       },
@@ -186,7 +230,7 @@ export class ConsentManagerController {
       user: {
         orcid: decision.user_orcidId,
       },
-      clause: (decision as any).clause,
+      clause: decision.clause,
       isGranted: hasClause,
     });
     return userHasClause;

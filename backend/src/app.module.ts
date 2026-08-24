@@ -9,6 +9,7 @@ import { OrcidModule } from './orcid/orcid.module';
 import { ClauseManagerModule } from './clause-manager/clause-manager.module';
 import { DatabaseModule } from './database/database.module';
 import { AdminAuthModule } from './admin-auth/admin-auth.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { AdminAuthModule } from './admin-auth/admin-auth.module';
       isGlobal: true,
       ignoreEnvFile: true,
     }),
+    AuthModule,
     CqrsModule.forRoot(),
     OrcidModule,
     KurrentModule.forRoot({

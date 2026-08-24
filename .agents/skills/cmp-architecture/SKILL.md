@@ -14,7 +14,7 @@ This skill provides a high-level view of how the `frontend` and `backend` intera
 ## 2. Workflow Guidelines
 When implementing a full-stack feature:
 1. **API Contracts:** Ensure the frontend's API client correctly maps to the DTOs and endpoints exposed by the NestJS backend.
-2. **Environment Synchronization:** Be mindful of Node versions (`lts/gallium` for frontend, `lts/jod` for backend) when switching between terminals. Ensure you use `nvm use` in each respective directory.
+2. **Environment Synchronization:** Be mindful of Node versions (`lts/gallium` for frontend/consent-lib, `lts/jod` for backend) when switching between terminals. Ensure you use `nvm use` in each respective directory.
 3. **Local Testing:** Test changes by running the backend (`npm run start:dev` in `/backend`) and the frontend demo app (`npm run watch:app` in `/frontend`).
 
 ## 3. Reference Skills

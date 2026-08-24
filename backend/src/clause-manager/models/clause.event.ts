@@ -2,7 +2,13 @@ import { defineEvent } from '@biocomputingup/nestjs-kurrent';
 
 const ClauseCreatedEvent = defineEvent<
   'ClauseCreated',
-  { identifier: string; name: string; description: string; adminId: number; onTimestamp: number }
+  {
+    identifier: string;
+    name: string;
+    description: string;
+    adminId: number;
+    onTimestamp: number;
+  }
 >('ClauseCreated');
 
 const ClauseModifiedEvent = defineEvent<
@@ -14,7 +20,11 @@ const ClauseModifiedEvent = defineEvent<
   }
 >('ClauseModified');
 
-type ClauseDeletedEventData = { identifier: string; onTimestamp: number; adminId: number };
+type ClauseDeletedEventData = {
+  identifier: string;
+  onTimestamp: number;
+  adminId: number;
+};
 const PermissionDeletedEvent = defineEvent<
   'ClauseDeleted',
   ClauseDeletedEventData

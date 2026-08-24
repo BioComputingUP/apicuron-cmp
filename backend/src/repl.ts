@@ -5,4 +5,6 @@ async function bootstrap() {
   await repl(AppModule);
 }
 
-bootstrap();
+if (require.main == module) {
+  bootstrap().catch(() => {});
+}

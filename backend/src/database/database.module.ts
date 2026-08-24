@@ -4,6 +4,7 @@ import {
   INTERNAL_DB_CLIENT_TOKEN,
   ASYNC_OPTIONS_TYPE,
   OPTIONS_TYPE,
+  DBClient,
 } from './database.providers';
 import { DatabaseService } from './database.service';
 import { DatabaseCoreModule } from './database-core.module';
@@ -13,7 +14,7 @@ import { DatabaseCoreModule } from './database-core.module';
     {
       provide: DatabaseConnectionToken,
       inject: [INTERNAL_DB_CLIENT_TOKEN],
-      useFactory: (dbClient) => dbClient,
+      useFactory: (dbClient: DBClient) => dbClient,
     },
     DatabaseService,
   ],
