@@ -1,6 +1,7 @@
 import { defineModel, DomainEventOf } from '@biocomputingup/nestjs-kurrent';
 import { Injectable } from '@nestjs/common';
 import { ClauseEvents } from './clause.event';
+import { isValidOrcid } from '../../util/orcid-checksum';
 
 export type ClauseAggregate = {
   identifier: string;
@@ -25,7 +26,7 @@ export class ClauseModel extends defineModel({
   operations: {
     create: (state, identifier: string, name: string, description: string, adminId: number) => {
       if (state.identifier) {
-        throw new Error('Permission already exists');
+        throw new Error('Clause already exists');
       }
       return ClauseEvents.Created.create({
         identifier,
@@ -36,8 +37,8 @@ export class ClauseModel extends defineModel({
       });
     },
     modify: (state, name: string, description: string, adminId: number) => {
-      if (!state.identifier) throw new Error('Permission does not exist');
-      if (state.isDeleted) throw new Error('Permission is deleted');
+      if (!state.identifier) throw new Error('Clause does not exist');
+      if (state.isDeleted) throw new Error('Clause is deleted');
       const result = ClauseEvents.Modified.create({
         identifier: state.identifier,
         name,
@@ -48,8 +49,8 @@ export class ClauseModel extends defineModel({
       return result;
     },
     delete: (state, adminId: number) => {
-      if (!state.identifier) throw new Error('Permission does not exist');
-      if (state.isDeleted) throw new Error('Permission is already deleted');
+      if (!state.identifier) throw new Error('Clause does not exist');
+      if (state.isDeleted) throw new Error('Clause is already deleted');
       return ClauseEvents.Deleted.create({
         identifier: state.identifier,
         onTimestamp: Date.now(),
@@ -57,8 +58,11 @@ export class ClauseModel extends defineModel({
       });
     },
     grantUserConsent: (state, orcidId: string, timestamp: number) => {
-      if (!state.identifier) throw new Error('Permission does not exist');
-      if (state.isDeleted) throw new Error('Permission is deleted');
+      if (!state.identifier) throw new Error('Clause does not exist');
+      if (state.isDeleted) throw new Error('Clause is deleted');
+      if (!isValidOrcid(orcidId)) {
+        throw new Error('Invalid ORCID ID');
+      }
 
       return ClauseEvents.UserGranted.create({
         orcidId,
@@ -67,8 +71,11 @@ export class ClauseModel extends defineModel({
       });
     },
     revokeUserConsent: (state, orcidId: string, timestamp: number) => {
-      if (!state.identifier) throw new Error('Permission does not exist');
-      if (state.isDeleted) throw new Error('Permission is deleted');
+      if (!state.identifier) throw new Error('Clause does not exist');
+      if (state.isDeleted) throw new Error('Clause is deleted');
+      if (!isValidOrcid(orcidId)) {
+        throw new Error('Invalid ORCID ID');
+      }
 
       return ClauseEvents.UserRevoked.create({
         orcidId,

@@ -2,7 +2,7 @@ import { ClauseEvents } from './clause.event';
 import { ClauseModel } from './clause.model';
 import { Decider } from '@biocomputingup/nestjs-kurrent';
 
-describe('PermissionModel', () => {
+describe('ClauseModel', () => {
   let decider: Decider<any, any, any>;
 
   beforeEach(() => {
@@ -11,7 +11,7 @@ describe('PermissionModel', () => {
   });
 
   describe('User Consent Operations', () => {
-    it('should allow granting consent to an active permission', () => {
+    it('should allow granting consent to an active clause', () => {
       // 1. Arrange state
       let state = decider.initialState();
       state = decider.evolve(
@@ -27,32 +27,32 @@ describe('PermissionModel', () => {
 
       // 2. Act
       const events = decider.decide(
-        { type: 'grantUserConsent', args: ['orcid-123', 1234567890] },
+        { type: 'grantUserConsent', args: ['0000-0002-1825-0097', 1234567890] },
         state,
       );
 
       // 3. Assert
       expect(events).toEqual(
         ClauseEvents.UserGranted.create({
-          orcidId: 'orcid-123',
+          orcidId: '0000-0002-1825-0097',
           timestamp: 1234567890,
           clause_id: 'perm-1',
         }),
       );
     });
 
-    it('should reject granting consent if permission does not exist', () => {
+    it('should reject granting consent if clause does not exist', () => {
       const state = decider.initialState();
 
       expect(() => {
         decider.decide(
-          { type: 'grantUserConsent', args: ['orcid-123', 1234567890] },
+          { type: 'grantUserConsent', args: ['0000-0002-1825-0097', 1234567890] },
           state,
         );
-      }).toThrow('Permission does not exist');
+      }).toThrow('Clause does not exist');
     });
 
-    it('should reject granting consent if permission is deleted', () => {
+    it('should reject granting consent if clause is deleted', () => {
       let state = decider.initialState();
       state = decider.evolve(
         state,
@@ -75,13 +75,34 @@ describe('PermissionModel', () => {
 
       expect(() => {
         decider.decide(
-          { type: 'grantUserConsent', args: ['orcid-123', 1234567890] },
+          { type: 'grantUserConsent', args: ['0000-0002-1825-0097', 1234567890] },
           state,
         );
-      }).toThrow('Permission is deleted');
+      }).toThrow('Clause is deleted');
     });
 
-    it('should allow revoking consent from an active permission', () => {
+    it('should reject granting consent if ORCID ID is invalid', () => {
+      let state = decider.initialState();
+      state = decider.evolve(
+        state,
+        ClauseEvents.Created.create({
+          identifier: 'perm-1',
+          name: 'Perm 1',
+          description: 'desc',
+          adminId: 1,
+          onTimestamp: 1234567890,
+        }),
+      );
+
+      expect(() => {
+        decider.decide(
+          { type: 'grantUserConsent', args: ['invalid-orcid', 1234567890] },
+          state,
+        );
+      }).toThrow('Invalid ORCID ID');
+    });
+
+    it('should allow revoking consent from an active clause', () => {
       let state = decider.initialState();
       state = decider.evolve(
         state,
@@ -95,17 +116,38 @@ describe('PermissionModel', () => {
       );
 
       const events = decider.decide(
-        { type: 'revokeUserConsent', args: ['orcid-123', 1234567890] },
+        { type: 'revokeUserConsent', args: ['0000-0002-1825-0097', 1234567890] },
         state,
       );
 
       expect(events).toEqual(
         ClauseEvents.UserRevoked.create({
-          orcidId: 'orcid-123',
+          orcidId: '0000-0002-1825-0097',
           timestamp: 1234567890,
           clause_id: 'perm-1',
         }),
       );
+    });
+
+    it('should reject revoking consent if ORCID ID is invalid', () => {
+      let state = decider.initialState();
+      state = decider.evolve(
+        state,
+        ClauseEvents.Created.create({
+          identifier: 'perm-1',
+          name: 'Perm 1',
+          description: 'desc',
+          adminId: 1,
+          onTimestamp: 1234567890,
+        }),
+      );
+
+      expect(() => {
+        decider.decide(
+          { type: 'revokeUserConsent', args: ['invalid-orcid', 1234567890] },
+          state,
+        );
+      }).toThrow('Invalid ORCID ID');
     });
   });
 });

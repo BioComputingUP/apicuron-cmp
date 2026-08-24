@@ -35,13 +35,13 @@ export class ClauseManagerController {
   ): Promise<ClauseResponseDto[]> {
     try {
       let query = this.dbClient.select().from(clauses);
-      
+
       if (!queryDto.includeDeleted) {
         query = query.where(eq(clauses.is_deleted, false)) as any;
       }
-        
+
       const allClauses = await query;
-        
+
       return allClauses.map((clause) => ({
         identifier: clause.identifier,
         name: clause.name,
@@ -76,7 +76,7 @@ export class ClauseManagerController {
       assertError(error);
 
       throw new InternalServerErrorException(
-        error?.message || 'Error creating permission',
+        error?.message || 'Error creating clause',
       );
     }
   }
@@ -100,15 +100,15 @@ export class ClauseManagerController {
     } catch (error: unknown) {
       assertError(error);
       throw new InternalServerErrorException(
-        error?.message || 'Error modifying permission',
+        error?.message || 'Error modifying clause',
       );
     }
   }
 
   @Delete(':identifier')
   @Authenticated()
-  @ApiOperation({ summary: 'Delete a permission' })
-  async deletePermission(
+  @ApiOperation({ summary: 'Delete a clause' })
+  async deleteClause(
     @Param('identifier') identifier: string,
     @User() admin: { sub: number },
   ) {
@@ -118,7 +118,7 @@ export class ClauseManagerController {
     } catch (error: unknown) {
       assertError(error);
       throw new InternalServerErrorException(
-        error?.message || 'Error deleting permission',
+        error?.message || 'Error deleting clause',
       );
     }
   }

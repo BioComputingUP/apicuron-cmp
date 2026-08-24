@@ -60,7 +60,7 @@ export class ClauseProjector implements IProjection {
         is_deleted: false,
         version: event.revision,
       });
-      this.logger.log(`Created permission ${identifier}`);
+      this.logger.log(`Created clause ${identifier}`);
       return;
     }
     if (ClauseEvents.Modified.type === event.type) {
@@ -74,7 +74,7 @@ export class ClauseProjector implements IProjection {
           version: event.revision,
         })
         .where(eq(clauses.identifier, identifier));
-      this.logger.log(`Modified permission ${identifier}`);
+      this.logger.log(`Modified clause ${identifier}`);
       return;
     }
     if (ClauseEvents.Deleted.type === event.type) {
@@ -83,7 +83,7 @@ export class ClauseProjector implements IProjection {
         .update(clauses)
         .set({ is_deleted: true, version: event.revision })
         .where(eq(clauses.identifier, identifier));
-      this.logger.log(`Deleted permission ${identifier}`);
+      this.logger.log(`Deleted clause ${identifier}`);
       return;
     }
     if (ClauseEvents.UserGranted.type == event.type) {

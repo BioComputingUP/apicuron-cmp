@@ -1,10 +1,12 @@
 import { HttpService } from '@nestjs/axios';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class OrcidService {
   orcidUrl: URL;
+
+  logger = new Logger(OrcidService.name);
 
   constructor(
     protected httpService: HttpService,
@@ -12,7 +14,7 @@ export class OrcidService {
   ) {
     const orcidApiUrl = this.config.getOrThrow<string>('ORCID_API_URL');
     this.orcidUrl = new URL(orcidApiUrl);
-    console.log('ORCID API URL:', this.orcidUrl.href);
+    this.logger.debug('Using ORCID API URL:', this.orcidUrl.href);
   }
   async expandedSearch(solrQuery: string) {
     const response = await this.httpService.axiosRef.get(
