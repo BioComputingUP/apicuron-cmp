@@ -13,6 +13,7 @@ import {
   LoginResponseDto,
   NeedsSetupResponseDto,
 } from './dto/admin-auth.dto';
+import { Authenticated } from '../auth/decorators/authenticated.decorator';
 
 @ApiTags('Admin Auth')
 @Controller('admin-auth')
@@ -49,5 +50,13 @@ export class AdminAuthController {
   })
   async login(@Body() body: LoginDto): Promise<LoginResponseDto> {
     return this.authService.login(body.username, body.password);
+  }
+
+  @Get('validate')
+  @Authenticated()
+  @ApiOperation({ summary: 'Validate the admin JWT' })
+  @ApiOkResponse({ description: 'Token is valid' })
+  validate() {
+    return { valid: true };
   }
 }

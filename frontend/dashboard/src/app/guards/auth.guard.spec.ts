@@ -3,6 +3,7 @@ import { Router, UrlTree } from '@angular/router';
 import { authGuard } from './auth.guard';
 import { AuthService } from '../services/auth.service';
 import { vi } from 'vitest';
+import { of, Observable } from 'rxjs';
 
 describe('authGuard', () => {
   let mockAuthService: any;
@@ -21,18 +22,24 @@ describe('authGuard', () => {
   });
 
   it('should return true if logged in', () => {
-    mockAuthService.isLoggedIn.mockReturnValue(true);
-    const result = TestBed.runInInjectionContext(() => authGuard({} as any, {} as any));
-    expect(result).toBe(true);
+    mockAuthService.isLoggedIn.mockReturnValue(of(true));
+    const result = TestBed.runInInjectionContext(() => authGuard({} as any, {} as any)) as Observable<boolean>;
+    
+    result.subscribe(res => {
+      expect(res).toBe(true);
+    });
   });
 
   it('should return UrlTree for /login if not logged in', () => {
-    mockAuthService.isLoggedIn.mockReturnValue(false);
+    mockAuthService.isLoggedIn.mockReturnValue(of(false));
     const urlTree = {} as UrlTree;
     mockRouter.parseUrl.mockReturnValue(urlTree);
     
-    const result = TestBed.runInInjectionContext(() => authGuard({} as any, {} as any));
-    expect(result).toBe(urlTree);
-    expect(mockRouter.parseUrl).toHaveBeenCalledWith('/login');
+    const result = TestBed.runInInjectionContext(() => authGuard({} as any, {} as any)) as Observable<UrlTree>;
+    
+    result.subscribe(res => {
+      expect(res).toBe(urlTree);
+      expect(mockRouter.parseUrl).toHaveBeenCalledWith('/login');
+    });
   });
 });
