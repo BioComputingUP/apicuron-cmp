@@ -1,6 +1,6 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
+import { concatMap, delay, firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Clause } from '../models/clause.model';
 
@@ -18,7 +18,7 @@ export class ClauseService {
   private _state = signal<ClauseState>({
     data: [],
     loading: false,
-    error: null
+    error: null,
   });
 
   readonly clauses = computed(() => this._state().data);
@@ -26,53 +26,66 @@ export class ClauseService {
   readonly error = computed(() => this._state().error);
 
   async loadClauses(): Promise<void> {
-    this._state.update(s => ({ ...s, loading: true, error: null }));
+    this._state.update((s) => ({ ...s, loading: true, error: null }));
     try {
-      const data = await firstValueFrom(
-        this.http.get<Clause[]>(this.apiUrl)
-      );
-      this._state.update(s => ({ ...s, data, loading: false }));
+      const data = await firstValueFrom(this.http.get<Clause[]>(this.apiUrl));
+      this._state.update((s) => ({ ...s, data, loading: false }));
     } catch (err: any) {
       console.error('Failed to load clauses', err);
-      this._state.update(s => ({
+      this._state.update((s) => ({
         ...s,
         loading: false,
-        error: err.message || 'Failed to load clauses'
+        error: err.message || 'Failed to load clauses',
       }));
     }
   }
 
-  async createClause(data: { identifier: string; name: string; description: string }): Promise<void> {
-    this._state.update(s => ({ ...s, loading: true, error: null }));
+  async createClause(data: {
+    identifier: string;
+    name: string;
+    description: string;
+  }): Promise<void> {
+    this._state.update((s) => ({ ...s, loading: true, error: null }));
     try {
       await firstValueFrom(
-        this.http.post(this.apiUrl, data)
+        this.http.post(this.apiUrl, data).pipe(
+          delay(environment.safetyDelay),
+          concatMap(async () => {
+            return await this.loadClauses();
+          }),
+        ),
       );
-      await this.loadClauses();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to create clause', err);
-      this._state.update(s => ({
+      if (!(err instanceof Error)) {
+        throw err;
+      }
+      this._state.update((s) => ({
         ...s,
         loading: false,
-        error: err.message || 'Failed to create clause'
+        error: err?.message || 'Failed to create clause',
       }));
       throw err;
     }
   }
 
   async deleteClause(identifier: string): Promise<void> {
-    this._state.update(s => ({ ...s, loading: true, error: null }));
+    this._state.update((s) => ({ ...s, loading: true, error: null }));
     try {
       await firstValueFrom(
-        this.http.delete(`${this.apiUrl}/${identifier}`)
+        this.http.delete(`${this.apiUrl}/${identifier}`).pipe(
+          delay(environment.safetyDelay),
+          concatMap(async () => {
+            return await this.loadClauses();
+          }),
+        ),
       );
-      await this.loadClauses();
     } catch (err: any) {
       console.error('Failed to delete clause', err);
-      this._state.update(s => ({
+      this._state.update((s) => ({
         ...s,
         loading: false,
-        error: err.message || 'Failed to delete clause'
+        error: err.message || 'Failed to delete clause',
       }));
       throw err;
     }

@@ -12,7 +12,7 @@ import { firstValueFrom } from 'rxjs';
   standalone: true,
   imports: [ClauseCardComponent, DialogModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './clauses.component.html'
+  templateUrl: './clauses.component.html',
 })
 export class ClausesComponent implements OnInit {
   protected clauseService = inject(ClauseService);
@@ -23,16 +23,19 @@ export class ClausesComponent implements OnInit {
   }
 
   async openCreateModal() {
-    const dialogRef = this.dialog.open(CreateClauseModalComponent, {
-      width: '400px',
-      hasBackdrop: true,
-      backdropClass: 'bg-black/50'
-    });
+    const dialogRef = this.dialog.open<{ identifier: string; name: string; description: string }>(
+      CreateClauseModalComponent,
+      {
+        width: '400px',
+        hasBackdrop: true,
+        backdropClass: 'bg-black/50',
+      },
+    );
 
     const result = await firstValueFrom(dialogRef.closed);
     if (result) {
       try {
-        await this.clauseService.createClause(result as any);
+        await this.clauseService.createClause(result);
       } catch (err) {
         console.error('Failed to create clause', err);
       }
@@ -44,7 +47,7 @@ export class ClausesComponent implements OnInit {
       width: '400px',
       hasBackdrop: true,
       backdropClass: 'bg-black/50',
-      data: clause
+      data: clause,
     });
 
     const confirmed = await firstValueFrom(dialogRef.closed);

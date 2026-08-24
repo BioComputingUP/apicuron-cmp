@@ -5,7 +5,6 @@ import {
   Inject,
   Logger,
 } from '@nestjs/common';
-// import { DrizzleConfig } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/libsql';
 import { migrate } from 'drizzle-orm/libsql/migrator';
 import { MigrationConfig } from 'drizzle-orm/migrator';
