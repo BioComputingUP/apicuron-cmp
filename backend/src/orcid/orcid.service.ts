@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { AuthService } from '../auth/auth.service';
 import { UserRole } from '../auth/auth.types';
 import { isValidOrcid } from '../util/orcid-checksum';
+import { orcidUrls, SandboxUrls } from './constants';
 
 interface OrcidTokenResponse {
   access_token: string;
@@ -16,6 +17,7 @@ export class OrcidService {
   orcidUrl: URL;
 
   logger = new Logger(OrcidService.name);
+  isSandbox: boolean;
 
   constructor(
     protected httpService: HttpService,
@@ -24,6 +26,7 @@ export class OrcidService {
   ) {
     const orcidApiUrl = this.config.getOrThrow<string>('ORCID_API_URL');
     this.orcidUrl = new URL(orcidApiUrl);
+    this.isSandbox = this.orcidUrl.hostname.includes('sandbox');
     this.logger.debug('Using ORCID API URL:', this.orcidUrl.href);
   }
 
@@ -57,11 +60,9 @@ export class OrcidService {
       throw new Error('ORCID OAuth credentials are not configured');
     }
 
-    const tokenUrl =
-      this.config.get<string>('ORCID_TOKEN_URL') ||
-      (this.orcidUrl.hostname.includes('sandbox')
-        ? 'https://sandbox.orcid.org/oauth/token'
-        : 'https://orcid.org/oauth/token');
+    const tokenUrl = this.isSandbox
+      ? SandboxUrls.oauthToken
+      : orcidUrls.oauthToken;
 
     const params = new URLSearchParams();
     params.append('client_id', clientId);
@@ -121,10 +122,9 @@ export class OrcidService {
       return false;
     }
     try {
-      const isSandbox = this.orcidUrl.hostname.includes('sandbox');
-      const baseRegistryUrl = isSandbox
-        ? 'https://sandbox.orcid.org/'
-        : 'https://orcid.org/';
+      const baseRegistryUrl = this.isSandbox
+        ? SandboxUrls.baseRegistry
+        : orcidUrls.baseRegistry;
 
       const response = await this.httpService.axiosRef.get(
         `${baseRegistryUrl}${orcidId}`,

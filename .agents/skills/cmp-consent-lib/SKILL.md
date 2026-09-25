@@ -1,5 +1,5 @@
 ---
-name: cmp-frontend
+name: cmp-consent-lib
 description: Development guidelines for the apicuron-cmp Angular 14 frontend, consent widget component library, and Web Component target. Use this skill ONLY when working in the `frontend/consent-lib` directory.
 ---
 

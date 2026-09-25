@@ -4,13 +4,13 @@ import { ApicuronConsentComponent } from './apicuron-consent.component';
 import { CommonModule } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { ConsentCheckboxComponent } from './components/checkbox/checkbox.component';
+import { CheckboxConsentStateComponent } from './components/checkbox-consent-state/checkbox-consent-state.component';
 import { AConsentProviders } from './apicuron-consent.component';
 
 @NgModule({
   declarations: [
     OrcidInputComponent,
-    ConsentCheckboxComponent,
+    CheckboxConsentStateComponent,
     ApicuronConsentComponent,
   ],
   imports: [CommonModule, ReactiveFormsModule, FormsModule, HttpClientModule],
@@ -18,7 +18,7 @@ import { AConsentProviders } from './apicuron-consent.component';
   exports: [
     ApicuronConsentComponent,
     OrcidInputComponent,
-    ConsentCheckboxComponent,
+    CheckboxConsentStateComponent,
   ],
 })
 export class ApicuronConsentModule {}
