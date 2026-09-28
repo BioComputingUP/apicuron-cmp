@@ -940,6 +940,43 @@ const config = {
 
 /***/ }),
 
+/***/ 4363:
+/*!***************************************************************!*\
+  !*** ./node_modules/rxjs/dist/esm/internal/firstValueFrom.js ***!
+  \***************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "firstValueFrom": () => (/* binding */ firstValueFrom)
+/* harmony export */ });
+/* harmony import */ var _util_EmptyError__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./util/EmptyError */ 4423);
+/* harmony import */ var _Subscriber__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Subscriber */ 9904);
+
+
+function firstValueFrom(source, config) {
+  const hasConfig = typeof config === 'object';
+  return new Promise((resolve, reject) => {
+    const subscriber = new _Subscriber__WEBPACK_IMPORTED_MODULE_0__.SafeSubscriber({
+      next: value => {
+        resolve(value);
+        subscriber.unsubscribe();
+      },
+      error: reject,
+      complete: () => {
+        if (hasConfig) {
+          resolve(config.defaultValue);
+        } else {
+          reject(new _util_EmptyError__WEBPACK_IMPORTED_MODULE_1__.EmptyError());
+        }
+      }
+    });
+    source.subscribe(subscriber);
+  });
+}
+
+/***/ }),
+
 /***/ 8611:
 /*!**************************************************************!*\
   !*** ./node_modules/rxjs/dist/esm/internal/lastValueFrom.js ***!
@@ -67753,10 +67790,17 @@ class AppModule {
         this.injector = injector;
     }
     ngDoBootstrap(appRef) {
-        console.log('Defining custom element', _constants__WEBPACK_IMPORTED_MODULE_1__.WIDGET_SELECTOR);
-        customElements.define(_constants__WEBPACK_IMPORTED_MODULE_1__.WIDGET_SELECTOR, (0,_angular_elements__WEBPACK_IMPORTED_MODULE_2__.createCustomElement)(_apicuron_consent_src_public_api__WEBPACK_IMPORTED_MODULE_0__.ApicuronConsentComponent, {
-            injector: appRef.injector,
-        }));
+        console.log('Defining custom elements', _constants__WEBPACK_IMPORTED_MODULE_1__.WIDGET_SELECTOR, _constants__WEBPACK_IMPORTED_MODULE_1__.GATHER_WIDGET_SELECTOR);
+        if (!customElements.get(_constants__WEBPACK_IMPORTED_MODULE_1__.WIDGET_SELECTOR)) {
+            customElements.define(_constants__WEBPACK_IMPORTED_MODULE_1__.WIDGET_SELECTOR, (0,_angular_elements__WEBPACK_IMPORTED_MODULE_2__.createCustomElement)(_apicuron_consent_src_public_api__WEBPACK_IMPORTED_MODULE_0__.ApicuronConsentComponent, {
+                injector: appRef.injector,
+            }));
+        }
+        if (!customElements.get(_constants__WEBPACK_IMPORTED_MODULE_1__.GATHER_WIDGET_SELECTOR)) {
+            customElements.define(_constants__WEBPACK_IMPORTED_MODULE_1__.GATHER_WIDGET_SELECTOR, (0,_angular_elements__WEBPACK_IMPORTED_MODULE_2__.createCustomElement)(_apicuron_consent_src_public_api__WEBPACK_IMPORTED_MODULE_0__.OrcidConsentGatherComponent, {
+                injector: appRef.injector,
+            }));
+        }
         const consentService = appRef.injector.get(_apicuron_consent_src_public_api__WEBPACK_IMPORTED_MODULE_0__.ApicuronConsentService);
         window.AConsentService = consentService;
     }
@@ -67777,9 +67821,11 @@ AppModule.ɵinj = /*@__PURE__*/ _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵ
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "GATHER_WIDGET_SELECTOR": () => (/* binding */ GATHER_WIDGET_SELECTOR),
 /* harmony export */   "WIDGET_SELECTOR": () => (/* binding */ WIDGET_SELECTOR)
 /* harmony export */ });
 const WIDGET_SELECTOR = 'ac-apicuron-consent';
+const GATHER_WIDGET_SELECTOR = 'ac-consent-gather';
 
 
 /***/ }),
@@ -67816,12 +67862,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _services_config_service__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./services/config.service */ 2649);
 /* harmony import */ var _apicuron_consent_service__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./apicuron-consent.service */ 7302);
 /* harmony import */ var _services_orcid_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./services/orcid.service */ 4908);
-/* harmony import */ var _services_consent_client_service__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./services/consent-client.service */ 8941);
-/* harmony import */ var rxjs__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! rxjs */ 6317);
-/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @angular/core */ 2560);
-/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @angular/common */ 4666);
-/* harmony import */ var _components_orcid_input_orcid_input_component__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./components/orcid-input/orcid-input.component */ 6912);
-/* harmony import */ var _components_checkbox_checkbox_component__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./components/checkbox/checkbox.component */ 4289);
+/* harmony import */ var _services_orcid_auth_service__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./services/orcid-auth.service */ 2123);
+/* harmony import */ var _services_consent_client_service__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./services/consent-client.service */ 8941);
+/* harmony import */ var rxjs__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! rxjs */ 6317);
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @angular/core */ 2560);
+/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @angular/common */ 4666);
+/* harmony import */ var _components_orcid_input_orcid_input_component__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./components/orcid-input/orcid-input.component */ 6912);
+/* harmony import */ var _components_checkbox_consent_state_checkbox_consent_state_component__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./components/checkbox-consent-state/checkbox-consent-state.component */ 5594);
+
 
 
 
@@ -67837,39 +67885,39 @@ __webpack_require__.r(__webpack_exports__);
 
 function ApicuronConsentComponent_ng_container_0_Template(rf, ctx) {
   if (rf & 1) {
-    _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵelementContainerStart"](0);
-    _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵelementStart"](1, "div", 1)(2, "label", 2);
-    _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵtext"](3);
-    _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵelementEnd"]();
-    _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵelement"](4, "ac-orcid-input", 3);
-    _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵpipe"](5, "async");
-    _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵelementStart"](6, "small", 4);
-    _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵtext"](7);
-    _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵelementEnd"]();
-    _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵelement"](8, "ac-consent-checkbox");
-    _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵelementEnd"]();
-    _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵelementContainerEnd"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵelementContainerStart"](0);
+    _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵelementStart"](1, "div", 1)(2, "label", 2);
+    _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵtext"](3);
+    _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵelementEnd"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵelement"](4, "ac-orcid-input", 3);
+    _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵpipe"](5, "async");
+    _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵelementStart"](6, "small", 4);
+    _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵtext"](7);
+    _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵelementEnd"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵelement"](8, "ac-consent-checkbox");
+    _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵelementEnd"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵelementContainerEnd"]();
   }
 
   if (rf & 2) {
     const config_r1 = ctx.ngIf;
-    const ctx_r0 = _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵnextContext"]();
-    _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵadvance"](3);
-    _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵtextInterpolate1"](" ", config_r1.orcidInputLabel, " ");
-    _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵadvance"](1);
-    _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵproperty"]("disabled", _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵpipeBind1"](5, 3, ctx_r0.disabled$) == true);
-    _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵadvance"](3);
-    _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵtextInterpolate1"](" ", config_r1.searchHint, " ");
+    const ctx_r0 = _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵnextContext"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵadvance"](3);
+    _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵtextInterpolate1"](" ", config_r1.orcidInputLabel, " ");
+    _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵadvance"](1);
+    _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵproperty"]("disabled", _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵpipeBind1"](5, 3, ctx_r0.disabled$) == true);
+    _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵadvance"](3);
+    _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵtextInterpolate1"](" ", config_r1.searchHint, " ");
   }
 }
 
-const AConsentProviders = [_services_config_service__WEBPACK_IMPORTED_MODULE_0__.ConfigService, _services_consent_client_service__WEBPACK_IMPORTED_MODULE_3__.ConsentClientService, _apicuron_consent_service__WEBPACK_IMPORTED_MODULE_1__.ApicuronConsentService, _services_orcid_service__WEBPACK_IMPORTED_MODULE_2__.OrcidService];
+const AConsentProviders = [_services_config_service__WEBPACK_IMPORTED_MODULE_0__.ConfigService, _services_consent_client_service__WEBPACK_IMPORTED_MODULE_4__.ConsentClientService, _apicuron_consent_service__WEBPACK_IMPORTED_MODULE_1__.ApicuronConsentService, _services_orcid_service__WEBPACK_IMPORTED_MODULE_2__.OrcidService, _services_orcid_auth_service__WEBPACK_IMPORTED_MODULE_3__.OrcidAuthService];
 class ApicuronConsentComponent {
   constructor(configService, orcidService, consentService) {
     this.configService = configService;
     this.orcidService = orcidService;
     this.consentService = consentService;
-    this.disabled$ = new rxjs__WEBPACK_IMPORTED_MODULE_7__.BehaviorSubject(false);
+    this.disabled$ = new rxjs__WEBPACK_IMPORTED_MODULE_8__.BehaviorSubject(false);
     this.config$ = this.configService.config$;
   }
 
@@ -67920,10 +67968,10 @@ class ApicuronConsentComponent {
 }
 
 ApicuronConsentComponent.ɵfac = function ApicuronConsentComponent_Factory(t) {
-  return new (t || ApicuronConsentComponent)(_angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵdirectiveInject"](_services_config_service__WEBPACK_IMPORTED_MODULE_0__.ConfigService), _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵdirectiveInject"](_services_orcid_service__WEBPACK_IMPORTED_MODULE_2__.OrcidService), _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵdirectiveInject"](_apicuron_consent_service__WEBPACK_IMPORTED_MODULE_1__.ApicuronConsentService));
+  return new (t || ApicuronConsentComponent)(_angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵdirectiveInject"](_services_config_service__WEBPACK_IMPORTED_MODULE_0__.ConfigService), _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵdirectiveInject"](_services_orcid_service__WEBPACK_IMPORTED_MODULE_2__.OrcidService), _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵdirectiveInject"](_apicuron_consent_service__WEBPACK_IMPORTED_MODULE_1__.ApicuronConsentService));
 };
 
-ApicuronConsentComponent.ɵcmp = /*@__PURE__*/_angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵdefineComponent"]({
+ApicuronConsentComponent.ɵcmp = /*@__PURE__*/_angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵdefineComponent"]({
   type: ApicuronConsentComponent,
   selectors: [["apicuron-consent"]],
   inputs: {
@@ -67938,16 +67986,16 @@ ApicuronConsentComponent.ɵcmp = /*@__PURE__*/_angular_core__WEBPACK_IMPORTED_MO
   consts: [[4, "ngIf"], [1, "flex", "flex-col"], ["for", "orcid-id-input", 1, "pb-1"], [3, "disabled"], [1, "text-xs", "font-light"]],
   template: function ApicuronConsentComponent_Template(rf, ctx) {
     if (rf & 1) {
-      _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵtemplate"](0, ApicuronConsentComponent_ng_container_0_Template, 9, 5, "ng-container", 0);
-      _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵpipe"](1, "async");
+      _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵtemplate"](0, ApicuronConsentComponent_ng_container_0_Template, 9, 5, "ng-container", 0);
+      _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵpipe"](1, "async");
     }
 
     if (rf & 2) {
-      _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵproperty"]("ngIf", _angular_core__WEBPACK_IMPORTED_MODULE_6__["ɵɵpipeBind1"](1, 1, ctx.config$));
+      _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵproperty"]("ngIf", _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵpipeBind1"](1, 1, ctx.config$));
     }
   },
-  dependencies: [_angular_common__WEBPACK_IMPORTED_MODULE_8__.NgIf, _components_orcid_input_orcid_input_component__WEBPACK_IMPORTED_MODULE_4__.OrcidInputComponent, _components_checkbox_checkbox_component__WEBPACK_IMPORTED_MODULE_5__.ConsentCheckboxComponent, _angular_common__WEBPACK_IMPORTED_MODULE_8__.AsyncPipe],
-  styles: ["*,::backdrop,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:#3b82f680;--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.18 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:\"\"}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:initial}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:initial;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:initial}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.static{position:static}.absolute{position:absolute}.relative{position:relative}.z-50{z-index:50}.m-auto{margin:auto}.my-0\\.5{margin-top:.125rem;margin-bottom:.125rem}.my-auto{margin-top:auto;margin-bottom:auto}.ml-auto{margin-left:auto}.mt-0\\.5{margin-top:.125rem}.box-border{box-sizing:border-box}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.flow-root{display:flow-root}.hidden{display:none}.size-4{width:1rem;height:1rem}.size-5{width:1.25rem;height:1.25rem}.h-6{height:1.5rem}.h-8{height:2rem}.max-h-72{max-height:18rem}.min-h-10{min-height:2.5rem}.min-h-12{min-height:3rem}.min-h-2{min-height:.5rem}.w-6{width:1.5rem}.w-8{width:2rem}.w-full{width:100%}.min-w-2{min-width:.5rem}.max-w-xl{max-width:36rem}.flex-auto{flex:1 1 auto}.flex-none{flex:none}.grow{flex-grow:1}@keyframes spin{to{transform:rotate(1turn)}}.animate-spin{animation:spin 1s linear infinite}.cursor-pointer{cursor:pointer}.flex-row{flex-direction:row}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-3{gap:.75rem}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-gray-200>:not([hidden])~:not([hidden]){--tw-divide-opacity:1;border-color:rgb(229 231 235/var(--tw-divide-opacity,1))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:.25rem}.rounded-\\[50\\%\\]{border-radius:50%}.rounded-lg{border-radius:.5rem}.border{border-width:1px}.border-2{border-width:2px}.border-\\[4px\\]{border-width:4px}.border-solid{border-style:solid}.border-black{--tw-border-opacity:1;border-color:rgb(0 0 0/var(--tw-border-opacity,1))}.border-gray-200{--tw-border-opacity:1;border-color:rgb(229 231 235/var(--tw-border-opacity,1))}.border-gray-300{--tw-border-opacity:1;border-color:rgb(209 213 219/var(--tw-border-opacity,1))}.border-transparent{border-color:#0000}.border-b-transparent{border-bottom-color:#0000}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.p-1{padding:.25rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.pb-1{padding-bottom:.25rem}.pr-1{padding-right:.25rem}.text-center{text-align:center}.align-middle{vertical-align:middle}.text-\\[0\\.5rem\\]{font-size:.5rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xs{font-size:.75rem;line-height:1rem}.font-light{font-weight:300}.font-medium{font-weight:500}.italic{font-style:italic}.text-blue-400{--tw-text-opacity:1;color:rgb(96 165 250/var(--tw-text-opacity,1))}.text-blue-500{--tw-text-opacity:1;color:rgb(59 130 246/var(--tw-text-opacity,1))}.text-gray-800{--tw-text-opacity:1;color:rgb(31 41 55/var(--tw-text-opacity,1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.shadow-lg{--tw-shadow:0 10px 15px -3px #0000001a,0 4px 6px -4px #0000001a;--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-lg,.shadow-sm{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 #0000000d;--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.outline-none{outline:2px solid #0000;outline-offset:2px}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.focus-within\\:border-blue-500:focus-within{--tw-border-opacity:1;border-color:rgb(59 130 246/var(--tw-border-opacity,1))}.focus-within\\:ring-blue-500:focus-within{--tw-ring-opacity:1;--tw-ring-color:rgb(59 130 246/var(--tw-ring-opacity,1))}.hover\\:bg-gray-100:hover{--tw-bg-opacity:1;background-color:rgb(243 244 246/var(--tw-bg-opacity,1))}.hover\\:text-blue-600:hover{--tw-text-opacity:1;color:rgb(37 99 235/var(--tw-text-opacity,1))}.hover\\:underline:hover{text-decoration-line:underline}.focus\\:bg-gray-100:focus{--tw-bg-opacity:1;background-color:rgb(243 244 246/var(--tw-bg-opacity,1))}.disabled\\:pointer-events-none:disabled{pointer-events:none}.disabled\\:opacity-50:disabled{opacity:.5}.dark\\:text-gray-200:is(.dark *){--tw-text-opacity:1;color:rgb(229 231 235/var(--tw-text-opacity,1))}@media (min-width:640px){.sm\\:h-8{height:2rem}.sm\\:w-8{width:2rem}.sm\\:px-4{padding-left:1rem;padding-right:1rem}.sm\\:py-3{padding-top:.75rem;padding-bottom:.75rem}.sm\\:pr-2{padding-right:.5rem}.sm\\:text-sm{font-size:.875rem;line-height:1.25rem}}@media (min-width:768px){.md\\:px-4{padding-left:1rem;padding-right:1rem}}.\\[\\&\\:\\:-webkit-scrollbar-thumb\\]\\:rounded-full::-webkit-scrollbar-thumb{border-radius:9999px}.\\[\\&\\:\\:-webkit-scrollbar-thumb\\]\\:bg-gray-300::-webkit-scrollbar-thumb{--tw-bg-opacity:1;background-color:rgb(209 213 219/var(--tw-bg-opacity,1))}.\\[\\&\\:\\:-webkit-scrollbar-track\\]\\:bg-gray-100::-webkit-scrollbar-track{--tw-bg-opacity:1;background-color:rgb(243 244 246/var(--tw-bg-opacity,1))}.\\[\\&\\:\\:-webkit-scrollbar\\]\\:w-2::-webkit-scrollbar{width:.5rem}\n/*# sourceMappingURL=data:application/json;base64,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QixpQkFBaUIsQ0FBQyx3REFBd0QsQ0FBQyw0QkFBNEIsbUJBQW1CLENBQUMsNkNBQTZDLENBQUMsd0JBQXdCLDhCQUE4QixDQUFDLDBCQUEwQixpQkFBaUIsQ0FBQyx3REFBd0QsQ0FBQyx3Q0FBd0MsbUJBQW1CLENBQUMsK0JBQStCLFVBQVUsQ0FBQyxpQ0FBaUMsbUJBQW1CLENBQUMsK0NBQStDLENBQUMseUJBQXlCLFNBQVMsV0FBVyxDQUFDLFNBQVMsVUFBVSxDQUFDLFVBQVUsaUJBQWlCLENBQUMsa0JBQWtCLENBQUMsVUFBVSxrQkFBa0IsQ0FBQyxxQkFBcUIsQ0FBQyxVQUFVLG1CQUFtQixDQUFDLGFBQWEsaUJBQWlCLENBQUMsbUJBQW1CLENBQUMsQ0FBQyx5QkFBeUIsVUFBVSxpQkFBaUIsQ0FBQyxrQkFBa0IsQ0FBQyxDQUFDLDBFQUEwRSxvQkFBb0IsQ0FBQyx5RUFBeUUsaUJBQWlCLENBQUMsd0RBQXdELENBQUMseUVBQXlFLGlCQUFpQixDQUFDLHdEQUF3RCxDQUFDLHFEQUFxRCxXQUFXIiwiZmlsZSI6InN0eWxlcy5jc3MiLCJzb3VyY2VzQ29udGVudCI6WyIqLDo6YmFja2Ryb3AsOmFmdGVyLDpiZWZvcmV7LS10dy1ib3JkZXItc3BhY2luZy14OjA7LS10dy1ib3JkZXItc3BhY2luZy15OjA7LS10dy10cmFuc2xhdGUteDowOy0tdHctdHJhbnNsYXRlLXk6MDstLXR3LXJvdGF0ZTowOy0tdHctc2tldy14OjA7LS10dy1za2V3LXk6MDstLXR3LXNjYWxlLXg6MTstLXR3LXNjYWxlLXk6MTstLXR3LXBhbi14OiA7LS10dy1wYW4teTogOy0tdHctcGluY2gtem9vbTogOy0tdHctc2Nyb2xsLXNuYXAtc3RyaWN0bmVzczpwcm94aW1pdHk7LS10dy1ncmFkaWVudC1mcm9tLXBvc2l0aW9uOiA7LS10dy1ncmFkaWVudC12aWEtcG9zaXRpb246IDstLXR3LWdyYWRpZW50LXRvLXBvc2l0aW9uOiA7LS10dy1vcmRpbmFsOiA7LS10dy1zbGFzaGVkLXplcm86IDstLXR3LW51bWVyaWMtZmlndXJlOiA7LS10dy1udW1lcmljLXNwYWNpbmc6IDstLXR3LW51bWVyaWMtZnJhY3Rpb246IDstLXR3LXJpbmctaW5zZXQ6IDstLXR3LXJpbmctb2Zmc2V0LXdpZHRoOjBweDstLXR3LXJpbmctb2Zmc2V0LWNvbG9yOiNmZmY7LS10dy1yaW5nLWNvbG9yOiMzYjgyZjY4MDstLXR3LXJpbmctb2Zmc2V0LXNoYWRvdzowIDAgIzAwMDA7LS10dy1yaW5nLXNoYWRvdzowIDAgIzAwMDA7LS10dy1zaGFkb3c6MCAwICMwMDAwOy0tdHctc2hhZG93LWNvbG9yZWQ6MCAwICMwMDAwOy0tdHctYmx1cjogOy0tdHctYnJpZ2h0bmVzczogOy0tdHctY29udHJhc3Q6IDstLXR3LWdyYXlzY2FsZTogOy0tdHctaHVlLXJvdGF0ZTogOy0tdHctaW52ZXJ0OiA7LS10dy1zYXR1cmF0ZTogOy0tdHctc2VwaWE6IDstLXR3LWRyb3Atc2hhZG93OiA7LS10dy1iYWNrZHJvcC1ibHVyOiA7LS10dy1iYWNrZHJvcC1icmlnaHRuZXNzOiA7LS10dy1iYWNrZHJvcC1jb250cmFzdDogOy0tdHctYmFja2Ryb3AtZ3JheXNjYWxlOiA7LS10dy1iYWNrZHJvcC1odWUtcm90YXRlOiA7LS10dy1iYWNrZHJvcC1pbnZlcnQ6IDstLXR3LWJhY2tkcm9wLW9wYWNpdHk6IDstLXR3LWJhY2tkcm9wLXNhdHVyYXRlOiA7LS10dy1iYWNrZHJvcC1zZXBpYTogOy0tdHctY29udGFpbi1zaXplOiA7LS10dy1jb250YWluLWxheW91dDogOy0tdHctY29udGFpbi1wYWludDogOy0tdHctY29udGFpbi1zdHlsZTogfS8qISB0YWlsd2luZGNzcyB2My40LjE4IHwgTUlUIExpY2Vuc2UgfCBodHRwczovL3RhaWx3aW5kY3NzLmNvbSovKiw6YWZ0ZXIsOmJlZm9yZXtib3gtc2l6aW5nOmJvcmRlci1ib3g7Ym9yZGVyOjAgc29saWQgI2U1ZTdlYn06YWZ0ZXIsOmJlZm9yZXstLXR3LWNvbnRlbnQ6XCJcIn06aG9zdCxodG1se2xpbmUtaGVpZ2h0OjEuNTstd2Via2l0LXRleHQtc2l6ZS1hZGp1c3Q6MTAwJTt0YWItc2l6ZTo0O2ZvbnQtZmFtaWx5OnVpLXNhbnMtc2VyaWYsc3lzdGVtLXVpLHNhbnMtc2VyaWYsQXBwbGUgQ29sb3IgRW1vamksU2Vnb2UgVUkgRW1vamksU2Vnb2UgVUkgU3ltYm9sLE5vdG8gQ29sb3IgRW1vamk7Zm9udC1mZWF0dXJlLXNldHRpbmdzOm5vcm1hbDtmb250LXZhcmlhdGlvbi1zZXR0aW5nczpub3JtYWw7LXdlYmtpdC10YXAtaGlnaGxpZ2h0LWNvbG9yOnRyYW5zcGFyZW50fWJvZHl7bWFyZ2luOjA7bGluZS1oZWlnaHQ6aW5oZXJpdH1ocntoZWlnaHQ6MDtjb2xvcjppbmhlcml0O2JvcmRlci10b3Atd2lkdGg6MXB4fWFiYnI6d2hlcmUoW3RpdGxlXSl7LXdlYmtpdC10ZXh0LWRlY29yYXRpb246dW5kZXJsaW5lIGRvdHRlZDt0ZXh0LWRlY29yYXRpb246dW5kZXJsaW5lIGRvdHRlZH1oMSxoMixoMyxoNCxoNSxoNntmb250LXNpemU6aW5oZXJpdDtmb250LXdlaWdodDppbmhlcml0fWF7Y29sb3I6aW5oZXJpdDt0ZXh0LWRlY29yYXRpb246aW5oZXJpdH1iLHN0cm9uZ3tmb250LXdlaWdodDpib2xkZXJ9Y29kZSxrYmQscHJlLHNhbXB7Zm9udC1mYW1pbHk6dWktbW9ub3NwYWNlLFNGTW9uby1SZWd1bGFyLE1lbmxvLE1vbmFjbyxDb25zb2xhcyxMaWJlcmF0aW9uIE1vbm8sQ291cmllciBOZXcsbW9ub3NwYWNlO2ZvbnQtZmVhdHVyZS1zZXR0aW5nczpub3JtYWw7Zm9udC12YXJpYXRpb24tc2V0dGluZ3M6bm9ybWFsO2ZvbnQtc2l6ZToxZW19c21hbGx7Zm9udC1zaXplOjgwJX1zdWIsc3Vwe2ZvbnQtc2l6ZTo3NSU7bGluZS1oZWlnaHQ6MDtwb3NpdGlvbjpyZWxhdGl2ZTt2ZXJ0aWNhbC1hbGlnbjppbml0aWFsfXN1Yntib3R0b206LS4yNWVtfXN1cHt0b3A6LS41ZW19dGFibGV7dGV4dC1pbmRlbnQ6MDtib3JkZXItY29sb3I6aW5oZXJpdDtib3JkZXItY29sbGFwc2U6Y29sbGFwc2V9YnV0dG9uLGlucHV0LG9wdGdyb3VwLHNlbGVjdCx0ZXh0YXJlYXtmb250LWZhbWlseTppbmhlcml0O2ZvbnQtZmVhdHVyZS1zZXR0aW5nczppbmhlcml0O2ZvbnQtdmFyaWF0aW9uLXNldHRpbmdzOmluaGVyaXQ7Zm9udC1zaXplOjEwMCU7Zm9udC13ZWlnaHQ6aW5oZXJpdDtsaW5lLWhlaWdodDppbmhlcml0O2xldHRlci1zcGFjaW5nOmluaGVyaXQ7Y29sb3I6aW5oZXJpdDttYXJnaW46MDtwYWRkaW5nOjB9YnV0dG9uLHNlbGVjdHt0ZXh0LXRyYW5zZm9ybTpub25lfWJ1dHRvbixpbnB1dDp3aGVyZShbdHlwZT1idXR0b25dKSxpbnB1dDp3aGVyZShbdHlwZT1yZXNldF0pLGlucHV0OndoZXJlKFt0eXBlPXN1Ym1pdF0pey13ZWJraXQtYXBwZWFyYW5jZTpidXR0b247YmFja2dyb3VuZC1jb2xvcjppbml0aWFsO2JhY2tncm91bmQtaW1hZ2U6bm9uZX06LW1vei1mb2N1c3Jpbmd7b3V0bGluZTphdXRvfTotbW96LXVpLWludmFsaWR7Ym94LXNoYWRvdzpub25lfXByb2dyZXNze3ZlcnRpY2FsLWFsaWduOmluaXRpYWx9Ojotd2Via2l0LWlubmVyLXNwaW4tYnV0dG9uLDo6LXdlYmtpdC1vdXRlci1zcGluLWJ1dHRvbntoZWlnaHQ6YXV0b31bdHlwZT1zZWFyY2hdey13ZWJraXQtYXBwZWFyYW5jZTp0ZXh0ZmllbGQ7b3V0bGluZS1vZmZzZXQ6LTJweH06Oi13ZWJraXQtc2VhcmNoLWRlY29yYXRpb257LXdlYmtpdC1hcHBlYXJhbmNlOm5vbmV9Ojotd2Via2l0LWZpbGUtdXBsb2FkLWJ1dHRvbnstd2Via2l0LWFwcGVhcmFuY2U6YnV0dG9uO2ZvbnQ6aW5oZXJpdH1zdW1tYXJ5e2Rpc3BsYXk6bGlzdC1pdGVtfWJsb2NrcXVvdGUsZGQsZGwsZmlndXJlLGgxLGgyLGgzLGg0LGg1LGg2LGhyLHAscHJle21hcmdpbjowfWZpZWxkc2V0e21hcmdpbjowfWZpZWxkc2V0LGxlZ2VuZHtwYWRkaW5nOjB9bWVudSxvbCx1bHtsaXN0LXN0eWxlOm5vbmU7bWFyZ2luOjA7cGFkZGluZzowfWRpYWxvZ3twYWRkaW5nOjB9dGV4dGFyZWF7cmVzaXplOnZlcnRpY2FsfWlucHV0OjpwbGFjZWhvbGRlcix0ZXh0YXJlYTo6cGxhY2Vob2xkZXJ7b3BhY2l0eToxO2NvbG9yOiM5Y2EzYWZ9W3JvbGU9YnV0dG9uXSxidXR0b257Y3Vyc29yOnBvaW50ZXJ9OmRpc2FibGVke2N1cnNvcjpkZWZhdWx0fWF1ZGlvLGNhbnZhcyxlbWJlZCxpZnJhbWUsaW1nLG9iamVjdCxzdmcsdmlkZW97ZGlzcGxheTpibG9jazt2ZXJ0aWNhbC1hbGlnbjptaWRkbGV9aW1nLHZpZGVve21heC13aWR0aDoxMDAlO2hlaWdodDphdXRvfVtoaWRkZW5dOndoZXJlKDpub3QoW2hpZGRlbj11bnRpbC1mb3VuZF0pKXtkaXNwbGF5Om5vbmV9LnN0YXRpY3twb3NpdGlvbjpzdGF0aWN9LmFic29sdXRle3Bvc2l0aW9uOmFic29sdXRlfS5yZWxhdGl2ZXtwb3NpdGlvbjpyZWxhdGl2ZX0uei01MHt6LWluZGV4OjUwfS5tLWF1dG97bWFyZ2luOmF1dG99Lm15LTBcXC41e21hcmdpbi10b3A6LjEyNXJlbTttYXJnaW4tYm90dG9tOi4xMjVyZW19Lm15LWF1dG97bWFyZ2luLXRvcDphdXRvO21hcmdpbi1ib3R0b206YXV0b30ubWwtYXV0b3ttYXJnaW4tbGVmdDphdXRvfS5tdC0wXFwuNXttYXJnaW4tdG9wOi4xMjVyZW19LmJveC1ib3JkZXJ7Ym94LXNpemluZzpib3JkZXItYm94fS5ibG9ja3tkaXNwbGF5OmJsb2NrfS5pbmxpbmUtYmxvY2t7ZGlzcGxheTppbmxpbmUtYmxvY2t9LmZsZXh7ZGlzcGxheTpmbGV4fS5pbmxpbmUtZmxleHtkaXNwbGF5OmlubGluZS1mbGV4fS5mbG93LXJvb3R7ZGlzcGxheTpmbG93LXJvb3R9LmhpZGRlbntkaXNwbGF5Om5vbmV9LnNpemUtNHt3aWR0aDoxcmVtO2hlaWdodDoxcmVtfS5zaXplLTV7d2lkdGg6MS4yNXJlbTtoZWlnaHQ6MS4yNXJlbX0uaC02e2hlaWdodDoxLjVyZW19LmgtOHtoZWlnaHQ6MnJlbX0ubWF4LWgtNzJ7bWF4LWhlaWdodDoxOHJlbX0ubWluLWgtMTB7bWluLWhlaWdodDoyLjVyZW19Lm1pbi1oLTEye21pbi1oZWlnaHQ6M3JlbX0ubWluLWgtMnttaW4taGVpZ2h0Oi41cmVtfS53LTZ7d2lkdGg6MS41cmVtfS53LTh7d2lkdGg6MnJlbX0udy1mdWxse3dpZHRoOjEwMCV9Lm1pbi13LTJ7bWluLXdpZHRoOi41cmVtfS5tYXgtdy14bHttYXgtd2lkdGg6MzZyZW19LmZsZXgtYXV0b3tmbGV4OjEgMSBhdXRvfS5mbGV4LW5vbmV7ZmxleDpub25lfS5ncm93e2ZsZXgtZ3JvdzoxfUBrZXlmcmFtZXMgc3Bpbnt0b3t0cmFuc2Zvcm06cm90YXRlKDF0dXJuKX19LmFuaW1hdGUtc3BpbnthbmltYXRpb246c3BpbiAxcyBsaW5lYXIgaW5maW5pdGV9LmN1cnNvci1wb2ludGVye2N1cnNvcjpwb2ludGVyfS5mbGV4LXJvd3tmbGV4LWRpcmVjdGlvbjpyb3d9LmZsZXgtY29se2ZsZXgtZGlyZWN0aW9uOmNvbHVtbn0uZmxleC13cmFwe2ZsZXgtd3JhcDp3cmFwfS5pdGVtcy1zdGFydHthbGlnbi1pdGVtczpmbGV4LXN0YXJ0fS5pdGVtcy1jZW50ZXJ7YWxpZ24taXRlbXM6Y2VudGVyfS5qdXN0aWZ5LWNlbnRlcntqdXN0aWZ5LWNvbnRlbnQ6Y2VudGVyfS5qdXN0aWZ5LWJldHdlZW57anVzdGlmeS1jb250ZW50OnNwYWNlLWJldHdlZW59LmdhcC0ze2dhcDouNzVyZW19LmRpdmlkZS15Pjpub3QoW2hpZGRlbl0pfjpub3QoW2hpZGRlbl0pey0tdHctZGl2aWRlLXktcmV2ZXJzZTowO2JvcmRlci10b3Atd2lkdGg6Y2FsYygxcHgqKDEgLSB2YXIoLS10dy1kaXZpZGUteS1yZXZlcnNlKSkpO2JvcmRlci1ib3R0b20td2lkdGg6Y2FsYygxcHgqdmFyKC0tdHctZGl2aWRlLXktcmV2ZXJzZSkpfS5kaXZpZGUtZ3JheS0yMDA+Om5vdChbaGlkZGVuXSl+Om5vdChbaGlkZGVuXSl7LS10dy1kaXZpZGUtb3BhY2l0eToxO2JvcmRlci1jb2xvcjpyZ2IoMjI5IDIzMSAyMzUvdmFyKC0tdHctZGl2aWRlLW9wYWNpdHksMSkpfS5vdmVyZmxvdy1oaWRkZW57b3ZlcmZsb3c6aGlkZGVufS5vdmVyZmxvdy15LWF1dG97b3ZlcmZsb3cteTphdXRvfS53aGl0ZXNwYWNlLW5vd3JhcHt3aGl0ZS1zcGFjZTpub3dyYXB9LnJvdW5kZWR7Ym9yZGVyLXJhZGl1czouMjVyZW19LnJvdW5kZWQtXFxbNTBcXCVcXF17Ym9yZGVyLXJhZGl1czo1MCV9LnJvdW5kZWQtbGd7Ym9yZGVyLXJhZGl1czouNXJlbX0uYm9yZGVye2JvcmRlci13aWR0aDoxcHh9LmJvcmRlci0ye2JvcmRlci13aWR0aDoycHh9LmJvcmRlci1cXFs0cHhcXF17Ym9yZGVyLXdpZHRoOjRweH0uYm9yZGVyLXNvbGlke2JvcmRlci1zdHlsZTpzb2xpZH0uYm9yZGVyLWJsYWNrey0tdHctYm9yZGVyLW9wYWNpdHk6MTtib3JkZXItY29sb3I6cmdiKDAgMCAwL3ZhcigtLXR3LWJvcmRlci1vcGFjaXR5LDEpKX0uYm9yZGVyLWdyYXktMjAwey0tdHctYm9yZGVyLW9wYWNpdHk6MTtib3JkZXItY29sb3I6cmdiKDIyOSAyMzEgMjM1L3ZhcigtLXR3LWJvcmRlci1vcGFjaXR5LDEpKX0uYm9yZGVyLWdyYXktMzAwey0tdHctYm9yZGVyLW9wYWNpdHk6MTtib3JkZXItY29sb3I6cmdiKDIwOSAyMTMgMjE5L3ZhcigtLXR3LWJvcmRlci1vcGFjaXR5LDEpKX0uYm9yZGVyLXRyYW5zcGFyZW50e2JvcmRlci1jb2xvcjojMDAwMH0uYm9yZGVyLWItdHJhbnNwYXJlbnR7Ym9yZGVyLWJvdHRvbS1jb2xvcjojMDAwMH0uYmctd2hpdGV7LS10dy1iZy1vcGFjaXR5OjE7YmFja2dyb3VuZC1jb2xvcjpyZ2IoMjU1IDI1NSAyNTUvdmFyKC0tdHctYmctb3BhY2l0eSwxKSl9LnAtMXtwYWRkaW5nOi4yNXJlbX0ucHgtMntwYWRkaW5nLWxlZnQ6LjVyZW07cGFkZGluZy1yaWdodDouNXJlbX0ucHgtNHtwYWRkaW5nLWxlZnQ6MXJlbTtwYWRkaW5nLXJpZ2h0OjFyZW19LnB5LTF7cGFkZGluZy10b3A6LjI1cmVtO3BhZGRpbmctYm90dG9tOi4yNXJlbX0ucHktMntwYWRkaW5nLXRvcDouNXJlbTtwYWRkaW5nLWJvdHRvbTouNXJlbX0ucHktMlxcLjV7cGFkZGluZy10b3A6LjYyNXJlbTtwYWRkaW5nLWJvdHRvbTouNjI1cmVtfS5weS0ze3BhZGRpbmctdG9wOi43NXJlbTtwYWRkaW5nLWJvdHRvbTouNzVyZW19LnBiLTF7cGFkZGluZy1ib3R0b206LjI1cmVtfS5wci0xe3BhZGRpbmctcmlnaHQ6LjI1cmVtfS50ZXh0LWNlbnRlcnt0ZXh0LWFsaWduOmNlbnRlcn0uYWxpZ24tbWlkZGxle3ZlcnRpY2FsLWFsaWduOm1pZGRsZX0udGV4dC1cXFswXFwuNXJlbVxcXXtmb250LXNpemU6LjVyZW19LnRleHQtc217Zm9udC1zaXplOi44NzVyZW07bGluZS1oZWlnaHQ6MS4yNXJlbX0udGV4dC14c3tmb250LXNpemU6Ljc1cmVtO2xpbmUtaGVpZ2h0OjFyZW19LmZvbnQtbGlnaHR7Zm9udC13ZWlnaHQ6MzAwfS5mb250LW1lZGl1bXtmb250LXdlaWdodDo1MDB9Lml0YWxpY3tmb250LXN0eWxlOml0YWxpY30udGV4dC1ibHVlLTQwMHstLXR3LXRleHQtb3BhY2l0eToxO2NvbG9yOnJnYig5NiAxNjUgMjUwL3ZhcigtLXR3LXRleHQtb3BhY2l0eSwxKSl9LnRleHQtYmx1ZS01MDB7LS10dy10ZXh0LW9wYWNpdHk6MTtjb2xvcjpyZ2IoNTkgMTMwIDI0Ni92YXIoLS10dy10ZXh0LW9wYWNpdHksMSkpfS50ZXh0LWdyYXktODAwey0tdHctdGV4dC1vcGFjaXR5OjE7Y29sb3I6cmdiKDMxIDQxIDU1L3ZhcigtLXR3LXRleHQtb3BhY2l0eSwxKSl9LnRleHQtcmVkLTYwMHstLXR3LXRleHQtb3BhY2l0eToxO2NvbG9yOnJnYigyMjAgMzggMzgvdmFyKC0tdHctdGV4dC1vcGFjaXR5LDEpKX0udW5kZXJsaW5le3RleHQtZGVjb3JhdGlvbi1saW5lOnVuZGVybGluZX0uc2hhZG93LWxney0tdHctc2hhZG93OjAgMTBweCAxNXB4IC0zcHggIzAwMDAwMDFhLDAgNHB4IDZweCAtNHB4ICMwMDAwMDAxYTstLXR3LXNoYWRvdy1jb2xvcmVkOjAgMTBweCAxNXB4IC0zcHggdmFyKC0tdHctc2hhZG93LWNvbG9yKSwwIDRweCA2cHggLTRweCB2YXIoLS10dy1zaGFkb3ctY29sb3IpfS5zaGFkb3ctbGcsLnNoYWRvdy1zbXtib3gtc2hhZG93OnZhcigtLXR3LXJpbmctb2Zmc2V0LXNoYWRvdywwIDAgIzAwMDApLHZhcigtLXR3LXJpbmctc2hhZG93LDAgMCAjMDAwMCksdmFyKC0tdHctc2hhZG93KX0uc2hhZG93LXNtey0tdHctc2hhZG93OjAgMXB4IDJweCAwICMwMDAwMDAwZDstLXR3LXNoYWRvdy1jb2xvcmVkOjAgMXB4IDJweCAwIHZhcigtLXR3LXNoYWRvdy1jb2xvcil9Lm91dGxpbmUtbm9uZXtvdXRsaW5lOjJweCBzb2xpZCAjMDAwMDtvdXRsaW5lLW9mZnNldDoycHh9LmZpbHRlcntmaWx0ZXI6dmFyKC0tdHctYmx1cikgdmFyKC0tdHctYnJpZ2h0bmVzcykgdmFyKC0tdHctY29udHJhc3QpIHZhcigtLXR3LWdyYXlzY2FsZSkgdmFyKC0tdHctaHVlLXJvdGF0ZSkgdmFyKC0tdHctaW52ZXJ0KSB2YXIoLS10dy1zYXR1cmF0ZSkgdmFyKC0tdHctc2VwaWEpIHZhcigtLXR3LWRyb3Atc2hhZG93KX0uZm9jdXMtd2l0aGluXFw6Ym9yZGVyLWJsdWUtNTAwOmZvY3VzLXdpdGhpbnstLXR3LWJvcmRlci1vcGFjaXR5OjE7Ym9yZGVyLWNvbG9yOnJnYig1OSAxMzAgMjQ2L3ZhcigtLXR3LWJvcmRlci1vcGFjaXR5LDEpKX0uZm9jdXMtd2l0aGluXFw6cmluZy1ibHVlLTUwMDpmb2N1cy13aXRoaW57LS10dy1yaW5nLW9wYWNpdHk6MTstLXR3LXJpbmctY29sb3I6cmdiKDU5IDEzMCAyNDYvdmFyKC0tdHctcmluZy1vcGFjaXR5LDEpKX0uaG92ZXJcXDpiZy1ncmF5LTEwMDpob3ZlcnstLXR3LWJnLW9wYWNpdHk6MTtiYWNrZ3JvdW5kLWNvbG9yOnJnYigyNDMgMjQ0IDI0Ni92YXIoLS10dy1iZy1vcGFjaXR5LDEpKX0uaG92ZXJcXDp0ZXh0LWJsdWUtNjAwOmhvdmVyey0tdHctdGV4dC1vcGFjaXR5OjE7Y29sb3I6cmdiKDM3IDk5IDIzNS92YXIoLS10dy10ZXh0LW9wYWNpdHksMSkpfS5ob3ZlclxcOnVuZGVybGluZTpob3Zlcnt0ZXh0LWRlY29yYXRpb24tbGluZTp1bmRlcmxpbmV9LmZvY3VzXFw6YmctZ3JheS0xMDA6Zm9jdXN7LS10dy1iZy1vcGFjaXR5OjE7YmFja2dyb3VuZC1jb2xvcjpyZ2IoMjQzIDI0NCAyNDYvdmFyKC0tdHctYmctb3BhY2l0eSwxKSl9LmRpc2FibGVkXFw6cG9pbnRlci1ldmVudHMtbm9uZTpkaXNhYmxlZHtwb2ludGVyLWV2ZW50czpub25lfS5kaXNhYmxlZFxcOm9wYWNpdHktNTA6ZGlzYWJsZWR7b3BhY2l0eTouNX0uZGFya1xcOnRleHQtZ3JheS0yMDA6aXMoLmRhcmsgKil7LS10dy10ZXh0LW9wYWNpdHk6MTtjb2xvcjpyZ2IoMjI5IDIzMSAyMzUvdmFyKC0tdHctdGV4dC1vcGFjaXR5LDEpKX1AbWVkaWEgKG1pbi13aWR0aDo2NDBweCl7LnNtXFw6aC04e2hlaWdodDoycmVtfS5zbVxcOnctOHt3aWR0aDoycmVtfS5zbVxcOnB4LTR7cGFkZGluZy1sZWZ0OjFyZW07cGFkZGluZy1yaWdodDoxcmVtfS5zbVxcOnB5LTN7cGFkZGluZy10b3A6Ljc1cmVtO3BhZGRpbmctYm90dG9tOi43NXJlbX0uc21cXDpwci0ye3BhZGRpbmctcmlnaHQ6LjVyZW19LnNtXFw6dGV4dC1zbXtmb250LXNpemU6Ljg3NXJlbTtsaW5lLWhlaWdodDoxLjI1cmVtfX1AbWVkaWEgKG1pbi13aWR0aDo3NjhweCl7Lm1kXFw6cHgtNHtwYWRkaW5nLWxlZnQ6MXJlbTtwYWRkaW5nLXJpZ2h0OjFyZW19fS5cXFtcXCZcXDpcXDotd2Via2l0LXNjcm9sbGJhci10aHVtYlxcXVxcOnJvdW5kZWQtZnVsbDo6LXdlYmtpdC1zY3JvbGxiYXItdGh1bWJ7Ym9yZGVyLXJhZGl1czo5OTk5cHh9LlxcW1xcJlxcOlxcOi13ZWJraXQtc2Nyb2xsYmFyLXRodW1iXFxdXFw6YmctZ3JheS0zMDA6Oi13ZWJraXQtc2Nyb2xsYmFyLXRodW1iey0tdHctYmctb3BhY2l0eToxO2JhY2tncm91bmQtY29sb3I6cmdiKDIwOSAyMTMgMjE5L3ZhcigtLXR3LWJnLW9wYWNpdHksMSkpfS5cXFtcXCZcXDpcXDotd2Via2l0LXNjcm9sbGJhci10cmFja1xcXVxcOmJnLWdyYXktMTAwOjotd2Via2l0LXNjcm9sbGJhci10cmFja3stLXR3LWJnLW9wYWNpdHk6MTtiYWNrZ3JvdW5kLWNvbG9yOnJnYigyNDMgMjQ0IDI0Ni92YXIoLS10dy1iZy1vcGFjaXR5LDEpKX0uXFxbXFwmXFw6XFw6LXdlYmtpdC1zY3JvbGxiYXJcXF1cXDp3LTI6Oi13ZWJraXQtc2Nyb2xsYmFye3dpZHRoOi41cmVtfSJdfQ== */"],
+  dependencies: [_angular_common__WEBPACK_IMPORTED_MODULE_9__.NgIf, _components_orcid_input_orcid_input_component__WEBPACK_IMPORTED_MODULE_5__.OrcidInputComponent, _components_checkbox_consent_state_checkbox_consent_state_component__WEBPACK_IMPORTED_MODULE_6__.CheckboxConsentStateComponent, _angular_common__WEBPACK_IMPORTED_MODULE_9__.AsyncPipe],
+  styles: ["*,::backdrop,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:#3b82f680;--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:\"\"}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:initial}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:initial;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:initial}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.static{position:static}.absolute{position:absolute}.relative{position:relative}.z-50{z-index:50}.m-auto{margin:auto}.my-0\\.5{margin-top:.125rem;margin-bottom:.125rem}.my-auto{margin-top:auto;margin-bottom:auto}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.ml-auto{margin-left:auto}.mt-0\\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-4{margin-top:1rem}.box-border{box-sizing:border-box}.block{display:block}.inline-block{display:inline-block}.inline{display:inline}.flex{display:flex}.inline-flex{display:inline-flex}.flow-root{display:flow-root}.hidden{display:none}.size-4{width:1rem;height:1rem}.size-5{width:1.25rem;height:1.25rem}.h-3{height:.75rem}.h-3\\.5{height:.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-8{height:2rem}.max-h-72{max-height:18rem}.min-h-10{min-height:2.5rem}.min-h-12{min-height:3rem}.min-h-2{min-height:.5rem}.w-3{width:.75rem}.w-3\\.5{width:.875rem}.w-4{width:1rem}.w-4\\/6{width:66.666667%}.w-5{width:1.25rem}.w-5\\/6{width:83.333333%}.w-6{width:1.5rem}.w-8{width:2rem}.w-full{width:100%}.min-w-2{min-width:.5rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.flex-auto{flex:1 1 auto}.flex-none{flex:none}.flex-shrink-0{flex-shrink:0}.grow{flex-grow:1}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}@keyframes spin{to{transform:rotate(1turn)}}.animate-spin{animation:spin 1s linear infinite}.cursor-not-allowed{cursor:not-allowed}.cursor-pointer{cursor:pointer}.flex-row{flex-direction:row}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-1\\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\\.5{gap:.625rem}.gap-3{gap:.75rem}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-gray-200>:not([hidden])~:not([hidden]){--tw-divide-opacity:1;border-color:rgb(229 231 235/var(--tw-divide-opacity,1))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:.25rem}.rounded-\\[50\\%\\]{border-radius:50%}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-\\[4px\\]{border-width:4px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-solid{border-style:solid}.border-black{--tw-border-opacity:1;border-color:rgb(0 0 0/var(--tw-border-opacity,1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208/var(--tw-border-opacity,1))}.border-emerald-800{--tw-border-opacity:1;border-color:rgb(6 95 70/var(--tw-border-opacity,1))}.border-gray-100{--tw-border-opacity:1;border-color:rgb(243 244 246/var(--tw-border-opacity,1))}.border-gray-200{--tw-border-opacity:1;border-color:rgb(229 231 235/var(--tw-border-opacity,1))}.border-gray-300{--tw-border-opacity:1;border-color:rgb(209 213 219/var(--tw-border-opacity,1))}.border-red-200{--tw-border-opacity:1;border-color:rgb(254 202 202/var(--tw-border-opacity,1))}.border-red-800{--tw-border-opacity:1;border-color:rgb(153 27 27/var(--tw-border-opacity,1))}.border-rose-300{--tw-border-opacity:1;border-color:rgb(253 164 175/var(--tw-border-opacity,1))}.border-transparent{border-color:#0000}.border-b-transparent{border-bottom-color:#0000}.bg-\\[\\#A6CE39\\]{--tw-bg-opacity:1;background-color:rgb(166 206 57/var(--tw-bg-opacity,1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.bg-gray-100{--tw-bg-opacity:1;background-color:rgb(243 244 246/var(--tw-bg-opacity,1))}.bg-gray-200{--tw-bg-opacity:1;background-color:rgb(229 231 235/var(--tw-bg-opacity,1))}.bg-gray-50{--tw-bg-opacity:1;background-color:rgb(249 250 251/var(--tw-bg-opacity,1))}.bg-indigo-100{--tw-bg-opacity:1;background-color:rgb(224 231 255/var(--tw-bg-opacity,1))}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229/var(--tw-bg-opacity,1))}.bg-red-50{--tw-bg-opacity:1;background-color:rgb(254 242 242/var(--tw-bg-opacity,1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.bg-rose-950\\/30{background-color:#4c05194d}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.fill-current{fill:currentColor}.p-1{padding:.25rem}.p-2{padding:.5rem}.p-2\\.5{padding:.625rem}.p-3{padding:.75rem}.p-5{padding:1.25rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\\.5{padding-left:.625rem;padding-right:.625rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.pb-1{padding-bottom:.25rem}.pb-3{padding-bottom:.75rem}.pr-1{padding-right:.25rem}.pt-3{padding-top:.75rem}.text-center{text-align:center}.align-middle{vertical-align:middle}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.font-sans{font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji}.text-\\[0\\.5rem\\]{font-size:.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-light{font-weight:300}.font-medium{font-weight:500}.font-semibold{font-weight:600}.italic{font-style:italic}.leading-relaxed{line-height:1.625}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-blue-400{--tw-text-opacity:1;color:rgb(96 165 250/var(--tw-text-opacity,1))}.text-blue-500{--tw-text-opacity:1;color:rgb(59 130 246/var(--tw-text-opacity,1))}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235/var(--tw-text-opacity,1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70/var(--tw-text-opacity,1))}.text-gray-400{--tw-text-opacity:1;color:rgb(156 163 175/var(--tw-text-opacity,1))}.text-gray-500{--tw-text-opacity:1;color:rgb(107 114 128/var(--tw-text-opacity,1))}.text-gray-600{--tw-text-opacity:1;color:rgb(75 85 99/var(--tw-text-opacity,1))}.text-gray-800{--tw-text-opacity:1;color:rgb(31 41 55/var(--tw-text-opacity,1))}.text-gray-900{--tw-text-opacity:1;color:rgb(17 24 39/var(--tw-text-opacity,1))}.text-indigo-800{--tw-text-opacity:1;color:rgb(55 48 163/var(--tw-text-opacity,1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38/var(--tw-text-opacity,1))}.text-red-800{--tw-text-opacity:1;color:rgb(153 27 27/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.shadow-lg{--tw-shadow:0 10px 15px -3px #0000001a,0 4px 6px -4px #0000001a;--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-lg,.shadow-md{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px #0000001a,0 2px 4px -2px #0000001a;--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 #0000000d;--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.outline-none{outline:2px solid #0000;outline-offset:2px}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.focus-within\\:border-blue-500:focus-within{--tw-border-opacity:1;border-color:rgb(59 130 246/var(--tw-border-opacity,1))}.focus-within\\:ring-blue-500:focus-within{--tw-ring-opacity:1;--tw-ring-color:rgb(59 130 246/var(--tw-ring-opacity,1))}.hover\\:bg-\\[\\#92b82e\\]:hover{--tw-bg-opacity:1;background-color:rgb(146 184 46/var(--tw-bg-opacity,1))}.hover\\:bg-gray-100:hover{--tw-bg-opacity:1;background-color:rgb(243 244 246/var(--tw-bg-opacity,1))}.hover\\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202/var(--tw-bg-opacity,1))}.hover\\:bg-rose-50:hover{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.hover\\:text-blue-600:hover{--tw-text-opacity:1;color:rgb(37 99 235/var(--tw-text-opacity,1))}.hover\\:text-blue-800:hover{--tw-text-opacity:1;color:rgb(30 64 175/var(--tw-text-opacity,1))}.hover\\:text-red-600:hover{--tw-text-opacity:1;color:rgb(220 38 38/var(--tw-text-opacity,1))}.hover\\:underline:hover{text-decoration-line:underline}.focus\\:bg-gray-100:focus{--tw-bg-opacity:1;background-color:rgb(243 244 246/var(--tw-bg-opacity,1))}.disabled\\:pointer-events-none:disabled{pointer-events:none}.disabled\\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\\:opacity-50:disabled{opacity:.5}.dark\\:border-emerald-800:is(.dark *){--tw-border-opacity:1;border-color:rgb(6 95 70/var(--tw-border-opacity,1))}.dark\\:border-gray-700:is(.dark *){--tw-border-opacity:1;border-color:rgb(55 65 81/var(--tw-border-opacity,1))}.dark\\:border-gray-700\\/60:is(.dark *){border-color:#37415199}.dark\\:border-red-800:is(.dark *){--tw-border-opacity:1;border-color:rgb(153 27 27/var(--tw-border-opacity,1))}.dark\\:border-red-900:is(.dark *){--tw-border-opacity:1;border-color:rgb(127 29 29/var(--tw-border-opacity,1))}.dark\\:border-rose-800:is(.dark *){--tw-border-opacity:1;border-color:rgb(159 18 57/var(--tw-border-opacity,1))}.dark\\:bg-amber-900\\/60:is(.dark *){background-color:#78350f99}.dark\\:bg-emerald-900\\/60:is(.dark *){background-color:#064e3b99}.dark\\:bg-emerald-950\\/40:is(.dark *){background-color:#022c2266}.dark\\:bg-gray-700:is(.dark *){--tw-bg-opacity:1;background-color:rgb(55 65 81/var(--tw-bg-opacity,1))}.dark\\:bg-gray-700\\/50:is(.dark *){background-color:#37415180}.dark\\:bg-gray-800:is(.dark *){--tw-bg-opacity:1;background-color:rgb(31 41 55/var(--tw-bg-opacity,1))}.dark\\:bg-indigo-900\\/60:is(.dark *){background-color:#312e8199}.dark\\:bg-red-950\\/40:is(.dark *){background-color:#450a0a66}.dark\\:bg-rose-900\\/60:is(.dark *){background-color:#88133799}.dark\\:text-amber-300:is(.dark *){--tw-text-opacity:1;color:rgb(252 211 77/var(--tw-text-opacity,1))}.dark\\:text-blue-400:is(.dark *){--tw-text-opacity:1;color:rgb(96 165 250/var(--tw-text-opacity,1))}.dark\\:text-emerald-300:is(.dark *){--tw-text-opacity:1;color:rgb(110 231 183/var(--tw-text-opacity,1))}.dark\\:text-gray-200:is(.dark *){--tw-text-opacity:1;color:rgb(229 231 235/var(--tw-text-opacity,1))}.dark\\:text-gray-300:is(.dark *){--tw-text-opacity:1;color:rgb(209 213 219/var(--tw-text-opacity,1))}.dark\\:text-gray-400:is(.dark *){--tw-text-opacity:1;color:rgb(156 163 175/var(--tw-text-opacity,1))}.dark\\:text-gray-500:is(.dark *){--tw-text-opacity:1;color:rgb(107 114 128/var(--tw-text-opacity,1))}.dark\\:text-indigo-300:is(.dark *){--tw-text-opacity:1;color:rgb(165 180 252/var(--tw-text-opacity,1))}.dark\\:text-red-300:is(.dark *){--tw-text-opacity:1;color:rgb(252 165 165/var(--tw-text-opacity,1))}.dark\\:text-red-400:is(.dark *){--tw-text-opacity:1;color:rgb(248 113 113/var(--tw-text-opacity,1))}.dark\\:text-rose-300:is(.dark *){--tw-text-opacity:1;color:rgb(253 164 175/var(--tw-text-opacity,1))}.dark\\:text-rose-400:is(.dark *){--tw-text-opacity:1;color:rgb(251 113 133/var(--tw-text-opacity,1))}.dark\\:text-white:is(.dark *){--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.dark\\:hover\\:bg-rose-950\\/30:hover:is(.dark *){background-color:#4c05194d}.dark\\:hover\\:text-red-400:hover:is(.dark *){--tw-text-opacity:1;color:rgb(248 113 113/var(--tw-text-opacity,1))}@media (min-width:640px){.sm\\:h-8{height:2rem}.sm\\:w-8{width:2rem}.sm\\:px-4{padding-left:1rem;padding-right:1rem}.sm\\:py-3{padding-top:.75rem;padding-bottom:.75rem}.sm\\:pr-2{padding-right:.5rem}.sm\\:text-sm{font-size:.875rem;line-height:1.25rem}}@media (min-width:768px){.md\\:px-4{padding-left:1rem;padding-right:1rem}}.\\[\\&\\:\\:-webkit-scrollbar-thumb\\]\\:rounded-full::-webkit-scrollbar-thumb{border-radius:9999px}.\\[\\&\\:\\:-webkit-scrollbar-thumb\\]\\:bg-gray-300::-webkit-scrollbar-thumb{--tw-bg-opacity:1;background-color:rgb(209 213 219/var(--tw-bg-opacity,1))}.\\[\\&\\:\\:-webkit-scrollbar-track\\]\\:bg-gray-100::-webkit-scrollbar-track{--tw-bg-opacity:1;background-color:rgb(243 244 246/var(--tw-bg-opacity,1))}.\\[\\&\\:\\:-webkit-scrollbar\\]\\:w-2::-webkit-scrollbar{width:.5rem}\n/*# sourceMappingURL=data:application/json;base64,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QUMsaUNBQWlDLG1CQUFtQixDQUFDLCtDQUErQyxDQUFDLG1DQUFtQyxtQkFBbUIsQ0FBQywrQ0FBK0MsQ0FBQyxnQ0FBZ0MsbUJBQW1CLENBQUMsK0NBQStDLENBQUMsZ0NBQWdDLG1CQUFtQixDQUFDLCtDQUErQyxDQUFDLGlDQUFpQyxtQkFBbUIsQ0FBQywrQ0FBK0MsQ0FBQyxpQ0FBaUMsbUJBQW1CLENBQUMsK0NBQStDLENBQUMsOEJBQThCLG1CQUFtQixDQUFDLCtDQUErQyxDQUFDLGdEQUFnRCwwQkFBMEIsQ0FBQyw2Q0FBNkMsbUJBQW1CLENBQUMsK0NBQStDLENBQUMseUJBQXlCLFNBQVMsV0FBVyxDQUFDLFNBQVMsVUFBVSxDQUFDLFVBQVUsaUJBQWlCLENBQUMsa0JBQWtCLENBQUMsVUFBVSxrQkFBa0IsQ0FBQyxxQkFBcUIsQ0FBQyxVQUFVLG1CQUFtQixDQUFDLGFBQWEsaUJBQWlCLENBQUMsbUJBQW1CLENBQUMsQ0FBQyx5QkFBeUIsVUFBVSxpQkFBaUIsQ0FBQyxrQkFBa0IsQ0FBQyxDQUFDLDBFQUEwRSxvQkFBb0IsQ0FBQyx5RUFBeUUsaUJBQWlCLENBQUMsd0RBQXdELENBQUMseUVBQXlFLGlCQUFpQixDQUFDLHdEQUF3RCxDQUFDLHFEQUFxRCxXQUFXIiwiZmlsZSI6InN0eWxlcy5jc3MiLCJzb3VyY2VzQ29udGVudCI6WyIqLDo6YmFja2Ryb3AsOmFmdGVyLDpiZWZvcmV7LS10dy1ib3JkZXItc3BhY2luZy14OjA7LS10dy1ib3JkZXItc3BhY2luZy15OjA7LS10dy10cmFuc2xhdGUteDowOy0tdHctdHJhbnNsYXRlLXk6MDstLXR3LXJvdGF0ZTowOy0tdHctc2tldy14OjA7LS10dy1za2V3LXk6MDstLXR3LXNjYWxlLXg6MTstLXR3LXNjYWxlLXk6MTstLXR3LXBhbi14OiA7LS10dy1wYW4teTogOy0tdHctcGluY2gtem9vbTogOy0tdHctc2Nyb2xsLXNuYXAtc3RyaWN0bmVzczpwcm94aW1pdHk7LS10dy1ncmFkaWVudC1mcm9tLXBvc2l0aW9uOiA7LS10dy1ncmFkaWVudC12aWEtcG9zaXRpb246IDstLXR3LWdyYWRpZW50LXRvLXBvc2l0aW9uOiA7LS10dy1vcmRpbmFsOiA7LS10dy1zbGFzaGVkLXplcm86IDstLXR3LW51bWVyaWMtZmlndXJlOiA7LS10dy1udW1lcmljLXNwYWNpbmc6IDstLXR3LW51bWVyaWMtZnJhY3Rpb246IDstLXR3LXJpbmctaW5zZXQ6IDstLXR3LXJpbmctb2Zmc2V0LXdpZHRoOjBweDstLXR3LXJpbmctb2Zmc2V0LWNvbG9yOiNmZmY7LS10dy1yaW5nLWNvbG9yOiMzYjgyZjY4MDstLXR3LXJpbmctb2Zmc2V0LXNoYWRvdzowIDAgIzAwMDA7LS10dy1yaW5nLXNoYWRvdzowIDAgIzAwMDA7LS10dy1zaGFkb3c6MCAwICMwMDAwOy0tdHctc2hhZG93LWNvbG9yZWQ6MCAwICMwMDAwOy0tdHctYmx1cjogOy0tdHctYnJpZ2h0bmVzczogOy0tdHctY29udHJhc3Q6IDstLXR3LWdyYXlzY2FsZTogOy0tdHctaHVlLXJvdGF0ZTogOy0tdHctaW52ZXJ0OiA7LS10dy1zYXR1cmF0ZTogOy0tdHctc2VwaWE6IDstLXR3LWRyb3Atc2hhZG93OiA7LS10dy1iYWNrZHJvcC1ibHVyOiA7LS10dy1iYWNrZHJvcC1icmlnaHRuZXNzOiA7LS10dy1iYWNrZHJvcC1jb250cmFzdDogOy0tdHctYmFja2Ryb3AtZ3JheXNjYWxlOiA7LS10dy1iYWNrZHJvcC1odWUtcm90YXRlOiA7LS10dy1iYWNrZHJvcC1pbnZlcnQ6IDstLXR3LWJhY2tkcm9wLW9wYWNpdHk6IDstLXR3LWJhY2tkcm9wLXNhdHVyYXRlOiA7LS10dy1iYWNrZHJvcC1zZXBpYTogOy0tdHctY29udGFpbi1zaXplOiA7LS10dy1jb250YWluLWxheW91dDogOy0tdHctY29udGFpbi1wYWludDogOy0tdHctY29udGFpbi1zdHlsZTogfS8qISB0YWlsd2luZGNzcyB2My40LjE5IHwgTUlUIExpY2Vuc2UgfCBodHRwczovL3RhaWx3aW5kY3NzLmNvbSovKiw6YWZ0ZXIsOmJlZm9yZXtib3gtc2l6aW5nOmJvcmRlci1ib3g7Ym9yZGVyOjAgc29saWQgI2U1ZTdlYn06YWZ0ZXIsOmJlZm9yZXstLXR3LWNvbnRlbnQ6XCJcIn06aG9zdCxodG1se2xpbmUtaGVpZ2h0OjEuNTstd2Via2l0LXRleHQtc2l6ZS1hZGp1c3Q6MTAwJTt0YWItc2l6ZTo0O2ZvbnQtZmFtaWx5OnVpLXNhbnMtc2VyaWYsc3lzdGVtLXVpLHNhbnMtc2VyaWYsQXBwbGUgQ29sb3IgRW1vamksU2Vnb2UgVUkgRW1vamksU2Vnb2UgVUkgU3ltYm9sLE5vdG8gQ29sb3IgRW1vamk7Zm9udC1mZWF0dXJlLXNldHRpbmdzOm5vcm1hbDtmb250LXZhcmlhdGlvbi1zZXR0aW5nczpub3JtYWw7LXdlYmtpdC10YXAtaGlnaGxpZ2h0LWNvbG9yOnRyYW5zcGFyZW50fWJvZHl7bWFyZ2luOjA7bGluZS1oZWlnaHQ6aW5oZXJpdH1ocntoZWlnaHQ6MDtjb2xvcjppbmhlcml0O2JvcmRlci10b3Atd2lkdGg6MXB4fWFiYnI6d2hlcmUoW3RpdGxlXSl7LXdlYmtpdC10ZXh0LWRlY29yYXRpb246dW5kZXJsaW5lIGRvdHRlZDt0ZXh0LWRlY29yYXRpb246dW5kZXJsaW5lIGRvdHRlZH1oMSxoMixoMyxoNCxoNSxoNntmb250LXNpemU6aW5oZXJpdDtmb250LXdlaWdodDppbmhlcml0fWF7Y29sb3I6aW5oZXJpdDt0ZXh0LWRlY29yYXRpb246aW5oZXJpdH1iLHN0cm9uZ3tmb250LXdlaWdodDpib2xkZXJ9Y29kZSxrYmQscHJlLHNhbXB7Zm9udC1mYW1pbHk6dWktbW9ub3NwYWNlLFNGTW9uby1SZWd1bGFyLE1lbmxvLE1vbmFjbyxDb25zb2xhcyxMaWJlcmF0aW9uIE1vbm8sQ291cmllciBOZXcsbW9ub3NwYWNlO2ZvbnQtZmVhdHVyZS1zZXR0aW5nczpub3JtYWw7Zm9udC12YXJpYXRpb24tc2V0dGluZ3M6bm9ybWFsO2ZvbnQtc2l6ZToxZW19c21hbGx7Zm9udC1zaXplOjgwJX1zdWIsc3Vwe2ZvbnQtc2l6ZTo3NSU7bGluZS1oZWlnaHQ6MDtwb3NpdGlvbjpyZWxhdGl2ZTt2ZXJ0aWNhbC1hbGlnbjppbml0aWFsfXN1Yntib3R0b206LS4yNWVtfXN1cHt0b3A6LS41ZW19dGFibGV7dGV4dC1pbmRlbnQ6MDtib3JkZXItY29sb3I6aW5oZXJpdDtib3JkZXItY29sbGFwc2U6Y29sbGFwc2V9YnV0dG9uLGlucHV0LG9wdGdyb3VwLHNlbGVjdCx0ZXh0YXJlYXtmb250LWZhbWlseTppbmhlcml0O2ZvbnQtZmVhdHVyZS1zZXR0aW5nczppbmhlcml0O2ZvbnQtdmFyaWF0aW9uLXNldHRpbmdzOmluaGVyaXQ7Zm9udC1zaXplOjEwMCU7Zm9udC13ZWlnaHQ6aW5oZXJpdDtsaW5lLWhlaWdodDppbmhlcml0O2xldHRlci1zcGFjaW5nOmluaGVyaXQ7Y29sb3I6aW5oZXJpdDttYXJnaW46MDtwYWRkaW5nOjB9YnV0dG9uLHNlbGVjdHt0ZXh0LXRyYW5zZm9ybTpub25lfWJ1dHRvbixpbnB1dDp3aGVyZShbdHlwZT1idXR0b25dKSxpbnB1dDp3aGVyZShbdHlwZT1yZXNldF0pLGlucHV0OndoZXJlKFt0eXBlPXN1Ym1pdF0pey13ZWJraXQtYXBwZWFyYW5jZTpidXR0b247YmFja2dyb3VuZC1jb2xvcjppbml0aWFsO2JhY2tncm91bmQtaW1hZ2U6bm9uZX06LW1vei1mb2N1c3Jpbmd7b3V0bGluZTphdXRvfTotbW96LXVpLWludmFsaWR7Ym94LXNoYWRvdzpub25lfXByb2dyZXNze3ZlcnRpY2FsLWFsaWduOmluaXRpYWx9Ojotd2Via2l0LWlubmVyLXNwaW4tYnV0dG9uLDo6LXdlYmtpdC1vdXRlci1zcGluLWJ1dHRvbntoZWlnaHQ6YXV0b31bdHlwZT1zZWFyY2hdey13ZWJraXQtYXBwZWFyYW5jZTp0ZXh0ZmllbGQ7b3V0bGluZS1vZmZzZXQ6LTJweH06Oi13ZWJraXQtc2VhcmNoLWRlY29yYXRpb257LXdlYmtpdC1hcHBlYXJhbmNlOm5vbmV9Ojotd2Via2l0LWZpbGUtdXBsb2FkLWJ1dHRvbnstd2Via2l0LWFwcGVhcmFuY2U6YnV0dG9uO2ZvbnQ6aW5oZXJpdH1zdW1tYXJ5e2Rpc3BsYXk6bGlzdC1pdGVtfWJsb2NrcXVvdGUsZGQsZGwsZmlndXJlLGgxLGgyLGgzLGg0LGg1LGg2LGhyLHAscHJle21hcmdpbjowfWZpZWxkc2V0e21hcmdpbjowfWZpZWxkc2V0LGxlZ2VuZHtwYWRkaW5nOjB9bWVudSxvbCx1bHtsaXN0LXN0eWxlOm5vbmU7bWFyZ2luOjA7cGFkZGluZzowfWRpYWxvZ3twYWRkaW5nOjB9dGV4dGFyZWF7cmVzaXplOnZlcnRpY2FsfWlucHV0OjpwbGFjZWhvbGRlcix0ZXh0YXJlYTo6cGxhY2Vob2xkZXJ7b3BhY2l0eToxO2NvbG9yOiM5Y2EzYWZ9W3JvbGU9YnV0dG9uXSxidXR0b257Y3Vyc29yOnBvaW50ZXJ9OmRpc2FibGVke2N1cnNvcjpkZWZhdWx0fWF1ZGlvLGNhbnZhcyxlbWJlZCxpZnJhbWUsaW1nLG9iamVjdCxzdmcsdmlkZW97ZGlzcGxheTpibG9jazt2ZXJ0aWNhbC1hbGlnbjptaWRkbGV9aW1nLHZpZGVve21heC13aWR0aDoxMDAlO2hlaWdodDphdXRvfVtoaWRkZW5dOndoZXJlKDpub3QoW2hpZGRlbj11bnRpbC1mb3VuZF0pKXtkaXNwbGF5Om5vbmV9LnN0YXRpY3twb3NpdGlvbjpzdGF0aWN9LmFic29sdXRle3Bvc2l0aW9uOmFic29sdXRlfS5yZWxhdGl2ZXtwb3NpdGlvbjpyZWxhdGl2ZX0uei01MHt6LWluZGV4OjUwfS5tLWF1dG97bWFyZ2luOmF1dG99Lm15LTBcXC41e21hcmdpbi10b3A6LjEyNXJlbTttYXJnaW4tYm90dG9tOi4xMjVyZW19Lm15LWF1dG97bWFyZ2luLXRvcDphdXRvO21hcmdpbi1ib3R0b206YXV0b30ubWItM3ttYXJnaW4tYm90dG9tOi43NXJlbX0ubWItNHttYXJnaW4tYm90dG9tOjFyZW19Lm1sLWF1dG97bWFyZ2luLWxlZnQ6YXV0b30ubXQtMFxcLjV7bWFyZ2luLXRvcDouMTI1cmVtfS5tdC0xe21hcmdpbi10b3A6LjI1cmVtfS5tdC00e21hcmdpbi10b3A6MXJlbX0uYm94LWJvcmRlcntib3gtc2l6aW5nOmJvcmRlci1ib3h9LmJsb2Nre2Rpc3BsYXk6YmxvY2t9LmlubGluZS1ibG9ja3tkaXNwbGF5OmlubGluZS1ibG9ja30uaW5saW5le2Rpc3BsYXk6aW5saW5lfS5mbGV4e2Rpc3BsYXk6ZmxleH0uaW5saW5lLWZsZXh7ZGlzcGxheTppbmxpbmUtZmxleH0uZmxvdy1yb290e2Rpc3BsYXk6Zmxvdy1yb290fS5oaWRkZW57ZGlzcGxheTpub25lfS5zaXplLTR7d2lkdGg6MXJlbTtoZWlnaHQ6MXJlbX0uc2l6ZS01e3dpZHRoOjEuMjVyZW07aGVpZ2h0OjEuMjVyZW19LmgtM3toZWlnaHQ6Ljc1cmVtfS5oLTNcXC41e2hlaWdodDouODc1cmVtfS5oLTR7aGVpZ2h0OjFyZW19LmgtNXtoZWlnaHQ6MS4yNXJlbX0uaC02e2hlaWdodDoxLjVyZW19LmgtOHtoZWlnaHQ6MnJlbX0ubWF4LWgtNzJ7bWF4LWhlaWdodDoxOHJlbX0ubWluLWgtMTB7bWluLWhlaWdodDoyLjVyZW19Lm1pbi1oLTEye21pbi1oZWlnaHQ6M3JlbX0ubWluLWgtMnttaW4taGVpZ2h0Oi41cmVtfS53LTN7d2lkdGg6Ljc1cmVtfS53LTNcXC41e3dpZHRoOi44NzVyZW19LnctNHt3aWR0aDoxcmVtfS53LTRcXC82e3dpZHRoOjY2LjY2NjY2NyV9LnctNXt3aWR0aDoxLjI1cmVtfS53LTVcXC82e3dpZHRoOjgzLjMzMzMzMyV9LnctNnt3aWR0aDoxLjVyZW19LnctOHt3aWR0aDoycmVtfS53LWZ1bGx7d2lkdGg6MTAwJX0ubWluLXctMnttaW4td2lkdGg6LjVyZW19Lm1heC13LXhse21heC13aWR0aDozNnJlbX0uZmxleC0xe2ZsZXg6MSAxIDAlfS5mbGV4LWF1dG97ZmxleDoxIDEgYXV0b30uZmxleC1ub25le2ZsZXg6bm9uZX0uZmxleC1zaHJpbmstMHtmbGV4LXNocmluazowfS5ncm93e2ZsZXgtZ3JvdzoxfUBrZXlmcmFtZXMgcHVsc2V7NTAle29wYWNpdHk6LjV9fS5hbmltYXRlLXB1bHNle2FuaW1hdGlvbjpwdWxzZSAycyBjdWJpYy1iZXppZXIoLjQsMCwuNiwxKSBpbmZpbml0ZX1Aa2V5ZnJhbWVzIHNwaW57dG97dHJhbnNmb3JtOnJvdGF0ZSgxdHVybil9fS5hbmltYXRlLXNwaW57YW5pbWF0aW9uOnNwaW4gMXMgbGluZWFyIGluZmluaXRlfS5jdXJzb3Itbm90LWFsbG93ZWR7Y3Vyc29yOm5vdC1hbGxvd2VkfS5jdXJzb3ItcG9pbnRlcntjdXJzb3I6cG9pbnRlcn0uZmxleC1yb3d7ZmxleC1kaXJlY3Rpb246cm93fS5mbGV4LWNvbHtmbGV4LWRpcmVjdGlvbjpjb2x1bW59LmZsZXgtd3JhcHtmbGV4LXdyYXA6d3JhcH0uaXRlbXMtc3RhcnR7YWxpZ24taXRlbXM6ZmxleC1zdGFydH0uaXRlbXMtY2VudGVye2FsaWduLWl0ZW1zOmNlbnRlcn0uanVzdGlmeS1jZW50ZXJ7anVzdGlmeS1jb250ZW50OmNlbnRlcn0uanVzdGlmeS1iZXR3ZWVue2p1c3RpZnktY29udGVudDpzcGFjZS1iZXR3ZWVufS5nYXAtMXtnYXA6LjI1cmVtfS5nYXAtMVxcLjV7Z2FwOi4zNzVyZW19LmdhcC0ye2dhcDouNXJlbX0uZ2FwLTJcXC41e2dhcDouNjI1cmVtfS5nYXAtM3tnYXA6Ljc1cmVtfS5zcGFjZS15LTI+Om5vdChbaGlkZGVuXSl+Om5vdChbaGlkZGVuXSl7LS10dy1zcGFjZS15LXJldmVyc2U6MDttYXJnaW4tdG9wOmNhbGMoLjVyZW0qKDEgLSB2YXIoLS10dy1zcGFjZS15LXJldmVyc2UpKSk7bWFyZ2luLWJvdHRvbTpjYWxjKC41cmVtKnZhcigtLXR3LXNwYWNlLXktcmV2ZXJzZSkpfS5kaXZpZGUteT46bm90KFtoaWRkZW5dKX46bm90KFtoaWRkZW5dKXstLXR3LWRpdmlkZS15LXJldmVyc2U6MDtib3JkZXItdG9wLXdpZHRoOmNhbGMoMXB4KigxIC0gdmFyKC0tdHctZGl2aWRlLXktcmV2ZXJzZSkpKTtib3JkZXItYm90dG9tLXdpZHRoOmNhbGMoMXB4KnZhcigtLXR3LWRpdmlkZS15LXJldmVyc2UpKX0uZGl2aWRlLWdyYXktMjAwPjpub3QoW2hpZGRlbl0pfjpub3QoW2hpZGRlbl0pey0tdHctZGl2aWRlLW9wYWNpdHk6MTtib3JkZXItY29sb3I6cmdiKDIyOSAyMzEgMjM1L3ZhcigtLXR3LWRpdmlkZS1vcGFjaXR5LDEpKX0ub3ZlcmZsb3ctaGlkZGVue292ZXJmbG93OmhpZGRlbn0ub3ZlcmZsb3cteS1hdXRve292ZXJmbG93LXk6YXV0b30udHJ1bmNhdGV7b3ZlcmZsb3c6aGlkZGVuO3RleHQtb3ZlcmZsb3c6ZWxsaXBzaXN9LnRydW5jYXRlLC53aGl0ZXNwYWNlLW5vd3JhcHt3aGl0ZS1zcGFjZTpub3dyYXB9LnJvdW5kZWR7Ym9yZGVyLXJhZGl1czouMjVyZW19LnJvdW5kZWQtXFxbNTBcXCVcXF17Ym9yZGVyLXJhZGl1czo1MCV9LnJvdW5kZWQtZnVsbHtib3JkZXItcmFkaXVzOjk5OTlweH0ucm91bmRlZC1sZ3tib3JkZXItcmFkaXVzOi41cmVtfS5yb3VuZGVkLW1ke2JvcmRlci1yYWRpdXM6LjM3NXJlbX0ucm91bmRlZC14bHtib3JkZXItcmFkaXVzOi43NXJlbX0uYm9yZGVye2JvcmRlci13aWR0aDoxcHh9LmJvcmRlci0ye2JvcmRlci13aWR0aDoycHh9LmJvcmRlci1cXFs0cHhcXF17Ym9yZGVyLXdpZHRoOjRweH0uYm9yZGVyLWJ7Ym9yZGVyLWJvdHRvbS13aWR0aDoxcHh9LmJvcmRlci10e2JvcmRlci10b3Atd2lkdGg6MXB4fS5ib3JkZXItc29saWR7Ym9yZGVyLXN0eWxlOnNvbGlkfS5ib3JkZXItYmxhY2t7LS10dy1ib3JkZXItb3BhY2l0eToxO2JvcmRlci1jb2xvcjpyZ2IoMCAwIDAvdmFyKC0tdHctYm9yZGVyLW9wYWNpdHksMSkpfS5ib3JkZXItZW1lcmFsZC0yMDB7LS10dy1ib3JkZXItb3BhY2l0eToxO2JvcmRlci1jb2xvcjpyZ2IoMTY3IDI0MyAyMDgvdmFyKC0tdHctYm9yZGVyLW9wYWNpdHksMSkpfS5ib3JkZXItZW1lcmFsZC04MDB7LS10dy1ib3JkZXItb3BhY2l0eToxO2JvcmRlci1jb2xvcjpyZ2IoNiA5NSA3MC92YXIoLS10dy1ib3JkZXItb3BhY2l0eSwxKSl9LmJvcmRlci1ncmF5LTEwMHstLXR3LWJvcmRlci1vcGFjaXR5OjE7Ym9yZGVyLWNvbG9yOnJnYigyNDMgMjQ0IDI0Ni92YXIoLS10dy1ib3JkZXItb3BhY2l0eSwxKSl9LmJvcmRlci1ncmF5LTIwMHstLXR3LWJvcmRlci1vcGFjaXR5OjE7Ym9yZGVyLWNvbG9yOnJnYigyMjkgMjMxIDIzNS92YXIoLS10dy1ib3JkZXItb3BhY2l0eSwxKSl9LmJvcmRlci1ncmF5LTMwMHstLXR3LWJvcmRlci1vcGFjaXR5OjE7Ym9yZGVyLWNvbG9yOnJnYigyMDkgMjEzIDIxOS92YXIoLS10dy1ib3JkZXItb3BhY2l0eSwxKSl9LmJvcmRlci1yZWQtMjAwey0tdHctYm9yZGVyLW9wYWNpdHk6MTtib3JkZXItY29sb3I6cmdiKDI1NCAyMDIgMjAyL3ZhcigtLXR3LWJvcmRlci1vcGFjaXR5LDEpKX0uYm9yZGVyLXJlZC04MDB7LS10dy1ib3JkZXItb3BhY2l0eToxO2JvcmRlci1jb2xvcjpyZ2IoMTUzIDI3IDI3L3ZhcigtLXR3LWJvcmRlci1vcGFjaXR5LDEpKX0uYm9yZGVyLXJvc2UtMzAwey0tdHctYm9yZGVyLW9wYWNpdHk6MTtib3JkZXItY29sb3I6cmdiKDI1MyAxNjQgMTc1L3ZhcigtLXR3LWJvcmRlci1vcGFjaXR5LDEpKX0uYm9yZGVyLXRyYW5zcGFyZW50e2JvcmRlci1jb2xvcjojMDAwMH0uYm9yZGVyLWItdHJhbnNwYXJlbnR7Ym9yZGVyLWJvdHRvbS1jb2xvcjojMDAwMH0uYmctXFxbXFwjQTZDRTM5XFxdey0tdHctYmctb3BhY2l0eToxO2JhY2tncm91bmQtY29sb3I6cmdiKDE2NiAyMDYgNTcvdmFyKC0tdHctYmctb3BhY2l0eSwxKSl9LmJnLWFtYmVyLTEwMHstLXR3LWJnLW9wYWNpdHk6MTtiYWNrZ3JvdW5kLWNvbG9yOnJnYigyNTQgMjQzIDE5OS92YXIoLS10dy1iZy1vcGFjaXR5LDEpKX0uYmctZW1lcmFsZC0xMDB7LS10dy1iZy1vcGFjaXR5OjE7YmFja2dyb3VuZC1jb2xvcjpyZ2IoMjA5IDI1MCAyMjkvdmFyKC0tdHctYmctb3BhY2l0eSwxKSl9LmJnLWVtZXJhbGQtNTB7LS10dy1iZy1vcGFjaXR5OjE7YmFja2dyb3VuZC1jb2xvcjpyZ2IoMjM2IDI1MyAyNDUvdmFyKC0tdHctYmctb3BhY2l0eSwxKSl9LmJnLWdyYXktMTAwey0tdHctYmctb3BhY2l0eToxO2JhY2tncm91bmQtY29sb3I6cmdiKDI0MyAyNDQgMjQ2L3ZhcigtLXR3LWJnLW9wYWNpdHksMSkpfS5iZy1ncmF5LTIwMHstLXR3LWJnLW9wYWNpdHk6MTtiYWNrZ3JvdW5kLWNvbG9yOnJnYigyMjkgMjMxIDIzNS92YXIoLS10dy1iZy1vcGFjaXR5LDEpKX0uYmctZ3JheS01MHstLXR3LWJnLW9wYWNpdHk6MTtiYWNrZ3JvdW5kLWNvbG9yOnJnYigyNDkgMjUwIDI1MS92YXIoLS10dy1iZy1vcGFjaXR5LDEpKX0uYmctaW5kaWdvLTEwMHstLXR3LWJnLW9wYWNpdHk6MTtiYWNrZ3JvdW5kLWNvbG9yOnJnYigyMjQgMjMxIDI1NS92YXIoLS10dy1iZy1vcGFjaXR5LDEpKX0uYmctaW5kaWdvLTYwMHstLXR3LWJnLW9wYWNpdHk6MTtiYWNrZ3JvdW5kLWNvbG9yOnJnYig3OSA3MCAyMjkvdmFyKC0tdHctYmctb3BhY2l0eSwxKSl9LmJnLXJlZC01MHstLXR3LWJnLW9wYWNpdHk6MTtiYWNrZ3JvdW5kLWNvbG9yOnJnYigyNTQgMjQyIDI0Mi92YXIoLS10dy1iZy1vcGFjaXR5LDEpKX0uYmctcm9zZS0xMDB7LS10dy1iZy1vcGFjaXR5OjE7YmFja2dyb3VuZC1jb2xvcjpyZ2IoMjU1IDIyOCAyMzAvdmFyKC0tdHctYmctb3BhY2l0eSwxKSl9LmJnLXJvc2UtOTUwXFwvMzB7YmFja2dyb3VuZC1jb2xvcjojNGMwNTE5NGR9LmJnLXdoaXRley0tdHctYmctb3BhY2l0eToxO2JhY2tncm91bmQtY29sb3I6cmdiKDI1NSAyNTUgMjU1L3ZhcigtLXR3LWJnLW9wYWNpdHksMSkpfS5maWxsLWN1cnJlbnR7ZmlsbDpjdXJyZW50Q29sb3J9LnAtMXtwYWRkaW5nOi4yNXJlbX0ucC0ye3BhZGRpbmc6LjVyZW19LnAtMlxcLjV7cGFkZGluZzouNjI1cmVtfS5wLTN7cGFkZGluZzouNzVyZW19LnAtNXtwYWRkaW5nOjEuMjVyZW19LnB4LTJ7cGFkZGluZy1sZWZ0Oi41cmVtO3BhZGRpbmctcmlnaHQ6LjVyZW19LnB4LTJcXC41e3BhZGRpbmctbGVmdDouNjI1cmVtO3BhZGRpbmctcmlnaHQ6LjYyNXJlbX0ucHgtNHtwYWRkaW5nLWxlZnQ6MXJlbTtwYWRkaW5nLXJpZ2h0OjFyZW19LnB5LTBcXC41e3BhZGRpbmctdG9wOi4xMjVyZW07cGFkZGluZy1ib3R0b206LjEyNXJlbX0ucHktMXtwYWRkaW5nLXRvcDouMjVyZW07cGFkZGluZy1ib3R0b206LjI1cmVtfS5weS0ye3BhZGRpbmctdG9wOi41cmVtO3BhZGRpbmctYm90dG9tOi41cmVtfS5weS0yXFwuNXtwYWRkaW5nLXRvcDouNjI1cmVtO3BhZGRpbmctYm90dG9tOi42MjVyZW19LnB5LTN7cGFkZGluZy10b3A6Ljc1cmVtO3BhZGRpbmctYm90dG9tOi43NXJlbX0ucGItMXtwYWRkaW5nLWJvdHRvbTouMjVyZW19LnBiLTN7cGFkZGluZy1ib3R0b206Ljc1cmVtfS5wci0xe3BhZGRpbmctcmlnaHQ6LjI1cmVtfS5wdC0ze3BhZGRpbmctdG9wOi43NXJlbX0udGV4dC1jZW50ZXJ7dGV4dC1hbGlnbjpjZW50ZXJ9LmFsaWduLW1pZGRsZXt2ZXJ0aWNhbC1hbGlnbjptaWRkbGV9LmZvbnQtbW9ub3tmb250LWZhbWlseTp1aS1tb25vc3BhY2UsU0ZNb25vLVJlZ3VsYXIsTWVubG8sTW9uYWNvLENvbnNvbGFzLExpYmVyYXRpb24gTW9ubyxDb3VyaWVyIE5ldyxtb25vc3BhY2V9LmZvbnQtc2Fuc3tmb250LWZhbWlseTp1aS1zYW5zLXNlcmlmLHN5c3RlbS11aSxzYW5zLXNlcmlmLEFwcGxlIENvbG9yIEVtb2ppLFNlZ29lIFVJIEVtb2ppLFNlZ29lIFVJIFN5bWJvbCxOb3RvIENvbG9yIEVtb2ppfS50ZXh0LVxcWzBcXC41cmVtXFxde2ZvbnQtc2l6ZTouNXJlbX0udGV4dC1sZ3tmb250LXNpemU6MS4xMjVyZW07bGluZS1oZWlnaHQ6MS43NXJlbX0udGV4dC1zbXtmb250LXNpemU6Ljg3NXJlbTtsaW5lLWhlaWdodDoxLjI1cmVtfS50ZXh0LXhze2ZvbnQtc2l6ZTouNzVyZW07bGluZS1oZWlnaHQ6MXJlbX0uZm9udC1ib2xke2ZvbnQtd2VpZ2h0OjcwMH0uZm9udC1saWdodHtmb250LXdlaWdodDozMDB9LmZvbnQtbWVkaXVte2ZvbnQtd2VpZ2h0OjUwMH0uZm9udC1zZW1pYm9sZHtmb250LXdlaWdodDo2MDB9Lml0YWxpY3tmb250LXN0eWxlOml0YWxpY30ubGVhZGluZy1yZWxheGVke2xpbmUtaGVpZ2h0OjEuNjI1fS50ZXh0LWFtYmVyLTgwMHstLXR3LXRleHQtb3BhY2l0eToxO2NvbG9yOnJnYigxNDYgNjQgMTQvdmFyKC0tdHctdGV4dC1vcGFjaXR5LDEpKX0udGV4dC1ibHVlLTQwMHstLXR3LXRleHQtb3BhY2l0eToxO2NvbG9yOnJnYig5NiAxNjUgMjUwL3ZhcigtLXR3LXRleHQtb3BhY2l0eSwxKSl9LnRleHQtYmx1ZS01MDB7LS10dy10ZXh0LW9wYWNpdHk6MTtjb2xvcjpyZ2IoNTkgMTMwIDI0Ni92YXIoLS10dy10ZXh0LW9wYWNpdHksMSkpfS50ZXh0LWJsdWUtNjAwey0tdHctdGV4dC1vcGFjaXR5OjE7Y29sb3I6cmdiKDM3IDk5IDIzNS92YXIoLS10dy10ZXh0LW9wYWNpdHksMSkpfS50ZXh0LWVtZXJhbGQtODAwey0tdHctdGV4dC1vcGFjaXR5OjE7Y29sb3I6cmdiKDYgOTUgNzAvdmFyKC0tdHctdGV4dC1vcGFjaXR5LDEpKX0udGV4dC1ncmF5LTQwMHstLXR3LXRleHQtb3BhY2l0eToxO2NvbG9yOnJnYigxNTYgMTYzIDE3NS92YXIoLS10dy10ZXh0LW9wYWNpdHksMSkpfS50ZXh0LWdyYXktNTAwey0tdHctdGV4dC1vcGFjaXR5OjE7Y29sb3I6cmdiKDEwNyAxMTQgMTI4L3ZhcigtLXR3LXRleHQtb3BhY2l0eSwxKSl9LnRleHQtZ3JheS02MDB7LS10dy10ZXh0LW9wYWNpdHk6MTtjb2xvcjpyZ2IoNzUgODUgOTkvdmFyKC0tdHctdGV4dC1vcGFjaXR5LDEpKX0udGV4dC1ncmF5LTgwMHstLXR3LXRleHQtb3BhY2l0eToxO2NvbG9yOnJnYigzMSA0MSA1NS92YXIoLS10dy10ZXh0LW9wYWNpdHksMSkpfS50ZXh0LWdyYXktOTAwey0tdHctdGV4dC1vcGFjaXR5OjE7Y29sb3I6cmdiKDE3IDI0IDM5L3ZhcigtLXR3LXRleHQtb3BhY2l0eSwxKSl9LnRleHQtaW5kaWdvLTgwMHstLXR3LXRleHQtb3BhY2l0eToxO2NvbG9yOnJnYig1NSA0OCAxNjMvdmFyKC0tdHctdGV4dC1vcGFjaXR5LDEpKX0udGV4dC1yZWQtNjAwey0tdHctdGV4dC1vcGFjaXR5OjE7Y29sb3I6cmdiKDIyMCAzOCAzOC92YXIoLS10dy10ZXh0LW9wYWNpdHksMSkpfS50ZXh0LXJlZC04MDB7LS10dy10ZXh0LW9wYWNpdHk6MTtjb2xvcjpyZ2IoMTUzIDI3IDI3L3ZhcigtLXR3LXRleHQtb3BhY2l0eSwxKSl9LnRleHQtcm9zZS03MDB7LS10dy10ZXh0LW9wYWNpdHk6MTtjb2xvcjpyZ2IoMTkwIDE4IDYwL3ZhcigtLXR3LXRleHQtb3BhY2l0eSwxKSl9LnRleHQtcm9zZS04MDB7LS10dy10ZXh0LW9wYWNpdHk6MTtjb2xvcjpyZ2IoMTU5IDE4IDU3L3ZhcigtLXR3LXRleHQtb3BhY2l0eSwxKSl9LnRleHQtd2hpdGV7LS10dy10ZXh0LW9wYWNpdHk6MTtjb2xvcjpyZ2IoMjU1IDI1NSAyNTUvdmFyKC0tdHctdGV4dC1vcGFjaXR5LDEpKX0udW5kZXJsaW5le3RleHQtZGVjb3JhdGlvbi1saW5lOnVuZGVybGluZX0uc2hhZG93LWxney0tdHctc2hhZG93OjAgMTBweCAxNXB4IC0zcHggIzAwMDAwMDFhLDAgNHB4IDZweCAtNHB4ICMwMDAwMDAxYTstLXR3LXNoYWRvdy1jb2xvcmVkOjAgMTBweCAxNXB4IC0zcHggdmFyKC0tdHctc2hhZG93LWNvbG9yKSwwIDRweCA2cHggLTRweCB2YXIoLS10dy1zaGFkb3ctY29sb3IpfS5zaGFkb3ctbGcsLnNoYWRvdy1tZHtib3gtc2hhZG93OnZhcigtLXR3LXJpbmctb2Zmc2V0LXNoYWRvdywwIDAgIzAwMDApLHZhcigtLXR3LXJpbmctc2hhZG93LDAgMCAjMDAwMCksdmFyKC0tdHctc2hhZG93KX0uc2hhZG93LW1key0tdHctc2hhZG93OjAgNHB4IDZweCAtMXB4ICMwMDAwMDAxYSwwIDJweCA0cHggLTJweCAjMDAwMDAwMWE7LS10dy1zaGFkb3ctY29sb3JlZDowIDRweCA2cHggLTFweCB2YXIoLS10dy1zaGFkb3ctY29sb3IpLDAgMnB4IDRweCAtMnB4IHZhcigtLXR3LXNoYWRvdy1jb2xvcil9LnNoYWRvdy1zbXstLXR3LXNoYWRvdzowIDFweCAycHggMCAjMDAwMDAwMGQ7LS10dy1zaGFkb3ctY29sb3JlZDowIDFweCAycHggMCB2YXIoLS10dy1zaGFkb3ctY29sb3IpO2JveC1zaGFkb3c6dmFyKC0tdHctcmluZy1vZmZzZXQtc2hhZG93LDAgMCAjMDAwMCksdmFyKC0tdHctcmluZy1zaGFkb3csMCAwICMwMDAwKSx2YXIoLS10dy1zaGFkb3cpfS5vdXRsaW5lLW5vbmV7b3V0bGluZToycHggc29saWQgIzAwMDA7b3V0bGluZS1vZmZzZXQ6MnB4fS5maWx0ZXJ7ZmlsdGVyOnZhcigtLXR3LWJsdXIpIHZhcigtLXR3LWJyaWdodG5lc3MpIHZhcigtLXR3LWNvbnRyYXN0KSB2YXIoLS10dy1ncmF5c2NhbGUpIHZhcigtLXR3LWh1ZS1yb3RhdGUpIHZhcigtLXR3LWludmVydCkgdmFyKC0tdHctc2F0dXJhdGUpIHZhcigtLXR3LXNlcGlhKSB2YXIoLS10dy1kcm9wLXNoYWRvdyl9LnRyYW5zaXRpb257dHJhbnNpdGlvbi1wcm9wZXJ0eTpjb2xvcixiYWNrZ3JvdW5kLWNvbG9yLGJvcmRlci1jb2xvcix0ZXh0LWRlY29yYXRpb24tY29sb3IsZmlsbCxzdHJva2Usb3BhY2l0eSxib3gtc2hhZG93LHRyYW5zZm9ybSxmaWx0ZXIsYmFja2Ryb3AtZmlsdGVyO3RyYW5zaXRpb24tdGltaW5nLWZ1bmN0aW9uOmN1YmljLWJlemllciguNCwwLC4yLDEpO3RyYW5zaXRpb24tZHVyYXRpb246LjE1c30udHJhbnNpdGlvbi1hbGx7dHJhbnNpdGlvbi1wcm9wZXJ0eTphbGw7dHJhbnNpdGlvbi10aW1pbmctZnVuY3Rpb246Y3ViaWMtYmV6aWVyKC40LDAsLjIsMSk7dHJhbnNpdGlvbi1kdXJhdGlvbjouMTVzfS5mb2N1cy13aXRoaW5cXDpib3JkZXItYmx1ZS01MDA6Zm9jdXMtd2l0aGluey0tdHctYm9yZGVyLW9wYWNpdHk6MTtib3JkZXItY29sb3I6cmdiKDU5IDEzMCAyNDYvdmFyKC0tdHctYm9yZGVyLW9wYWNpdHksMSkpfS5mb2N1cy13aXRoaW5cXDpyaW5nLWJsdWUtNTAwOmZvY3VzLXdpdGhpbnstLXR3LXJpbmctb3BhY2l0eToxOy0tdHctcmluZy1jb2xvcjpyZ2IoNTkgMTMwIDI0Ni92YXIoLS10dy1yaW5nLW9wYWNpdHksMSkpfS5ob3ZlclxcOmJnLVxcW1xcIzkyYjgyZVxcXTpob3ZlcnstLXR3LWJnLW9wYWNpdHk6MTtiYWNrZ3JvdW5kLWNvbG9yOnJnYigxNDYgMTg0IDQ2L3ZhcigtLXR3LWJnLW9wYWNpdHksMSkpfS5ob3ZlclxcOmJnLWdyYXktMTAwOmhvdmVyey0tdHctYmctb3BhY2l0eToxO2JhY2tncm91bmQtY29sb3I6cmdiKDI0MyAyNDQgMjQ2L3ZhcigtLXR3LWJnLW9wYWNpdHksMSkpfS5ob3ZlclxcOmJnLWluZGlnby03MDA6aG92ZXJ7LS10dy1iZy1vcGFjaXR5OjE7YmFja2dyb3VuZC1jb2xvcjpyZ2IoNjcgNTYgMjAyL3ZhcigtLXR3LWJnLW9wYWNpdHksMSkpfS5ob3ZlclxcOmJnLXJvc2UtNTA6aG92ZXJ7LS10dy1iZy1vcGFjaXR5OjE7YmFja2dyb3VuZC1jb2xvcjpyZ2IoMjU1IDI0MSAyNDIvdmFyKC0tdHctYmctb3BhY2l0eSwxKSl9LmhvdmVyXFw6dGV4dC1ibHVlLTYwMDpob3ZlcnstLXR3LXRleHQtb3BhY2l0eToxO2NvbG9yOnJnYigzNyA5OSAyMzUvdmFyKC0tdHctdGV4dC1vcGFjaXR5LDEpKX0uaG92ZXJcXDp0ZXh0LWJsdWUtODAwOmhvdmVyey0tdHctdGV4dC1vcGFjaXR5OjE7Y29sb3I6cmdiKDMwIDY0IDE3NS92YXIoLS10dy10ZXh0LW9wYWNpdHksMSkpfS5ob3ZlclxcOnRleHQtcmVkLTYwMDpob3ZlcnstLXR3LXRleHQtb3BhY2l0eToxO2NvbG9yOnJnYigyMjAgMzggMzgvdmFyKC0tdHctdGV4dC1vcGFjaXR5LDEpKX0uaG92ZXJcXDp1bmRlcmxpbmU6aG92ZXJ7dGV4dC1kZWNvcmF0aW9uLWxpbmU6dW5kZXJsaW5lfS5mb2N1c1xcOmJnLWdyYXktMTAwOmZvY3Vzey0tdHctYmctb3BhY2l0eToxO2JhY2tncm91bmQtY29sb3I6cmdiKDI0MyAyNDQgMjQ2L3ZhcigtLXR3LWJnLW9wYWNpdHksMSkpfS5kaXNhYmxlZFxcOnBvaW50ZXItZXZlbnRzLW5vbmU6ZGlzYWJsZWR7cG9pbnRlci1ldmVudHM6bm9uZX0uZGlzYWJsZWRcXDpjdXJzb3Itbm90LWFsbG93ZWQ6ZGlzYWJsZWR7Y3Vyc29yOm5vdC1hbGxvd2VkfS5kaXNhYmxlZFxcOm9wYWNpdHktNTA6ZGlzYWJsZWR7b3BhY2l0eTouNX0uZGFya1xcOmJvcmRlci1lbWVyYWxkLTgwMDppcyguZGFyayAqKXstLXR3LWJvcmRlci1vcGFjaXR5OjE7Ym9yZGVyLWNvbG9yOnJnYig2IDk1IDcwL3ZhcigtLXR3LWJvcmRlci1vcGFjaXR5LDEpKX0uZGFya1xcOmJvcmRlci1ncmF5LTcwMDppcyguZGFyayAqKXstLXR3LWJvcmRlci1vcGFjaXR5OjE7Ym9yZGVyLWNvbG9yOnJnYig1NSA2NSA4MS92YXIoLS10dy1ib3JkZXItb3BhY2l0eSwxKSl9LmRhcmtcXDpib3JkZXItZ3JheS03MDBcXC82MDppcyguZGFyayAqKXtib3JkZXItY29sb3I6IzM3NDE1MTk5fS5kYXJrXFw6Ym9yZGVyLXJlZC04MDA6aXMoLmRhcmsgKil7LS10dy1ib3JkZXItb3BhY2l0eToxO2JvcmRlci1jb2xvcjpyZ2IoMTUzIDI3IDI3L3ZhcigtLXR3LWJvcmRlci1vcGFjaXR5LDEpKX0uZGFya1xcOmJvcmRlci1yZWQtOTAwOmlzKC5kYXJrICopey0tdHctYm9yZGVyLW9wYWNpdHk6MTtib3JkZXItY29sb3I6cmdiKDEyNyAyOSAyOS92YXIoLS10dy1ib3JkZXItb3BhY2l0eSwxKSl9LmRhcmtcXDpib3JkZXItcm9zZS04MDA6aXMoLmRhcmsgKil7LS10dy1ib3JkZXItb3BhY2l0eToxO2JvcmRlci1jb2xvcjpyZ2IoMTU5IDE4IDU3L3ZhcigtLXR3LWJvcmRlci1vcGFjaXR5LDEpKX0uZGFya1xcOmJnLWFtYmVyLTkwMFxcLzYwOmlzKC5kYXJrICope2JhY2tncm91bmQtY29sb3I6Izc4MzUwZjk5fS5kYXJrXFw6YmctZW1lcmFsZC05MDBcXC82MDppcyguZGFyayAqKXtiYWNrZ3JvdW5kLWNvbG9yOiMwNjRlM2I5OX0uZGFya1xcOmJnLWVtZXJhbGQtOTUwXFwvNDA6aXMoLmRhcmsgKil7YmFja2dyb3VuZC1jb2xvcjojMDIyYzIyNjZ9LmRhcmtcXDpiZy1ncmF5LTcwMDppcyguZGFyayAqKXstLXR3LWJnLW9wYWNpdHk6MTtiYWNrZ3JvdW5kLWNvbG9yOnJnYig1NSA2NSA4MS92YXIoLS10dy1iZy1vcGFjaXR5LDEpKX0uZGFya1xcOmJnLWdyYXktNzAwXFwvNTA6aXMoLmRhcmsgKil7YmFja2dyb3VuZC1jb2xvcjojMzc0MTUxODB9LmRhcmtcXDpiZy1ncmF5LTgwMDppcyguZGFyayAqKXstLXR3LWJnLW9wYWNpdHk6MTtiYWNrZ3JvdW5kLWNvbG9yOnJnYigzMSA0MSA1NS92YXIoLS10dy1iZy1vcGFjaXR5LDEpKX0uZGFya1xcOmJnLWluZGlnby05MDBcXC82MDppcyguZGFyayAqKXtiYWNrZ3JvdW5kLWNvbG9yOiMzMTJlODE5OX0uZGFya1xcOmJnLXJlZC05NTBcXC80MDppcyguZGFyayAqKXtiYWNrZ3JvdW5kLWNvbG9yOiM0NTBhMGE2Nn0uZGFya1xcOmJnLXJvc2UtOTAwXFwvNjA6aXMoLmRhcmsgKil7YmFja2dyb3VuZC1jb2xvcjojODgxMzM3OTl9LmRhcmtcXDp0ZXh0LWFtYmVyLTMwMDppcyguZGFyayAqKXstLXR3LXRleHQtb3BhY2l0eToxO2NvbG9yOnJnYigyNTIgMjExIDc3L3ZhcigtLXR3LXRleHQtb3BhY2l0eSwxKSl9LmRhcmtcXDp0ZXh0LWJsdWUtNDAwOmlzKC5kYXJrICopey0tdHctdGV4dC1vcGFjaXR5OjE7Y29sb3I6cmdiKDk2IDE2NSAyNTAvdmFyKC0tdHctdGV4dC1vcGFjaXR5LDEpKX0uZGFya1xcOnRleHQtZW1lcmFsZC0zMDA6aXMoLmRhcmsgKil7LS10dy10ZXh0LW9wYWNpdHk6MTtjb2xvcjpyZ2IoMTEwIDIzMSAxODMvdmFyKC0tdHctdGV4dC1vcGFjaXR5LDEpKX0uZGFya1xcOnRleHQtZ3JheS0yMDA6aXMoLmRhcmsgKil7LS10dy10ZXh0LW9wYWNpdHk6MTtjb2xvcjpyZ2IoMjI5IDIzMSAyMzUvdmFyKC0tdHctdGV4dC1vcGFjaXR5LDEpKX0uZGFya1xcOnRleHQtZ3JheS0zMDA6aXMoLmRhcmsgKil7LS10dy10ZXh0LW9wYWNpdHk6MTtjb2xvcjpyZ2IoMjA5IDIxMyAyMTkvdmFyKC0tdHctdGV4dC1vcGFjaXR5LDEpKX0uZGFya1xcOnRleHQtZ3JheS00MDA6aXMoLmRhcmsgKil7LS10dy10ZXh0LW9wYWNpdHk6MTtjb2xvcjpyZ2IoMTU2IDE2MyAxNzUvdmFyKC0tdHctdGV4dC1vcGFjaXR5LDEpKX0uZGFya1xcOnRleHQtZ3JheS01MDA6aXMoLmRhcmsgKil7LS10dy10ZXh0LW9wYWNpdHk6MTtjb2xvcjpyZ2IoMTA3IDExNCAxMjgvdmFyKC0tdHctdGV4dC1vcGFjaXR5LDEpKX0uZGFya1xcOnRleHQtaW5kaWdvLTMwMDppcyguZGFyayAqKXstLXR3LXRleHQtb3BhY2l0eToxO2NvbG9yOnJnYigxNjUgMTgwIDI1Mi92YXIoLS10dy10ZXh0LW9wYWNpdHksMSkpfS5kYXJrXFw6dGV4dC1yZWQtMzAwOmlzKC5kYXJrICopey0tdHctdGV4dC1vcGFjaXR5OjE7Y29sb3I6cmdiKDI1MiAxNjUgMTY1L3ZhcigtLXR3LXRleHQtb3BhY2l0eSwxKSl9LmRhcmtcXDp0ZXh0LXJlZC00MDA6aXMoLmRhcmsgKil7LS10dy10ZXh0LW9wYWNpdHk6MTtjb2xvcjpyZ2IoMjQ4IDExMyAxMTMvdmFyKC0tdHctdGV4dC1vcGFjaXR5LDEpKX0uZGFya1xcOnRleHQtcm9zZS0zMDA6aXMoLmRhcmsgKil7LS10dy10ZXh0LW9wYWNpdHk6MTtjb2xvcjpyZ2IoMjUzIDE2NCAxNzUvdmFyKC0tdHctdGV4dC1vcGFjaXR5LDEpKX0uZGFya1xcOnRleHQtcm9zZS00MDA6aXMoLmRhcmsgKil7LS10dy10ZXh0LW9wYWNpdHk6MTtjb2xvcjpyZ2IoMjUxIDExMyAxMzMvdmFyKC0tdHctdGV4dC1vcGFjaXR5LDEpKX0uZGFya1xcOnRleHQtd2hpdGU6aXMoLmRhcmsgKil7LS10dy10ZXh0LW9wYWNpdHk6MTtjb2xvcjpyZ2IoMjU1IDI1NSAyNTUvdmFyKC0tdHctdGV4dC1vcGFjaXR5LDEpKX0uZGFya1xcOmhvdmVyXFw6Ymctcm9zZS05NTBcXC8zMDpob3ZlcjppcyguZGFyayAqKXtiYWNrZ3JvdW5kLWNvbG9yOiM0YzA1MTk0ZH0uZGFya1xcOmhvdmVyXFw6dGV4dC1yZWQtNDAwOmhvdmVyOmlzKC5kYXJrICopey0tdHctdGV4dC1vcGFjaXR5OjE7Y29sb3I6cmdiKDI0OCAxMTMgMTEzL3ZhcigtLXR3LXRleHQtb3BhY2l0eSwxKSl9QG1lZGlhIChtaW4td2lkdGg6NjQwcHgpey5zbVxcOmgtOHtoZWlnaHQ6MnJlbX0uc21cXDp3LTh7d2lkdGg6MnJlbX0uc21cXDpweC00e3BhZGRpbmctbGVmdDoxcmVtO3BhZGRpbmctcmlnaHQ6MXJlbX0uc21cXDpweS0ze3BhZGRpbmctdG9wOi43NXJlbTtwYWRkaW5nLWJvdHRvbTouNzVyZW19LnNtXFw6cHItMntwYWRkaW5nLXJpZ2h0Oi41cmVtfS5zbVxcOnRleHQtc217Zm9udC1zaXplOi44NzVyZW07bGluZS1oZWlnaHQ6MS4yNXJlbX19QG1lZGlhIChtaW4td2lkdGg6NzY4cHgpey5tZFxcOnB4LTR7cGFkZGluZy1sZWZ0OjFyZW07cGFkZGluZy1yaWdodDoxcmVtfX0uXFxbXFwmXFw6XFw6LXdlYmtpdC1zY3JvbGxiYXItdGh1bWJcXF1cXDpyb3VuZGVkLWZ1bGw6Oi13ZWJraXQtc2Nyb2xsYmFyLXRodW1ie2JvcmRlci1yYWRpdXM6OTk5OXB4fS5cXFtcXCZcXDpcXDotd2Via2l0LXNjcm9sbGJhci10aHVtYlxcXVxcOmJnLWdyYXktMzAwOjotd2Via2l0LXNjcm9sbGJhci10aHVtYnstLXR3LWJnLW9wYWNpdHk6MTtiYWNrZ3JvdW5kLWNvbG9yOnJnYigyMDkgMjEzIDIxOS92YXIoLS10dy1iZy1vcGFjaXR5LDEpKX0uXFxbXFwmXFw6XFw6LXdlYmtpdC1zY3JvbGxiYXItdHJhY2tcXF1cXDpiZy1ncmF5LTEwMDo6LXdlYmtpdC1zY3JvbGxiYXItdHJhY2t7LS10dy1iZy1vcGFjaXR5OjE7YmFja2dyb3VuZC1jb2xvcjpyZ2IoMjQzIDI0NCAyNDYvdmFyKC0tdHctYmctb3BhY2l0eSwxKSl9LlxcW1xcJlxcOlxcOi13ZWJraXQtc2Nyb2xsYmFyXFxdXFw6dy0yOjotd2Via2l0LXNjcm9sbGJhcnt3aWR0aDouNXJlbX0iXX0= */"],
   encapsulation: 3
 });
 
@@ -67965,11 +68013,13 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _components_orcid_input_orcid_input_component__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./components/orcid-input/orcid-input.component */ 6912);
 /* harmony import */ var _apicuron_consent_component__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./apicuron-consent.component */ 84);
-/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @angular/common */ 4666);
-/* harmony import */ var _angular_common_http__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @angular/common/http */ 8987);
-/* harmony import */ var _angular_forms__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @angular/forms */ 2508);
-/* harmony import */ var _components_checkbox_checkbox_component__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./components/checkbox/checkbox.component */ 4289);
-/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @angular/core */ 2560);
+/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @angular/common */ 4666);
+/* harmony import */ var _angular_common_http__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @angular/common/http */ 8987);
+/* harmony import */ var _angular_forms__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @angular/forms */ 2508);
+/* harmony import */ var _components_checkbox_consent_state_checkbox_consent_state_component__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./components/checkbox-consent-state/checkbox-consent-state.component */ 5594);
+/* harmony import */ var _components_orcid_consent_gather_orcid_consent_gather_component__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./components/orcid-consent-gather/orcid-consent-gather.component */ 726);
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @angular/core */ 2560);
+
 
 
 
@@ -67981,13 +68031,15 @@ __webpack_require__.r(__webpack_exports__);
 class ApicuronConsentModule {
 }
 ApicuronConsentModule.ɵfac = function ApicuronConsentModule_Factory(t) { return new (t || ApicuronConsentModule)(); };
-ApicuronConsentModule.ɵmod = /*@__PURE__*/ _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵdefineNgModule"]({ type: ApicuronConsentModule });
-ApicuronConsentModule.ɵinj = /*@__PURE__*/ _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵdefineInjector"]({ providers: [..._apicuron_consent_component__WEBPACK_IMPORTED_MODULE_1__.AConsentProviders], imports: [_angular_common__WEBPACK_IMPORTED_MODULE_4__.CommonModule, _angular_forms__WEBPACK_IMPORTED_MODULE_5__.ReactiveFormsModule, _angular_forms__WEBPACK_IMPORTED_MODULE_5__.FormsModule, _angular_common_http__WEBPACK_IMPORTED_MODULE_6__.HttpClientModule] });
-(function () { (typeof ngJitMode === "undefined" || ngJitMode) && _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵsetNgModuleScope"](ApicuronConsentModule, { declarations: [_components_orcid_input_orcid_input_component__WEBPACK_IMPORTED_MODULE_0__.OrcidInputComponent,
-        _components_checkbox_checkbox_component__WEBPACK_IMPORTED_MODULE_2__.ConsentCheckboxComponent,
-        _apicuron_consent_component__WEBPACK_IMPORTED_MODULE_1__.ApicuronConsentComponent], imports: [_angular_common__WEBPACK_IMPORTED_MODULE_4__.CommonModule, _angular_forms__WEBPACK_IMPORTED_MODULE_5__.ReactiveFormsModule, _angular_forms__WEBPACK_IMPORTED_MODULE_5__.FormsModule, _angular_common_http__WEBPACK_IMPORTED_MODULE_6__.HttpClientModule], exports: [_apicuron_consent_component__WEBPACK_IMPORTED_MODULE_1__.ApicuronConsentComponent,
+ApicuronConsentModule.ɵmod = /*@__PURE__*/ _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵdefineNgModule"]({ type: ApicuronConsentModule });
+ApicuronConsentModule.ɵinj = /*@__PURE__*/ _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵdefineInjector"]({ providers: [..._apicuron_consent_component__WEBPACK_IMPORTED_MODULE_1__.AConsentProviders], imports: [_angular_common__WEBPACK_IMPORTED_MODULE_5__.CommonModule, _angular_forms__WEBPACK_IMPORTED_MODULE_6__.ReactiveFormsModule, _angular_forms__WEBPACK_IMPORTED_MODULE_6__.FormsModule, _angular_common_http__WEBPACK_IMPORTED_MODULE_7__.HttpClientModule] });
+(function () { (typeof ngJitMode === "undefined" || ngJitMode) && _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵsetNgModuleScope"](ApicuronConsentModule, { declarations: [_components_orcid_input_orcid_input_component__WEBPACK_IMPORTED_MODULE_0__.OrcidInputComponent,
+        _components_checkbox_consent_state_checkbox_consent_state_component__WEBPACK_IMPORTED_MODULE_2__.CheckboxConsentStateComponent,
+        _apicuron_consent_component__WEBPACK_IMPORTED_MODULE_1__.ApicuronConsentComponent,
+        _components_orcid_consent_gather_orcid_consent_gather_component__WEBPACK_IMPORTED_MODULE_3__.OrcidConsentGatherComponent], imports: [_angular_common__WEBPACK_IMPORTED_MODULE_5__.CommonModule, _angular_forms__WEBPACK_IMPORTED_MODULE_6__.ReactiveFormsModule, _angular_forms__WEBPACK_IMPORTED_MODULE_6__.FormsModule, _angular_common_http__WEBPACK_IMPORTED_MODULE_7__.HttpClientModule], exports: [_apicuron_consent_component__WEBPACK_IMPORTED_MODULE_1__.ApicuronConsentComponent,
+        _components_orcid_consent_gather_orcid_consent_gather_component__WEBPACK_IMPORTED_MODULE_3__.OrcidConsentGatherComponent,
         _components_orcid_input_orcid_input_component__WEBPACK_IMPORTED_MODULE_0__.OrcidInputComponent,
-        _components_checkbox_checkbox_component__WEBPACK_IMPORTED_MODULE_2__.ConsentCheckboxComponent] }); })();
+        _components_checkbox_consent_state_checkbox_consent_state_component__WEBPACK_IMPORTED_MODULE_2__.CheckboxConsentStateComponent] }); })();
 
 
 /***/ }),
@@ -68116,15 +68168,15 @@ ApicuronConsentService.ɵprov = /*@__PURE__*/_angular_core__WEBPACK_IMPORTED_MOD
 
 /***/ }),
 
-/***/ 4289:
-/*!*************************************************************************************!*\
-  !*** ./projects/apicuron-consent/src/lib/components/checkbox/checkbox.component.ts ***!
-  \*************************************************************************************/
+/***/ 5594:
+/*!*****************************************************************************************************************!*\
+  !*** ./projects/apicuron-consent/src/lib/components/checkbox-consent-state/checkbox-consent-state.component.ts ***!
+  \*****************************************************************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "ConsentCheckboxComponent": () => (/* binding */ ConsentCheckboxComponent)
+/* harmony export */   "CheckboxConsentStateComponent": () => (/* binding */ CheckboxConsentStateComponent)
 /* harmony export */ });
 /* harmony import */ var rxjs__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! rxjs */ 6317);
 /* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @angular/core */ 2560);
@@ -68145,12 +68197,19 @@ const _c0 = function (a0) {
   };
 };
 
-class ConsentCheckboxComponent {
+const _c1 = function (a0) {
+  return {
+    "accent-color": a0
+  };
+};
+
+class CheckboxConsentStateComponent {
   constructor(config, consentService) {
     this.config = config;
     this.consentService = consentService;
     this.darkMode$ = new rxjs__WEBPACK_IMPORTED_MODULE_2__.BehaviorSubject(false);
     this.customId = `consent-checkbox-${Math.floor(Math.random() * 10000)}`;
+    this.primaryColor$ = new rxjs__WEBPACK_IMPORTED_MODULE_2__.BehaviorSubject('rgb(77 25 77)');
     this.controlForm = this.consentService.consentGiven$;
     this.privacyPolicyUrl$ = this.config.get('privacyPolicyUrl');
     this.tosUrl$ = this.config.get('tosUrl');
@@ -68164,67 +68223,937 @@ class ConsentCheckboxComponent {
     this.controlForm.setValue(value);
   }
 
+  set primaryColor(value) {
+    this.primaryColor$.next(value);
+  }
+
 }
 
-ConsentCheckboxComponent.ɵfac = function ConsentCheckboxComponent_Factory(t) {
-  return new (t || ConsentCheckboxComponent)(_angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵdirectiveInject"](_services_config_service__WEBPACK_IMPORTED_MODULE_0__.ConfigService), _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵdirectiveInject"](_apicuron_consent_service__WEBPACK_IMPORTED_MODULE_1__.ApicuronConsentService));
+CheckboxConsentStateComponent.ɵfac = function CheckboxConsentStateComponent_Factory(t) {
+  return new (t || CheckboxConsentStateComponent)(_angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵdirectiveInject"](_services_config_service__WEBPACK_IMPORTED_MODULE_0__.ConfigService), _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵdirectiveInject"](_apicuron_consent_service__WEBPACK_IMPORTED_MODULE_1__.ApicuronConsentService));
 };
 
-ConsentCheckboxComponent.ɵcmp = /*@__PURE__*/_angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵdefineComponent"]({
-  type: ConsentCheckboxComponent,
+CheckboxConsentStateComponent.ɵcmp = /*@__PURE__*/_angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵdefineComponent"]({
+  type: CheckboxConsentStateComponent,
   selectors: [["ac-consent-checkbox"]],
   inputs: {
     darkMode: "darkMode",
-    consentGiven: ["value", "consentGiven"]
+    consentGiven: ["value", "consentGiven"],
+    primaryColor: ["primary-color", "primaryColor"]
   },
-  decls: 23,
-  vars: 14,
+  decls: 24,
+  vars: 20,
   consts: [[1, "flow-root", 3, "ngClass"], [1, "flex", "flex-col", "items-start", "divide-y", "divide-gray-200"], [1, "inline-flex", "items-start", "gap-3", "py-3", 3, "for"], ["type", "checkbox", 1, "my-0.5", "size-5", "rounded", "border-gray-300", "shadow-sm", 3, "formControl", "id"], [1, "font-medium", "dark:text-gray-200", "text-gray-800"], [1, "mt-0.5", "text-xs", "dark:text-gray-200", "text-gray-800"], ["target", "_blank", 1, "text-blue-500", "underline", "hover:text-blue-600", "italic", 3, "href"], ["href", "http://apicuron.org", "target", "_blank"], ["href", "https://apicuron.org/docs/developer-guide/privacy", "target", "_blank", 1, "text-blue-500", "underline", "hover:text-blue-600", "italic"]],
-  template: function ConsentCheckboxComponent_Template(rf, ctx) {
+  template: function CheckboxConsentStateComponent_Template(rf, ctx) {
     if (rf & 1) {
       _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵelementStart"](0, "div", 0);
       _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵpipe"](1, "async");
       _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵelementStart"](2, "div", 1)(3, "label", 2);
       _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵelement"](4, "input", 3);
-      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵelementStart"](5, "div")(6, "span", 4);
-      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵtext"](7, "Privacy Policy");
+      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵpipe"](5, "async");
+      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵelementStart"](6, "div")(7, "span", 4);
+      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵtext"](8, "Privacy Policy");
       _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵelementEnd"]();
-      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵelementStart"](8, "p", 5);
-      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵtext"](9, " I agree to the ");
-      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵelementStart"](10, "a", 6);
-      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵpipe"](11, "async");
-      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵtext"](12, "Terms and Conditions");
+      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵelementStart"](9, "p", 5);
+      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵtext"](10, " I agree to the ");
+      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵelementStart"](11, "a", 6);
+      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵpipe"](12, "async");
+      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵtext"](13, "Terms and Conditions");
       _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵelementEnd"]();
-      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵtext"](13, " and the ");
-      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵelementStart"](14, "a", 6);
-      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵpipe"](15, "async");
-      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵtext"](16, "Privacy Policy");
+      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵtext"](14, " and the ");
+      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵelementStart"](15, "a", 6);
+      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵpipe"](16, "async");
+      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵtext"](17, "Privacy Policy");
       _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵelementEnd"]();
-      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵtext"](17, " along with the processing of my personal data on ");
-      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵelementStart"](18, "a", 7);
-      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵtext"](19, "APICURON.ORG");
+      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵtext"](18, " along with the processing of my personal data on ");
+      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵelementStart"](19, "a", 7);
+      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵtext"](20, "APICURON.ORG");
       _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵelementEnd"]();
-      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵtext"](20, " according to the ");
-      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵelementStart"](21, "a", 8);
-      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵtext"](22, "APICURON Privacy Policy");
+      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵtext"](21, " according to the ");
+      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵelementStart"](22, "a", 8);
+      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵtext"](23, "APICURON Privacy Policy");
       _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵelementEnd"]()()()()()();
     }
 
     if (rf & 2) {
-      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵproperty"]("ngClass", _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵpureFunction1"](12, _c0, _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵpipeBind1"](1, 6, ctx.darkMode$) == true));
+      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵproperty"]("ngClass", _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵpureFunction1"](16, _c0, _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵpipeBind1"](1, 8, ctx.darkMode$) == true));
       _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵadvance"](3);
       _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵproperty"]("for", ctx.customId);
       _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵadvance"](1);
+      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵstyleMap"](_angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵpureFunction1"](18, _c1, _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵpipeBind1"](5, 10, ctx.primaryColor$)));
       _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵproperty"]("formControl", ctx.controlForm)("id", ctx.customId);
-      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵadvance"](6);
-      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵproperty"]("href", _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵpipeBind1"](11, 8, ctx.tosUrl$), _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵsanitizeUrl"]);
+      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵadvance"](7);
+      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵproperty"]("href", _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵpipeBind1"](12, 12, ctx.tosUrl$), _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵsanitizeUrl"]);
       _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵadvance"](4);
-      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵproperty"]("href", _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵpipeBind1"](15, 10, ctx.privacyPolicyUrl$), _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵsanitizeUrl"]);
+      _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵproperty"]("href", _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵpipeBind1"](16, 14, ctx.privacyPolicyUrl$), _angular_core__WEBPACK_IMPORTED_MODULE_3__["ɵɵsanitizeUrl"]);
     }
   },
   dependencies: [_angular_common__WEBPACK_IMPORTED_MODULE_4__.NgClass, _angular_forms__WEBPACK_IMPORTED_MODULE_5__.CheckboxControlValueAccessor, _angular_forms__WEBPACK_IMPORTED_MODULE_5__.NgControlStatus, _angular_forms__WEBPACK_IMPORTED_MODULE_5__.FormControlDirective, _angular_common__WEBPACK_IMPORTED_MODULE_4__.AsyncPipe],
   encapsulation: 2,
   changeDetection: 0
+});
+
+/***/ }),
+
+/***/ 726:
+/*!*************************************************************************************************************!*\
+  !*** ./projects/apicuron-consent/src/lib/components/orcid-consent-gather/orcid-consent-gather.component.ts ***!
+  \*************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "OrcidConsentGatherComponent": () => (/* binding */ OrcidConsentGatherComponent)
+/* harmony export */ });
+/* harmony import */ var _home_adel_projects_apicuron_cmp_frontend_consent_lib_node_modules_babel_runtime_helpers_esm_asyncToGenerator_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js */ 1670);
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @angular/core */ 2560);
+/* harmony import */ var rxjs__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! rxjs */ 6317);
+/* harmony import */ var rxjs__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! rxjs */ 228);
+/* harmony import */ var rxjs__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! rxjs */ 4363);
+/* harmony import */ var rxjs_operators__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! rxjs/operators */ 8951);
+/* harmony import */ var _services_config_service__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../services/config.service */ 2649);
+/* harmony import */ var _services_orcid_auth_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../services/orcid-auth.service */ 2123);
+/* harmony import */ var _services_consent_client_service__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../services/consent-client.service */ 8941);
+/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @angular/common */ 4666);
+
+
+
+
+
+
+
+
+
+
+function OrcidConsentGatherComponent_ng_container_0_span_9_Template(rf, ctx) {
+  if (rf & 1) {
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](0, "span", 14);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](1);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+  }
+
+  if (rf & 2) {
+    const ctx_r2 = _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnextContext"](2);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](1);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtextInterpolate1"](" ", ctx_r2.clauseData.identifier, " ");
+  }
+}
+
+function OrcidConsentGatherComponent_ng_container_0_ng_container_13_Template(rf, ctx) {
+  if (rf & 1) {
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementContainerStart"](0);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](1, "div", 15);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelement"](2, "div", 16)(3, "div", 17);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementContainerEnd"]();
+  }
+}
+
+function OrcidConsentGatherComponent_ng_container_0_ng_container_14_Template(rf, ctx) {
+  if (rf & 1) {
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementContainerStart"](0);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](1);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementContainerEnd"]();
+  }
+
+  if (rf & 2) {
+    const ctx_r4 = _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnextContext"](2);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](1);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtextInterpolate1"](" ", ctx_r4.clauseData.description || "This application requires your explicit consent to process and report your data under GDPR guidelines.", " ");
+  }
+}
+
+function OrcidConsentGatherComponent_ng_container_0_div_15_a_2_Template(rf, ctx) {
+  if (rf & 1) {
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](0, "a", 20);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](1, " Terms of Use ");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+  }
+
+  if (rf & 2) {
+    const config_r1 = _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnextContext"](2).ngIf;
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("href", config_r1.tosUrl, _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵsanitizeUrl"]);
+  }
+}
+
+function OrcidConsentGatherComponent_ng_container_0_div_15_span_3_Template(rf, ctx) {
+  if (rf & 1) {
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](0, "span");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](1, " and ");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+  }
+}
+
+function OrcidConsentGatherComponent_ng_container_0_div_15_a_4_Template(rf, ctx) {
+  if (rf & 1) {
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](0, "a", 20);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](1, " Privacy Policy ");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+  }
+
+  if (rf & 2) {
+    const config_r1 = _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnextContext"](2).ngIf;
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("href", config_r1.privacyPolicyUrl, _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵsanitizeUrl"]);
+  }
+}
+
+function OrcidConsentGatherComponent_ng_container_0_div_15_Template(rf, ctx) {
+  if (rf & 1) {
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](0, "div", 18);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](1, " Review our ");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtemplate"](2, OrcidConsentGatherComponent_ng_container_0_div_15_a_2_Template, 2, 1, "a", 19);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtemplate"](3, OrcidConsentGatherComponent_ng_container_0_div_15_span_3_Template, 2, 0, "span", 0);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtemplate"](4, OrcidConsentGatherComponent_ng_container_0_div_15_a_4_Template, 2, 1, "a", 19);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](5, ". ");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+  }
+
+  if (rf & 2) {
+    const config_r1 = _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnextContext"]().ngIf;
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](2);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngIf", config_r1.tosUrl);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](1);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngIf", config_r1.tosUrl && config_r1.privacyPolicyUrl);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](1);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngIf", config_r1.privacyPolicyUrl);
+  }
+}
+
+function OrcidConsentGatherComponent_ng_container_0_div_17_span_8_Template(rf, ctx) {
+  if (rf & 1) {
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnamespaceSVG"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnamespaceHTML"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](0, "span");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](1, "Connect with ORCID");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+  }
+}
+
+function OrcidConsentGatherComponent_ng_container_0_div_17_span_10_Template(rf, ctx) {
+  if (rf & 1) {
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnamespaceSVG"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnamespaceHTML"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](0, "span");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](1, "Connecting...");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+  }
+}
+
+function OrcidConsentGatherComponent_ng_container_0_div_17_div_12_Template(rf, ctx) {
+  if (rf & 1) {
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnamespaceSVG"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnamespaceHTML"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](0, "div", 27);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](1);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+  }
+
+  if (rf & 2) {
+    const err_r18 = ctx.ngIf;
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](1);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtextInterpolate1"](" ", err_r18, " ");
+  }
+}
+
+function OrcidConsentGatherComponent_ng_container_0_div_17_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r20 = _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵgetCurrentView"]();
+
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](0, "div", 21)(1, "p", 22);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](2, " To record your consent decision, please verify your identity with your ORCID account: ");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](3, "button", 23);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵlistener"]("click", function OrcidConsentGatherComponent_ng_container_0_div_17_Template_button_click_3_listener() {
+      _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵrestoreView"](_r20);
+      const ctx_r19 = _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnextContext"](2);
+      return _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵresetView"](ctx_r19.onConnectOrcid());
+    });
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipe"](4, "async");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipe"](5, "async");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnamespaceSVG"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](6, "svg", 24);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelement"](7, "path", 25);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtemplate"](8, OrcidConsentGatherComponent_ng_container_0_div_17_span_8_Template, 2, 0, "span", 0);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipe"](9, "async");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtemplate"](10, OrcidConsentGatherComponent_ng_container_0_div_17_span_10_Template, 2, 0, "span", 0);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipe"](11, "async");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtemplate"](12, OrcidConsentGatherComponent_ng_container_0_div_17_div_12_Template, 2, 1, "div", 26);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipe"](13, "async");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+  }
+
+  if (rf & 2) {
+    const ctx_r6 = _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnextContext"](2);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](3);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("disabled", _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipeBind1"](4, 4, ctx_r6.authLoading$) === true || _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipeBind1"](5, 6, ctx_r6.disabled$) === true);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](5);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngIf", !_angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipeBind1"](9, 8, ctx_r6.authLoading$));
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](2);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngIf", _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipeBind1"](11, 10, ctx_r6.authLoading$));
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](2);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngIf", _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipeBind1"](13, 12, ctx_r6.authError$));
+  }
+}
+
+function OrcidConsentGatherComponent_ng_container_0_div_19_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r22 = _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵgetCurrentView"]();
+
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](0, "div", 28)(1, "div", 29)(2, "div", 30);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnamespaceSVG"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](3, "svg", 31);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelement"](4, "path", 25);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]()();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnamespaceHTML"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](5, "div", 32)(6, "div", 33);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](7, "Authenticated Researcher");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](8, "div", 34);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](9);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipe"](10, "async");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](11, "a", 35);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipe"](12, "async");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](13);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipe"](14, "async");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnamespaceSVG"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](15, "svg", 36);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelement"](16, "path", 37);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]()()()();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnamespaceHTML"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](17, "button", 38);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵlistener"]("click", function OrcidConsentGatherComponent_ng_container_0_div_19_Template_button_click_17_listener() {
+      _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵrestoreView"](_r22);
+      const ctx_r21 = _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnextContext"](2);
+      return _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵresetView"](ctx_r21.onDisconnect());
+    });
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](18, " Disconnect ");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]()();
+  }
+
+  if (rf & 2) {
+    const ctx_r7 = _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnextContext"](2);
+    let tmp_0_0;
+    let tmp_1_0;
+    let tmp_2_0;
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](9);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtextInterpolate1"](" ", ((tmp_0_0 = _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipeBind1"](10, 3, ctx_r7.currentUser$)) == null ? null : tmp_0_0.name) || "ORCID User", " ");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](2);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("href", "https://orcid.org/" + ((tmp_1_0 = _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipeBind1"](12, 5, ctx_r7.currentUser$)) == null ? null : tmp_1_0.orcid), _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵsanitizeUrl"]);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](2);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtextInterpolate1"](" ", (tmp_2_0 = _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipeBind1"](14, 7, ctx_r7.currentUser$)) == null ? null : tmp_2_0.orcid, " ");
+  }
+}
+
+function OrcidConsentGatherComponent_ng_container_0_div_21_span_5_Template(rf, ctx) {
+  if (rf & 1) {
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](0, "span", 51);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](1, " Checking status... ");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+  }
+}
+
+function OrcidConsentGatherComponent_ng_container_0_div_21_span_6_Template(rf, ctx) {
+  if (rf & 1) {
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](0, "span", 52);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnamespaceSVG"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](1, "svg", 53);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelement"](2, "path", 54);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](3, " Consent Granted ");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+  }
+}
+
+function OrcidConsentGatherComponent_ng_container_0_div_21_span_7_Template(rf, ctx) {
+  if (rf & 1) {
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](0, "span", 55);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnamespaceSVG"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](1, "svg", 53);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelement"](2, "path", 56);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](3, " Consent Revoked ");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+  }
+}
+
+function OrcidConsentGatherComponent_ng_container_0_div_21_span_8_Template(rf, ctx) {
+  if (rf & 1) {
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](0, "span", 57);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](1, " Not Yet Decided ");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+  }
+}
+
+const _c0 = function (a0, a1) {
+  return {
+    "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800": a0,
+    "bg-red-50 text-red-800 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-800": a1
+  };
+};
+
+function OrcidConsentGatherComponent_ng_container_0_div_21_div_9_Template(rf, ctx) {
+  if (rf & 1) {
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](0, "div", 58);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](1);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+  }
+
+  if (rf & 2) {
+    const ctx_r27 = _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnextContext"](3);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngClass", _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpureFunction2"](2, _c0, ctx_r27.actionFeedback.type === "success", ctx_r27.actionFeedback.type === "error"));
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](1);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtextInterpolate1"](" ", ctx_r27.actionFeedback.message, " ");
+  }
+}
+
+function OrcidConsentGatherComponent_ng_container_0_div_21__svg_svg_14_Template(rf, ctx) {
+  if (rf & 1) {
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnamespaceSVG"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](0, "svg", 59);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelement"](1, "path", 54);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+  }
+}
+
+function OrcidConsentGatherComponent_ng_container_0_div_21_span_15_Template(rf, ctx) {
+  if (rf & 1) {
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](0, "span");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](1, "Submitting...");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+  }
+}
+
+function OrcidConsentGatherComponent_ng_container_0_div_21_span_16_Template(rf, ctx) {
+  if (rf & 1) {
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](0, "span");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](1, "Grant Consent");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+  }
+}
+
+function OrcidConsentGatherComponent_ng_container_0_div_21__svg_svg_20_Template(rf, ctx) {
+  if (rf & 1) {
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnamespaceSVG"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](0, "svg", 59);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelement"](1, "path", 60);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+  }
+}
+
+function OrcidConsentGatherComponent_ng_container_0_div_21_span_21_Template(rf, ctx) {
+  if (rf & 1) {
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](0, "span");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](1, "Revoking...");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+  }
+}
+
+function OrcidConsentGatherComponent_ng_container_0_div_21_span_22_Template(rf, ctx) {
+  if (rf & 1) {
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](0, "span");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](1, "Revoke Consent");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+  }
+}
+
+const _c1 = function (a0, a1) {
+  return {
+    "bg-indigo-600 hover:bg-indigo-700 text-white": a0,
+    "bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed": a1
+  };
+};
+
+const _c2 = function (a0, a1) {
+  return {
+    "border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-400 dark:hover:bg-rose-950/30": a0,
+    "border-gray-200 dark:border-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed": a1
+  };
+};
+
+function OrcidConsentGatherComponent_ng_container_0_div_21_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r35 = _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵgetCurrentView"]();
+
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](0, "div", 39)(1, "div", 40)(2, "span", 41);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](3, "Current Decision:");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](4, "div");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtemplate"](5, OrcidConsentGatherComponent_ng_container_0_div_21_span_5_Template, 2, 0, "span", 42);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtemplate"](6, OrcidConsentGatherComponent_ng_container_0_div_21_span_6_Template, 4, 0, "span", 43);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtemplate"](7, OrcidConsentGatherComponent_ng_container_0_div_21_span_7_Template, 4, 0, "span", 44);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtemplate"](8, OrcidConsentGatherComponent_ng_container_0_div_21_span_8_Template, 2, 0, "span", 45);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]()();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtemplate"](9, OrcidConsentGatherComponent_ng_container_0_div_21_div_9_Template, 2, 5, "div", 46);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](10, "div", 47)(11, "button", 48);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵlistener"]("click", function OrcidConsentGatherComponent_ng_container_0_div_21_Template_button_click_11_listener() {
+      _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵrestoreView"](_r35);
+      const ctx_r34 = _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnextContext"](2);
+      return _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵresetView"](ctx_r34.onGrantConsent());
+    });
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipe"](12, "async");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipe"](13, "async");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtemplate"](14, OrcidConsentGatherComponent_ng_container_0_div_21__svg_svg_14_Template, 2, 0, "svg", 49);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtemplate"](15, OrcidConsentGatherComponent_ng_container_0_div_21_span_15_Template, 2, 0, "span", 0);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtemplate"](16, OrcidConsentGatherComponent_ng_container_0_div_21_span_16_Template, 2, 0, "span", 0);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](17, "button", 50);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵlistener"]("click", function OrcidConsentGatherComponent_ng_container_0_div_21_Template_button_click_17_listener() {
+      _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵrestoreView"](_r35);
+      const ctx_r36 = _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnextContext"](2);
+      return _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵresetView"](ctx_r36.onRevokeConsent());
+    });
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipe"](18, "async");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipe"](19, "async");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtemplate"](20, OrcidConsentGatherComponent_ng_container_0_div_21__svg_svg_20_Template, 2, 0, "svg", 49);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtemplate"](21, OrcidConsentGatherComponent_ng_container_0_div_21_span_21_Template, 2, 0, "span", 0);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtemplate"](22, OrcidConsentGatherComponent_ng_container_0_div_21_span_22_Template, 2, 0, "span", 0);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]()()();
+  }
+
+  if (rf & 2) {
+    const ctx_r8 = _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnextContext"](2);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](5);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngIf", ctx_r8.consentStatus === "loading");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](1);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngIf", ctx_r8.consentStatus === "granted");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](1);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngIf", ctx_r8.consentStatus === "revoked");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](1);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngIf", ctx_r8.consentStatus === "undecided");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](1);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngIf", ctx_r8.actionFeedback);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](2);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("disabled", ctx_r8.submitting || ctx_r8.consentStatus === "granted" || _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipeBind1"](12, 15, ctx_r8.disabled$) === true)("ngClass", _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpureFunction2"](23, _c1, ctx_r8.consentStatus !== "granted", ctx_r8.consentStatus === "granted" || ctx_r8.submitting || _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipeBind1"](13, 17, ctx_r8.disabled$) === true));
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](3);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngIf", !ctx_r8.submitting);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](1);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngIf", ctx_r8.submitting && ctx_r8.consentStatus !== "granted");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](1);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngIf", !ctx_r8.submitting || ctx_r8.consentStatus === "granted");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](1);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("disabled", ctx_r8.submitting || ctx_r8.consentStatus !== "granted" || _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipeBind1"](18, 19, ctx_r8.disabled$) === true)("ngClass", _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpureFunction2"](26, _c2, ctx_r8.consentStatus === "granted", ctx_r8.consentStatus !== "granted" || ctx_r8.submitting || _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipeBind1"](19, 21, ctx_r8.disabled$) === true));
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](3);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngIf", !ctx_r8.submitting);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](1);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngIf", ctx_r8.submitting && ctx_r8.consentStatus === "granted");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](1);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngIf", !ctx_r8.submitting || ctx_r8.consentStatus !== "granted");
+  }
+}
+
+const _c3 = function (a0) {
+  return {
+    "dark": a0
+  };
+};
+
+function OrcidConsentGatherComponent_ng_container_0_Template(rf, ctx) {
+  if (rf & 1) {
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementContainerStart"](0);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](1, "div", 1);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipe"](2, "async");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](3, "div", 2)(4, "div", 3)(5, "div")(6, "div", 4)(7, "span", 5);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](8, " Consent Required ");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtemplate"](9, OrcidConsentGatherComponent_ng_container_0_span_9_Template, 2, 1, "span", 6);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](10, "h3", 7);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtext"](11);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]()()();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](12, "div", 8);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtemplate"](13, OrcidConsentGatherComponent_ng_container_0_ng_container_13_Template, 4, 0, "ng-container", 0);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtemplate"](14, OrcidConsentGatherComponent_ng_container_0_ng_container_14_Template, 2, 1, "ng-container", 0);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtemplate"](15, OrcidConsentGatherComponent_ng_container_0_div_15_Template, 6, 3, "div", 9);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementStart"](16, "div", 10);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtemplate"](17, OrcidConsentGatherComponent_ng_container_0_div_17_Template, 14, 14, "div", 11);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipe"](18, "async");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtemplate"](19, OrcidConsentGatherComponent_ng_container_0_div_19_Template, 19, 9, "div", 12);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipe"](20, "async");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtemplate"](21, OrcidConsentGatherComponent_ng_container_0_div_21_Template, 23, 29, "div", 13);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipe"](22, "async");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementEnd"]()();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵelementContainerEnd"]();
+  }
+
+  if (rf & 2) {
+    const config_r1 = ctx.ngIf;
+    const ctx_r0 = _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵnextContext"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](1);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngClass", _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpureFunction1"](17, _c3, _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipeBind1"](2, 9, ctx_r0.darkMode$) === true));
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](8);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngIf", ctx_r0.clauseData.identifier);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](2);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtextInterpolate1"](" ", ctx_r0.clauseData.name || "Data Processing Consent", " ");
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](2);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngIf", ctx_r0.clauseLoading);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](1);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngIf", !ctx_r0.clauseLoading);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](1);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngIf", config_r1.tosUrl || config_r1.privacyPolicyUrl);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](2);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngIf", !_angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipeBind1"](18, 11, ctx_r0.isAuthenticated$));
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](2);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngIf", _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipeBind1"](20, 13, ctx_r0.isAuthenticated$));
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵadvance"](2);
+    _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngIf", _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipeBind1"](22, 15, ctx_r0.isAuthenticated$));
+  }
+}
+
+class OrcidConsentGatherComponent {
+  constructor(configService, orcidAuth, consentClient, elementRef) {
+    this.configService = configService;
+    this.orcidAuth = orcidAuth;
+    this.consentClient = consentClient;
+    this.elementRef = elementRef;
+    this.consentGrant = new _angular_core__WEBPACK_IMPORTED_MODULE_4__.EventEmitter();
+    this.consentRevoke = new _angular_core__WEBPACK_IMPORTED_MODULE_4__.EventEmitter();
+    this.consentChange = new _angular_core__WEBPACK_IMPORTED_MODULE_4__.EventEmitter();
+    this.clauseData = {
+      identifier: '',
+      name: '',
+      description: ''
+    };
+    this.clauseLoading = false;
+    this.submitting = false;
+    this.consentStatus = 'undecided';
+    this.actionFeedback = null;
+    this.disabled$ = new rxjs__WEBPACK_IMPORTED_MODULE_5__.BehaviorSubject(false);
+    this.darkMode$ = new rxjs__WEBPACK_IMPORTED_MODULE_5__.BehaviorSubject(false);
+    this.destroy$ = new rxjs__WEBPACK_IMPORTED_MODULE_6__.Subject();
+    this.config$ = this.configService.config$;
+    this.currentUser$ = this.orcidAuth.currentUser$;
+    this.isAuthenticated$ = this.orcidAuth.isAuthenticated$;
+    this.authLoading$ = this.orcidAuth.authLoading$;
+    this.authError$ = this.orcidAuth.authError$;
+  }
+
+  set config(value) {
+    if (!value) return;
+    this.configService.loadConfiguration(value);
+
+    if (value.darkMode !== undefined) {
+      this.darkMode$.next(value.darkMode);
+    }
+
+    this.initClauseData();
+  }
+
+  set setApiUrl(val) {
+    if (!val) return;
+    const current = this.configService._config$.value || {
+      apiUrl: '',
+      clause_identifier: '',
+      tosUrl: '',
+      privacyPolicyUrl: '',
+      permission_name: '',
+      permission_description: '',
+      permission_identifier: '',
+      clause_name: '',
+      clause_description: '',
+      orcidInputLabel: '',
+      orcidInputPlaceholder: '',
+      searchHint: ''
+    };
+    this.configService.loadConfiguration({ ...current,
+      apiUrl: val
+    });
+  }
+
+  set setClauseId(val) {
+    if (!val) return;
+    const current = this.configService._config$.value || {
+      apiUrl: '',
+      clause_identifier: '',
+      tosUrl: '',
+      privacyPolicyUrl: '',
+      permission_name: '',
+      permission_description: '',
+      permission_identifier: '',
+      clause_name: '',
+      clause_description: '',
+      orcidInputLabel: '',
+      orcidInputPlaceholder: '',
+      searchHint: ''
+    };
+    this.configService.loadConfiguration({ ...current,
+      clause_identifier: val,
+      permission_identifier: val
+    });
+    this.initClauseData();
+  }
+
+  set setDisabled(val) {
+    if (typeof val === 'string') {
+      this.disabled$.next(val === 'true');
+    } else if (typeof val === 'boolean') {
+      this.disabled$.next(val);
+    }
+  }
+
+  set setDarkMode(val) {
+    if (typeof val === 'string') {
+      this.darkMode$.next(val === 'true');
+    } else if (typeof val === 'boolean') {
+      this.darkMode$.next(val);
+    }
+  }
+
+  ngOnInit() {
+    this.currentUser$.pipe((0,rxjs_operators__WEBPACK_IMPORTED_MODULE_7__.takeUntil)(this.destroy$)).subscribe(user => {
+      if (user) {
+        this.fetchUserConsentStatus(user.orcid);
+      } else {
+        this.consentStatus = 'undecided';
+      }
+    });
+  }
+
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  initClauseData() {
+    var _this = this;
+
+    return (0,_home_adel_projects_apicuron_cmp_frontend_consent_lib_node_modules_babel_runtime_helpers_esm_asyncToGenerator_js__WEBPACK_IMPORTED_MODULE_0__["default"])(function* () {
+      const conf = _this.configService.configValue;
+      if (!conf) return;
+      const clauseId = conf.clause_identifier || conf.permission_identifier;
+      _this.clauseData = {
+        identifier: clauseId,
+        name: conf.clause_name || conf.permission_name || clauseId,
+        description: conf.clause_description || conf.permission_description || ''
+      };
+      if (!clauseId || !conf.apiUrl) return;
+      _this.clauseLoading = true;
+
+      try {
+        const clauses = yield (0,rxjs__WEBPACK_IMPORTED_MODULE_8__.firstValueFrom)(_this.consentClient.getClauses());
+        const matching = clauses.find(c => c.identifier === clauseId);
+
+        if (matching) {
+          _this.clauseData = {
+            identifier: matching.identifier,
+            name: matching.name,
+            description: matching.description
+          };
+
+          _this.configService.updateClause(matching.name, matching.description);
+        }
+      } catch (e) {
+        console.warn('Could not load authoritative clause definition from server, using local config fallback:', e);
+      } finally {
+        _this.clauseLoading = false;
+      }
+    })();
+  }
+
+  fetchUserConsentStatus(orcid) {
+    var _this2 = this;
+
+    return (0,_home_adel_projects_apicuron_cmp_frontend_consent_lib_node_modules_babel_runtime_helpers_esm_asyncToGenerator_js__WEBPACK_IMPORTED_MODULE_0__["default"])(function* () {
+      const clauseId = _this2.clauseData.identifier || _this2.configService.configValue?.clause_identifier;
+      if (!clauseId) return;
+      _this2.consentStatus = 'loading';
+
+      try {
+        const decision = yield (0,rxjs__WEBPACK_IMPORTED_MODULE_8__.firstValueFrom)(_this2.consentClient.getUserClauseDecisionStatus(clauseId, orcid));
+
+        if (decision.isGranted) {
+          _this2.consentStatus = 'granted';
+        } else if (decision.clause) {
+          _this2.consentStatus = 'revoked';
+        } else {
+          _this2.consentStatus = 'undecided';
+        }
+      } catch (e) {
+        console.error('Error fetching user clause decision status:', e);
+        _this2.consentStatus = 'undecided';
+      }
+    })();
+  }
+
+  onConnectOrcid() {
+    var _this3 = this;
+
+    return (0,_home_adel_projects_apicuron_cmp_frontend_consent_lib_node_modules_babel_runtime_helpers_esm_asyncToGenerator_js__WEBPACK_IMPORTED_MODULE_0__["default"])(function* () {
+      _this3.actionFeedback = null;
+
+      try {
+        yield _this3.orcidAuth.loginWithOrcid();
+      } catch (err) {
+        console.error('ORCID login error:', err);
+      }
+    })();
+  }
+
+  onDisconnect() {
+    this.orcidAuth.logout();
+    this.consentStatus = 'undecided';
+    this.actionFeedback = null;
+  }
+
+  onGrantConsent() {
+    var _this4 = this;
+
+    return (0,_home_adel_projects_apicuron_cmp_frontend_consent_lib_node_modules_babel_runtime_helpers_esm_asyncToGenerator_js__WEBPACK_IMPORTED_MODULE_0__["default"])(function* () {
+      const user = _this4.orcidAuth.currentUser;
+      const token = _this4.orcidAuth.accessToken;
+
+      if (!user || !token) {
+        _this4.actionFeedback = {
+          type: 'error',
+          message: 'You must authenticate with ORCID first.'
+        };
+        return;
+      }
+
+      _this4.submitting = true;
+      _this4.actionFeedback = null;
+
+      try {
+        yield (0,rxjs__WEBPACK_IMPORTED_MODULE_8__.firstValueFrom)(_this4.consentClient.grantConsent(user.orcid, _this4.clauseData, token));
+        _this4.consentStatus = 'granted';
+        _this4.actionFeedback = {
+          type: 'success',
+          message: 'Consent successfully granted and recorded on the CMP server.'
+        };
+        const eventPayload = {
+          orcid: user.orcid,
+          clauseIdentifier: _this4.clauseData.identifier,
+          timestamp: new Date()
+        };
+
+        _this4.consentGrant.emit(eventPayload);
+
+        _this4.consentChange.emit({ ...eventPayload,
+          isGranted: true
+        });
+
+        _this4.dispatchNativeCustomEvent('consent-grant', eventPayload);
+
+        _this4.dispatchNativeCustomEvent('consent-change', { ...eventPayload,
+          isGranted: true
+        });
+      } catch (err) {
+        _this4.actionFeedback = {
+          type: 'error',
+          message: err?.error?.message || err?.message || 'Failed to grant consent.'
+        };
+      } finally {
+        _this4.submitting = false;
+      }
+    })();
+  }
+
+  onRevokeConsent() {
+    var _this5 = this;
+
+    return (0,_home_adel_projects_apicuron_cmp_frontend_consent_lib_node_modules_babel_runtime_helpers_esm_asyncToGenerator_js__WEBPACK_IMPORTED_MODULE_0__["default"])(function* () {
+      const user = _this5.orcidAuth.currentUser;
+      const token = _this5.orcidAuth.accessToken;
+
+      if (!user || !token) {
+        _this5.actionFeedback = {
+          type: 'error',
+          message: 'You must authenticate with ORCID first.'
+        };
+        return;
+      }
+
+      _this5.submitting = true;
+      _this5.actionFeedback = null;
+
+      try {
+        yield (0,rxjs__WEBPACK_IMPORTED_MODULE_8__.firstValueFrom)(_this5.consentClient.revokeConsent(user.orcid, _this5.clauseData.identifier, token));
+        _this5.consentStatus = 'revoked';
+        _this5.actionFeedback = {
+          type: 'success',
+          message: 'Consent successfully revoked on the CMP server.'
+        };
+        const eventPayload = {
+          orcid: user.orcid,
+          clauseIdentifier: _this5.clauseData.identifier,
+          timestamp: new Date()
+        };
+
+        _this5.consentRevoke.emit(eventPayload);
+
+        _this5.consentChange.emit({ ...eventPayload,
+          isGranted: false
+        });
+
+        _this5.dispatchNativeCustomEvent('consent-revoke', eventPayload);
+
+        _this5.dispatchNativeCustomEvent('consent-change', { ...eventPayload,
+          isGranted: false
+        });
+      } catch (err) {
+        _this5.actionFeedback = {
+          type: 'error',
+          message: err?.error?.message || err?.message || 'Failed to revoke consent.'
+        };
+      } finally {
+        _this5.submitting = false;
+      }
+    })();
+  }
+
+  dispatchNativeCustomEvent(name, detail) {
+    try {
+      const event = new CustomEvent(name, {
+        detail,
+        bubbles: true,
+        composed: true
+      });
+      this.elementRef.nativeElement.dispatchEvent(event);
+    } catch (e) {
+      console.warn(`Could not dispatch CustomEvent ${name}:`, e);
+    }
+  }
+
+}
+
+OrcidConsentGatherComponent.ɵfac = function OrcidConsentGatherComponent_Factory(t) {
+  return new (t || OrcidConsentGatherComponent)(_angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵdirectiveInject"](_services_config_service__WEBPACK_IMPORTED_MODULE_1__.ConfigService), _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵdirectiveInject"](_services_orcid_auth_service__WEBPACK_IMPORTED_MODULE_2__.OrcidAuthService), _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵdirectiveInject"](_services_consent_client_service__WEBPACK_IMPORTED_MODULE_3__.ConsentClientService), _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵdirectiveInject"](_angular_core__WEBPACK_IMPORTED_MODULE_4__.ElementRef));
+};
+
+OrcidConsentGatherComponent.ɵcmp = /*@__PURE__*/_angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵdefineComponent"]({
+  type: OrcidConsentGatherComponent,
+  selectors: [["ac-consent-gather"]],
+  inputs: {
+    config: "config",
+    setApiUrl: ["api-url", "setApiUrl"],
+    setClauseId: ["clause-identifier", "setClauseId"],
+    setDisabled: ["disabled", "setDisabled"],
+    setDarkMode: ["dark-mode", "setDarkMode"]
+  },
+  outputs: {
+    consentGrant: "consentGrant",
+    consentRevoke: "consentRevoke",
+    consentChange: "consentChange"
+  },
+  decls: 2,
+  vars: 3,
+  consts: [[4, "ngIf"], [1, "flow-root", "font-sans", 3, "ngClass"], [1, "border", "border-gray-200", "dark:border-gray-700", "bg-white", "dark:bg-gray-800", "rounded-xl", "shadow-md", "p-5", "max-w-xl", "transition-all"], [1, "flex", "items-start", "justify-between", "gap-3", "mb-3"], [1, "flex", "items-center", "gap-2"], [1, "text-xs", "font-semibold", "px-2", "py-0.5", "rounded-full", "bg-indigo-100", "text-indigo-800", "dark:bg-indigo-900/60", "dark:text-indigo-300"], ["class", "text-xs text-gray-500 dark:text-gray-400 font-mono", 4, "ngIf"], [1, "text-lg", "font-bold", "text-gray-900", "dark:text-white", "mt-1"], [1, "text-sm", "text-gray-600", "dark:text-gray-300", "mb-4", "leading-relaxed"], ["class", "text-xs text-gray-500 dark:text-gray-400 mb-4 pb-3 border-b border-gray-100 dark:border-gray-700/60", 4, "ngIf"], [1, "mb-4"], ["class", "flex flex-col gap-2", 4, "ngIf"], ["class", "flex items-center justify-between bg-gray-50 dark:bg-gray-700/50 p-3 rounded-lg border border-gray-100 dark:border-gray-700", 4, "ngIf"], ["class", "mt-4 pt-3 border-t border-gray-100 dark:border-gray-700/60", 4, "ngIf"], [1, "text-xs", "text-gray-500", "dark:text-gray-400", "font-mono"], [1, "animate-pulse", "space-y-2"], [1, "h-3", "bg-gray-200", "dark:bg-gray-700", "rounded", "w-5/6"], [1, "h-3", "bg-gray-200", "dark:bg-gray-700", "rounded", "w-4/6"], [1, "text-xs", "text-gray-500", "dark:text-gray-400", "mb-4", "pb-3", "border-b", "border-gray-100", "dark:border-gray-700/60"], ["target", "_blank", "rel", "noreferrer", "class", "text-blue-600 dark:text-blue-400 underline hover:text-blue-800", 3, "href", 4, "ngIf"], ["target", "_blank", "rel", "noreferrer", 1, "text-blue-600", "dark:text-blue-400", "underline", "hover:text-blue-800", 3, "href"], [1, "flex", "flex-col", "gap-2"], [1, "text-xs", "text-gray-600", "dark:text-gray-400"], ["type", "button", 1, "inline-flex", "items-center", "justify-center", "gap-2", "px-4", "py-2.5", "bg-[#A6CE39]", "hover:bg-[#92b82e]", "text-white", "font-semibold", "text-sm", "rounded-lg", "shadow-sm", "transition", "disabled:opacity-50", "disabled:cursor-not-allowed", 3, "disabled", "click"], ["viewBox", "0 0 256 256", "xmlns", "http://www.w3.org/2000/svg", 1, "w-5", "h-5", "fill-current"], ["d", "M128,0A128,128,0,1,0,256,128,128,128,0,0,0,128,0ZM86.35,186.29H60V73.43H86.35ZM73.18,60.85A15.34,15.34,0,1,1,88.52,45.51,15.34,15.34,0,0,1,73.18,60.85ZM196,140.23c0,28.6-18.4,46.06-47.5,46.06H109.84V73.43h40.48C178.93,73.43,196,92,196,118.84Zm-26.6,0c0-17.65-9.87-28.7-27.18-28.7H136.21V168.2h6c17.31,0,27.19-10.45,27.19-28Z"], ["class", "text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 p-2 rounded-md border border-red-200 dark:border-red-900 mt-1", 4, "ngIf"], [1, "text-xs", "text-red-600", "dark:text-red-400", "bg-red-50", "dark:bg-red-950/40", "p-2", "rounded-md", "border", "border-red-200", "dark:border-red-900", "mt-1"], [1, "flex", "items-center", "justify-between", "bg-gray-50", "dark:bg-gray-700/50", "p-3", "rounded-lg", "border", "border-gray-100", "dark:border-gray-700"], [1, "flex", "items-center", "gap-2.5", "overflow-hidden"], [1, "flex-shrink-0", "w-8", "h-8", "rounded-full", "bg-[#A6CE39]", "flex", "items-center", "justify-center", "text-white"], ["viewBox", "0 0 256 256", 1, "w-5", "h-5", "fill-current"], [1, "truncate"], [1, "text-xs", "text-gray-500", "dark:text-gray-400"], [1, "text-sm", "font-semibold", "text-gray-900", "dark:text-white", "truncate"], ["target", "_blank", "rel", "noreferrer", 1, "text-xs", "text-blue-600", "dark:text-blue-400", "hover:underline", "flex", "items-center", "gap-1", "font-mono", 3, "href"], ["fill", "none", "stroke", "currentColor", "viewBox", "0 0 24 24", 1, "w-3", "h-3", "inline"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"], ["type", "button", 1, "text-xs", "text-gray-500", "dark:text-gray-400", "hover:text-red-600", "dark:hover:text-red-400", "px-2", "py-1", "rounded", "transition", 3, "click"], [1, "mt-4", "pt-3", "border-t", "border-gray-100", "dark:border-gray-700/60"], [1, "flex", "items-center", "justify-between", "mb-4"], [1, "text-xs", "font-medium", "text-gray-600", "dark:text-gray-400"], ["class", "text-xs px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300 animate-pulse", 4, "ngIf"], ["class", "text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300 inline-flex items-center gap-1", 4, "ngIf"], ["class", "text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-300 inline-flex items-center gap-1", 4, "ngIf"], ["class", "text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300", 4, "ngIf"], ["class", "mb-3 text-xs p-2.5 rounded-lg border", 3, "ngClass", 4, "ngIf"], [1, "flex", "items-center", "gap-3"], ["type", "button", 1, "flex-1", "py-2", "px-4", "rounded-lg", "font-medium", "text-sm", "transition", "flex", "items-center", "justify-center", "gap-1.5", "shadow-sm", 3, "disabled", "ngClass", "click"], ["class", "w-4 h-4", "fill", "none", "stroke", "currentColor", "viewBox", "0 0 24 24", 4, "ngIf"], ["type", "button", 1, "flex-1", "py-2", "px-4", "rounded-lg", "font-medium", "text-sm", "transition", "flex", "items-center", "justify-center", "gap-1.5", "border", 3, "disabled", "ngClass", "click"], [1, "text-xs", "px-2.5", "py-1", "rounded-full", "bg-gray-100", "text-gray-600", "dark:bg-gray-700", "dark:text-gray-300", "animate-pulse"], [1, "text-xs", "font-semibold", "px-2.5", "py-1", "rounded-full", "bg-emerald-100", "text-emerald-800", "dark:bg-emerald-900/60", "dark:text-emerald-300", "inline-flex", "items-center", "gap-1"], ["fill", "none", "stroke", "currentColor", "viewBox", "0 0 24 24", 1, "w-3.5", "h-3.5"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M5 13l4 4L19 7"], [1, "text-xs", "font-semibold", "px-2.5", "py-1", "rounded-full", "bg-rose-100", "text-rose-800", "dark:bg-rose-900/60", "dark:text-rose-300", "inline-flex", "items-center", "gap-1"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M6 18L18 6M6 6l12 12"], [1, "text-xs", "font-semibold", "px-2.5", "py-1", "rounded-full", "bg-amber-100", "text-amber-800", "dark:bg-amber-900/60", "dark:text-amber-300"], [1, "mb-3", "text-xs", "p-2.5", "rounded-lg", "border", 3, "ngClass"], ["fill", "none", "stroke", "currentColor", "viewBox", "0 0 24 24", 1, "w-4", "h-4"], ["stroke-linecap", "round", "stroke-linejoin", "round", "stroke-width", "2", "d", "M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"]],
+  template: function OrcidConsentGatherComponent_Template(rf, ctx) {
+    if (rf & 1) {
+      _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵtemplate"](0, OrcidConsentGatherComponent_ng_container_0_Template, 23, 19, "ng-container", 0);
+      _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipe"](1, "async");
+    }
+
+    if (rf & 2) {
+      _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵproperty"]("ngIf", _angular_core__WEBPACK_IMPORTED_MODULE_4__["ɵɵpipeBind1"](1, 1, ctx.config$));
+    }
+  },
+  dependencies: [_angular_common__WEBPACK_IMPORTED_MODULE_9__.NgClass, _angular_common__WEBPACK_IMPORTED_MODULE_9__.NgIf, _angular_common__WEBPACK_IMPORTED_MODULE_9__.AsyncPipe],
+  encapsulation: 2
 });
 
 /***/ }),
@@ -68830,7 +69759,7 @@ __webpack_require__.r(__webpack_exports__);
 class ConfigService {
     constructor() {
         this.configurationForm = new _angular_forms__WEBPACK_IMPORTED_MODULE_0__.FormGroup({
-            apiUrl: new _angular_forms__WEBPACK_IMPORTED_MODULE_0__.FormControl('', { nonNullable: true }),
+            apiUrl: new _angular_forms__WEBPACK_IMPORTED_MODULE_0__.FormControl('', { nonNullable: true, validators: [_angular_forms__WEBPACK_IMPORTED_MODULE_0__.Validators.required] }),
             orcidInputPlaceholder: new _angular_forms__WEBPACK_IMPORTED_MODULE_0__.FormControl('Search by ORCID ID or Name', { nonNullable: true }),
             tosUrl: new _angular_forms__WEBPACK_IMPORTED_MODULE_0__.FormControl('', { nonNullable: true }),
             privacyPolicyUrl: new _angular_forms__WEBPACK_IMPORTED_MODULE_0__.FormControl('', { nonNullable: true }),
@@ -68840,16 +69769,27 @@ class ConfigService {
             }),
             permission_name: new _angular_forms__WEBPACK_IMPORTED_MODULE_0__.FormControl('', {
                 nonNullable: true,
-                validators: [_angular_forms__WEBPACK_IMPORTED_MODULE_0__.Validators.minLength(1)],
             }),
             permission_description: new _angular_forms__WEBPACK_IMPORTED_MODULE_0__.FormControl('', {
                 nonNullable: true,
-                validators: [_angular_forms__WEBPACK_IMPORTED_MODULE_0__.Validators.minLength(1)],
             }),
             permission_identifier: new _angular_forms__WEBPACK_IMPORTED_MODULE_0__.FormControl('', {
                 nonNullable: true,
+            }),
+            clause_identifier: new _angular_forms__WEBPACK_IMPORTED_MODULE_0__.FormControl('', {
+                nonNullable: true,
                 validators: [_angular_forms__WEBPACK_IMPORTED_MODULE_0__.Validators.minLength(1)],
             }),
+            clause_name: new _angular_forms__WEBPACK_IMPORTED_MODULE_0__.FormControl('', {
+                nonNullable: true,
+            }),
+            clause_description: new _angular_forms__WEBPACK_IMPORTED_MODULE_0__.FormControl('', {
+                nonNullable: true,
+            }),
+            orcidClientId: new _angular_forms__WEBPACK_IMPORTED_MODULE_0__.FormControl('', { nonNullable: true }),
+            orcidRedirectUri: new _angular_forms__WEBPACK_IMPORTED_MODULE_0__.FormControl('', { nonNullable: true }),
+            orcidSandbox: new _angular_forms__WEBPACK_IMPORTED_MODULE_0__.FormControl(false, { nonNullable: true }),
+            darkMode: new _angular_forms__WEBPACK_IMPORTED_MODULE_0__.FormControl(false, { nonNullable: true }),
         });
         this._config$ = new rxjs__WEBPACK_IMPORTED_MODULE_1__.BehaviorSubject(null);
         this.config$ = this._config$
@@ -68865,19 +69805,53 @@ class ConfigService {
     get(key) {
         return this.config$.pipe((0,rxjs__WEBPACK_IMPORTED_MODULE_3__.map)((config) => {
             if (!(key in config)) {
-                throw new Error(`Config key ${key} does not exist in configuration`);
+                throw new Error(`Config key ${String(key)} does not exist in configuration`);
             }
             return config[key];
         }));
     }
+    updateClause(name, description) {
+        if (this._config$.value) {
+            const current = this._config$.value;
+            const updated = {
+                ...current,
+                clause_name: name,
+                permission_name: name,
+                clause_description: description,
+                permission_description: description,
+            };
+            this.configurationForm.patchValue({
+                clause_name: name,
+                permission_name: name,
+                clause_description: description,
+                permission_description: description,
+            });
+            this._config$.next(updated);
+        }
+    }
     loadConfiguration(config) {
-        // This ensures to set default values of the configuration form
-        // It also merges the input config with the default values
+        const clauseId = config.clause_identifier || config.permission_identifier || '';
+        const clauseName = config.clause_name || config.permission_name || '';
+        const clauseDesc = config.clause_description || config.permission_description || '';
         const defaultValue = this.configurationForm.getRawValue();
-        this.configurationForm.setValue({
+        const merged = {
             ...defaultValue,
             ...config,
-        });
+            clause_identifier: clauseId,
+            permission_identifier: clauseId,
+            clause_name: clauseName,
+            permission_name: clauseName,
+            clause_description: clauseDesc,
+            permission_description: clauseDesc,
+            apiUrl: config.apiUrl || defaultValue.apiUrl,
+            tosUrl: config.tosUrl ?? defaultValue.tosUrl,
+            privacyPolicyUrl: config.privacyPolicyUrl ?? defaultValue.privacyPolicyUrl,
+            orcidClientId: config.orcidClientId ?? defaultValue.orcidClientId,
+            orcidRedirectUri: config.orcidRedirectUri ?? defaultValue.orcidRedirectUri,
+            orcidSandbox: config.orcidSandbox ?? defaultValue.orcidSandbox,
+            darkMode: config.darkMode ?? defaultValue.darkMode,
+        };
+        this.configurationForm.setValue(merged);
         if (!this.configurationForm.valid) {
             const errors = Object.entries(this.configurationForm.errors || {})
                 .map(([key, value]) => `Error (${key}): ${value}`)
@@ -68906,12 +69880,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "ConsentClientService": () => (/* binding */ ConsentClientService)
 /* harmony export */ });
-/* harmony import */ var _angular_common_http__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @angular/common/http */ 8987);
+/* harmony import */ var _angular_common_http__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @angular/common/http */ 8987);
 /* harmony import */ var rxjs__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! rxjs */ 635);
 /* harmony import */ var rxjs__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! rxjs */ 2673);
-/* harmony import */ var rxjs__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! rxjs */ 6562);
-/* harmony import */ var rxjs__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! rxjs */ 3158);
-/* harmony import */ var rxjs__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! rxjs */ 745);
+/* harmony import */ var rxjs__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! rxjs */ 3158);
+/* harmony import */ var rxjs__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! rxjs */ 745);
+/* harmony import */ var rxjs__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! rxjs */ 6562);
 /* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @angular/core */ 2560);
 /* harmony import */ var _config_service__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./config.service */ 2649);
 
@@ -68928,34 +69902,62 @@ class ConsentClientService {
             return new URL(href);
         }));
     }
-    grantConsent(orcidId, permission) {
+    getClauses() {
+        return this.apiUrl$.pipe((0,rxjs__WEBPACK_IMPORTED_MODULE_2__.switchMap)((apiUrl) => this.http.get(new URL('clauses', apiUrl.href).href)));
+    }
+    getUserClauseDecisionStatus(clauseId, orcid) {
+        return this.apiUrl$.pipe((0,rxjs__WEBPACK_IMPORTED_MODULE_2__.switchMap)((apiUrl) => {
+            const url = new URL(`consent/${clauseId}/${orcid}`, apiUrl.href).href;
+            return this.http.get(url).pipe((0,rxjs__WEBPACK_IMPORTED_MODULE_3__.catchError)((error) => {
+                if (error instanceof _angular_common_http__WEBPACK_IMPORTED_MODULE_4__.HttpErrorResponse && error.status === 404) {
+                    return (0,rxjs__WEBPACK_IMPORTED_MODULE_5__.of)({
+                        user: { orcid },
+                        clause: null,
+                        isGranted: false,
+                    });
+                }
+                throw error;
+            }));
+        }));
+    }
+    grantConsent(orcidId, clause, token) {
+        const headers = token
+            ? new _angular_common_http__WEBPACK_IMPORTED_MODULE_4__.HttpHeaders({ Authorization: `Bearer ${token}` })
+            : undefined;
         return this.apiUrl$.pipe((0,rxjs__WEBPACK_IMPORTED_MODULE_2__.switchMap)((apiUrl) => this.http.post(new URL('consent/grant', apiUrl.href).href, {
-            orcidId: orcidId,
-            permission: {
-                name: permission.name,
-                description: permission.description,
-                identifier: permission.identifier,
+            orcidId,
+            clause: {
+                name: clause.name,
+                description: clause.description,
+                identifier: clause.identifier,
             },
-        })));
+        }, { headers })));
+    }
+    revokeConsent(orcidId, clauseIdentifier, token) {
+        const headers = token
+            ? new _angular_common_http__WEBPACK_IMPORTED_MODULE_4__.HttpHeaders({ Authorization: `Bearer ${token}` })
+            : undefined;
+        return this.apiUrl$.pipe((0,rxjs__WEBPACK_IMPORTED_MODULE_2__.switchMap)((apiUrl) => this.http.post(new URL('consent/revoke', apiUrl.href).href, {
+            orcidId,
+            clauseIdentifier,
+        }, { headers })));
     }
     fetchConsentState(orcidId) {
-        return (0,rxjs__WEBPACK_IMPORTED_MODULE_3__.combineLatest)([this.config.config$, this.apiUrl$]).pipe((0,rxjs__WEBPACK_IMPORTED_MODULE_1__.map)(([config, apiUrl]) => ({
+        return (0,rxjs__WEBPACK_IMPORTED_MODULE_6__.combineLatest)([this.config.config$, this.apiUrl$]).pipe((0,rxjs__WEBPACK_IMPORTED_MODULE_1__.map)(([config, apiUrl]) => ({
             permission: {
-                name: config.permission_name,
-                description: config.permission_description,
-                identifier: config.permission_identifier,
+                name: config.permission_name || config.clause_name,
+                description: config.permission_description || config.clause_description,
+                identifier: config.permission_identifier || config.clause_identifier,
             },
             apiUrl: apiUrl,
         })), (0,rxjs__WEBPACK_IMPORTED_MODULE_2__.switchMap)(({ permission, apiUrl }) => {
-            const url = new URL(`consent/${permission.identifier}/${orcidId}`, apiUrl.href);
             return this.fetchUserConsentState(orcidId, permission, apiUrl);
         }));
     }
     fetchUserConsentState(orcidId, permission, apiUrl) {
         const url = new URL(`consent/${permission.identifier}/${orcidId}`, apiUrl.href);
-        return this.http.get(url.href).pipe((0,rxjs__WEBPACK_IMPORTED_MODULE_4__.catchError)((error) => {
-            if (error instanceof _angular_common_http__WEBPACK_IMPORTED_MODULE_5__.HttpErrorResponse && error.status === 404) {
-                // The user does not have consent or the permission does not exist
+        return this.http.get(url.href).pipe((0,rxjs__WEBPACK_IMPORTED_MODULE_3__.catchError)((error) => {
+            if (error instanceof _angular_common_http__WEBPACK_IMPORTED_MODULE_4__.HttpErrorResponse && error.status === 404) {
                 const emptyConsent = {
                     user: {
                         orcidId: orcidId,
@@ -68963,10 +69965,10 @@ class ConsentClientService {
                     permission: permission,
                     hasPermission: false,
                 };
-                return (0,rxjs__WEBPACK_IMPORTED_MODULE_6__.of)(emptyConsent);
+                return (0,rxjs__WEBPACK_IMPORTED_MODULE_5__.of)(emptyConsent);
             }
             console.error('Error fetching consent state:', error);
-            return (0,rxjs__WEBPACK_IMPORTED_MODULE_6__.of)(null);
+            return (0,rxjs__WEBPACK_IMPORTED_MODULE_5__.of)(null);
         }), (0,rxjs__WEBPACK_IMPORTED_MODULE_1__.map)((consentState) => {
             if (!consentState) {
                 return {
@@ -68977,13 +69979,254 @@ class ConsentClientService {
                     hasPermission: false,
                 };
             }
-            return consentState;
+            const hasPermission = 'isGranted' in consentState
+                ? consentState.isGranted
+                : consentState.hasPermission;
+            return {
+                user: {
+                    orcidId: orcidId,
+                },
+                permission: permission,
+                hasPermission: !!hasPermission,
+            };
         }));
     }
 }
-ConsentClientService.ɵfac = function ConsentClientService_Factory(t) { return new (t || ConsentClientService)(_angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵinject"](_angular_common_http__WEBPACK_IMPORTED_MODULE_5__.HttpClient), _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵinject"](_config_service__WEBPACK_IMPORTED_MODULE_0__.ConfigService)); };
+ConsentClientService.ɵfac = function ConsentClientService_Factory(t) { return new (t || ConsentClientService)(_angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵinject"](_angular_common_http__WEBPACK_IMPORTED_MODULE_4__.HttpClient), _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵinject"](_config_service__WEBPACK_IMPORTED_MODULE_0__.ConfigService)); };
 ConsentClientService.ɵprov = /*@__PURE__*/ _angular_core__WEBPACK_IMPORTED_MODULE_7__["ɵɵdefineInjectable"]({ token: ConsentClientService, factory: ConsentClientService.ɵfac });
 
+
+/***/ }),
+
+/***/ 2123:
+/*!**************************************************************************!*\
+  !*** ./projects/apicuron-consent/src/lib/services/orcid-auth.service.ts ***!
+  \**************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "OrcidAuthService": () => (/* binding */ OrcidAuthService)
+/* harmony export */ });
+/* harmony import */ var _home_adel_projects_apicuron_cmp_frontend_consent_lib_node_modules_babel_runtime_helpers_esm_asyncToGenerator_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./node_modules/@babel/runtime/helpers/esm/asyncToGenerator.js */ 1670);
+/* harmony import */ var rxjs__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! rxjs */ 6317);
+/* harmony import */ var rxjs__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! rxjs */ 4363);
+/* harmony import */ var rxjs_operators__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! rxjs/operators */ 635);
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @angular/core */ 2560);
+/* harmony import */ var _angular_common_http__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @angular/common/http */ 8987);
+/* harmony import */ var _config_service__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./config.service */ 2649);
+
+
+
+
+
+
+const STORAGE_KEY_TOKEN = 'apicuron_cmp_orcid_token';
+const STORAGE_KEY_USER = 'apicuron_cmp_orcid_user';
+class OrcidAuthService {
+  constructor(http, configService) {
+    this.http = http;
+    this.configService = configService;
+    this.currentUserSubject = new rxjs__WEBPACK_IMPORTED_MODULE_2__.BehaviorSubject(null);
+    this.currentUser$ = this.currentUserSubject.asObservable();
+    this.accessTokenSubject = new rxjs__WEBPACK_IMPORTED_MODULE_2__.BehaviorSubject(null);
+    this.accessToken$ = this.accessTokenSubject.asObservable();
+    this.authLoadingSubject = new rxjs__WEBPACK_IMPORTED_MODULE_2__.BehaviorSubject(false);
+    this.authLoading$ = this.authLoadingSubject.asObservable();
+    this.authErrorSubject = new rxjs__WEBPACK_IMPORTED_MODULE_2__.BehaviorSubject(null);
+    this.authError$ = this.authErrorSubject.asObservable();
+    this.isAuthenticated$ = this.accessToken$.pipe((0,rxjs_operators__WEBPACK_IMPORTED_MODULE_3__.map)(token => !!token));
+    this.messageListener = null;
+    this.popupRef = null;
+    this.popupCheckInterval = null;
+    this.restoreSession();
+  }
+
+  get currentUser() {
+    return this.currentUserSubject.value;
+  }
+
+  get accessToken() {
+    return this.accessTokenSubject.value;
+  }
+
+  restoreSession() {
+    try {
+      const storedToken = sessionStorage.getItem(STORAGE_KEY_TOKEN);
+      const storedUser = sessionStorage.getItem(STORAGE_KEY_USER);
+
+      if (storedToken && storedUser) {
+        this.accessTokenSubject.next(storedToken);
+        this.currentUserSubject.next(JSON.parse(storedUser));
+      }
+    } catch (e) {
+      console.warn('Could not restore ORCID session from sessionStorage:', e);
+    }
+  }
+
+  saveSession(token, user) {
+    try {
+      sessionStorage.setItem(STORAGE_KEY_TOKEN, token);
+      sessionStorage.setItem(STORAGE_KEY_USER, JSON.stringify(user));
+    } catch (e) {
+      console.warn('Could not persist ORCID session to sessionStorage:', e);
+    }
+  }
+
+  clearSession() {
+    try {
+      sessionStorage.removeItem(STORAGE_KEY_TOKEN);
+      sessionStorage.removeItem(STORAGE_KEY_USER);
+    } catch (e) {
+      console.warn('Could not clear ORCID session in sessionStorage:', e);
+    }
+  }
+
+  fetchOauthConfig() {
+    const config = this.configService.configValue;
+    const apiUrl = config.apiUrl.endsWith('/') ? config.apiUrl : `${config.apiUrl}/`;
+    return this.http.get(`${apiUrl}orcid/oauth/config`);
+  }
+
+  loginWithOrcid() {
+    var _this = this;
+
+    return (0,_home_adel_projects_apicuron_cmp_frontend_consent_lib_node_modules_babel_runtime_helpers_esm_asyncToGenerator_js__WEBPACK_IMPORTED_MODULE_0__["default"])(function* () {
+      _this.authLoadingSubject.next(true);
+
+      _this.authErrorSubject.next(null);
+
+      try {
+        const serverConfig = yield (0,rxjs__WEBPACK_IMPORTED_MODULE_4__.firstValueFrom)(_this.fetchOauthConfig());
+        const localConfig = _this.configService.configValue;
+        const clientId = localConfig.orcidClientId || serverConfig.clientId;
+        const callbackUrl = localConfig.orcidRedirectUri || serverConfig.callbackUrl;
+        const authorizeUrl = serverConfig.authorizeUrl;
+
+        if (!clientId) {
+          throw new Error('ORCID Client ID is not configured on the server or widget');
+        }
+
+        const authUrl = `${authorizeUrl}?client_id=${encodeURIComponent(clientId)}&response_type=code&scope=/authenticate&redirect_uri=${encodeURIComponent(callbackUrl)}`;
+        const code = yield _this.openAuthPopup(authUrl); // Exchange authorization code for local JWT
+
+        const exchangeResult = yield _this.exchangeCode(code, callbackUrl);
+        const user = {
+          orcid: exchangeResult.orcid,
+          name: exchangeResult.name
+        };
+
+        _this.accessTokenSubject.next(exchangeResult.access_token);
+
+        _this.currentUserSubject.next(user);
+
+        _this.saveSession(exchangeResult.access_token, user);
+
+        _this.authLoadingSubject.next(false);
+
+        return user;
+      } catch (error) {
+        _this.authLoadingSubject.next(false);
+
+        const message = error?.message || 'Authentication with ORCID failed';
+
+        _this.authErrorSubject.next(message);
+
+        throw error;
+      }
+    })();
+  }
+
+  openAuthPopup(url) {
+    return new Promise((resolve, reject) => {
+      this.cleanupPopup();
+      const width = 600;
+      const height = 700;
+      const left = window.screenX + (window.outerWidth - width) / 2;
+      const top = window.screenY + (window.outerHeight - height) / 2;
+      this.popupRef = window.open(url, 'orcid_oauth_popup', `width=${width},height=${height},left=${left},top=${top},status=0,toolbar=0,menubar=0`);
+
+      if (!this.popupRef || this.popupRef.closed) {
+        reject(new Error('Popup blocked. Please allow popups for this site.'));
+        return;
+      }
+
+      this.messageListener = event => {
+        if (!event.data || event.data.type !== 'ORCID_AUTH_CODE') {
+          return;
+        }
+
+        this.cleanupPopup();
+
+        if (event.data.error) {
+          reject(new Error(`ORCID authorization rejected: ${event.data.error}`));
+        } else if (event.data.code) {
+          resolve(event.data.code);
+        } else {
+          reject(new Error('No authorization code returned from ORCID'));
+        }
+      };
+
+      window.addEventListener('message', this.messageListener); // Poll to detect if user manually closes popup
+
+      this.popupCheckInterval = setInterval(() => {
+        if (!this.popupRef || this.popupRef.closed) {
+          this.cleanupPopup();
+          reject(new Error('ORCID authentication window was closed before completion'));
+        }
+      }, 500);
+    });
+  }
+
+  exchangeCode(code, redirectUri) {
+    var _this2 = this;
+
+    return (0,_home_adel_projects_apicuron_cmp_frontend_consent_lib_node_modules_babel_runtime_helpers_esm_asyncToGenerator_js__WEBPACK_IMPORTED_MODULE_0__["default"])(function* () {
+      const config = _this2.configService.configValue;
+      const apiUrl = config.apiUrl.endsWith('/') ? config.apiUrl : `${config.apiUrl}/`;
+      return (0,rxjs__WEBPACK_IMPORTED_MODULE_4__.firstValueFrom)(_this2.http.post(`${apiUrl}orcid/oauth/exchange`, {
+        code,
+        redirectUri
+      }));
+    })();
+  }
+
+  cleanupPopup() {
+    if (this.messageListener) {
+      window.removeEventListener('message', this.messageListener);
+      this.messageListener = null;
+    }
+
+    if (this.popupCheckInterval) {
+      clearInterval(this.popupCheckInterval);
+      this.popupCheckInterval = null;
+    }
+
+    if (this.popupRef && !this.popupRef.closed) {
+      this.popupRef.close();
+    }
+
+    this.popupRef = null;
+  }
+
+  logout() {
+    this.cleanupPopup();
+    this.clearSession();
+    this.accessTokenSubject.next(null);
+    this.currentUserSubject.next(null);
+    this.authErrorSubject.next(null);
+  }
+
+}
+
+OrcidAuthService.ɵfac = function OrcidAuthService_Factory(t) {
+  return new (t || OrcidAuthService)(_angular_core__WEBPACK_IMPORTED_MODULE_5__["ɵɵinject"](_angular_common_http__WEBPACK_IMPORTED_MODULE_6__.HttpClient), _angular_core__WEBPACK_IMPORTED_MODULE_5__["ɵɵinject"](_config_service__WEBPACK_IMPORTED_MODULE_1__.ConfigService));
+};
+
+OrcidAuthService.ɵprov = /*@__PURE__*/_angular_core__WEBPACK_IMPORTED_MODULE_5__["ɵɵdefineInjectable"]({
+  token: OrcidAuthService,
+  factory: OrcidAuthService.ɵfac
+});
 
 /***/ }),
 
@@ -69154,18 +70397,30 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   "AConsentProviders": () => (/* reexport safe */ _lib_apicuron_consent_component__WEBPACK_IMPORTED_MODULE_1__.AConsentProviders),
 /* harmony export */   "ApicuronConsentComponent": () => (/* reexport safe */ _lib_apicuron_consent_component__WEBPACK_IMPORTED_MODULE_1__.ApicuronConsentComponent),
 /* harmony export */   "ApicuronConsentModule": () => (/* reexport safe */ _lib_apicuron_consent_module__WEBPACK_IMPORTED_MODULE_0__.ApicuronConsentModule),
-/* harmony export */   "ApicuronConsentService": () => (/* reexport safe */ _lib_apicuron_consent_service__WEBPACK_IMPORTED_MODULE_4__.ApicuronConsentService),
-/* harmony export */   "ConsentCheckboxComponent": () => (/* reexport safe */ _lib_components_checkbox_checkbox_component__WEBPACK_IMPORTED_MODULE_3__.ConsentCheckboxComponent),
-/* harmony export */   "OrcidInputComponent": () => (/* reexport safe */ _lib_components_orcid_input_orcid_input_component__WEBPACK_IMPORTED_MODULE_2__.OrcidInputComponent)
+/* harmony export */   "ApicuronConsentService": () => (/* reexport safe */ _lib_apicuron_consent_service__WEBPACK_IMPORTED_MODULE_8__.ApicuronConsentService),
+/* harmony export */   "CheckboxConsentStateComponent": () => (/* reexport safe */ _lib_components_checkbox_consent_state_checkbox_consent_state_component__WEBPACK_IMPORTED_MODULE_4__.CheckboxConsentStateComponent),
+/* harmony export */   "ConfigService": () => (/* reexport safe */ _lib_services_config_service__WEBPACK_IMPORTED_MODULE_5__.ConfigService),
+/* harmony export */   "ConsentClientService": () => (/* reexport safe */ _lib_services_consent_client_service__WEBPACK_IMPORTED_MODULE_6__.ConsentClientService),
+/* harmony export */   "OrcidAuthService": () => (/* reexport safe */ _lib_services_orcid_auth_service__WEBPACK_IMPORTED_MODULE_7__.OrcidAuthService),
+/* harmony export */   "OrcidConsentGatherComponent": () => (/* reexport safe */ _lib_components_orcid_consent_gather_orcid_consent_gather_component__WEBPACK_IMPORTED_MODULE_2__.OrcidConsentGatherComponent),
+/* harmony export */   "OrcidInputComponent": () => (/* reexport safe */ _lib_components_orcid_input_orcid_input_component__WEBPACK_IMPORTED_MODULE_3__.OrcidInputComponent)
 /* harmony export */ });
 /* harmony import */ var _lib_apicuron_consent_module__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./lib/apicuron-consent.module */ 4618);
 /* harmony import */ var _lib_apicuron_consent_component__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./lib/apicuron-consent.component */ 84);
-/* harmony import */ var _lib_components_orcid_input_orcid_input_component__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./lib/components/orcid-input/orcid-input.component */ 6912);
-/* harmony import */ var _lib_components_checkbox_checkbox_component__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./lib/components/checkbox/checkbox.component */ 4289);
-/* harmony import */ var _lib_apicuron_consent_service__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./lib/apicuron-consent.service */ 7302);
+/* harmony import */ var _lib_components_orcid_consent_gather_orcid_consent_gather_component__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./lib/components/orcid-consent-gather/orcid-consent-gather.component */ 726);
+/* harmony import */ var _lib_components_orcid_input_orcid_input_component__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./lib/components/orcid-input/orcid-input.component */ 6912);
+/* harmony import */ var _lib_components_checkbox_consent_state_checkbox_consent_state_component__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./lib/components/checkbox-consent-state/checkbox-consent-state.component */ 5594);
+/* harmony import */ var _lib_services_config_service__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./lib/services/config.service */ 2649);
+/* harmony import */ var _lib_services_consent_client_service__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./lib/services/consent-client.service */ 8941);
+/* harmony import */ var _lib_services_orcid_auth_service__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./lib/services/orcid-auth.service */ 2123);
+/* harmony import */ var _lib_apicuron_consent_service__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./lib/apicuron-consent.service */ 7302);
 /*
  * Public API Surface of apicuron-consent
  */
+
+
+
+
 
 
 

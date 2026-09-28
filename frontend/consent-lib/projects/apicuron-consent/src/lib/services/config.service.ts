@@ -4,11 +4,18 @@ import { BehaviorSubject, filter, map, Observable } from 'rxjs';
 
 export type ConfigInput = {
   apiUrl: string;
-  tosUrl: string;
-  privacyPolicyUrl: string;
-  permission_name: string;
-  permission_description: string;
-  permission_identifier: string;
+  tosUrl?: string;
+  privacyPolicyUrl?: string;
+  permission_name?: string;
+  permission_description?: string;
+  permission_identifier?: string;
+  clause_identifier?: string;
+  clause_name?: string;
+  clause_description?: string;
+  orcidClientId?: string;
+  orcidRedirectUri?: string;
+  orcidSandbox?: boolean;
+  darkMode?: boolean;
   orcidInputPlaceholder?: string;
   searchHint?: string;
   orcidInputLabel?: string;
@@ -24,20 +31,27 @@ export type ComponentConf = {
   permission_name: string;
   permission_description: string;
   permission_identifier: string;
+  clause_identifier: string;
+  clause_name: string;
+  clause_description: string;
+  orcidClientId: string;
+  orcidRedirectUri: string;
+  orcidSandbox: boolean;
+  darkMode: boolean;
 };
 export type FormType<T extends Record<string, any>> = {
   [K in keyof T]: FormControl<T[K]>;
 };
 export type Permission = {
-  name: string; // Submit ddata to something
-  description: string; // You're alowing to do this and that
-  identifier: string; // submit_data_to_something
+  name: string;
+  description: string;
+  identifier: string;
 };
 
 @Injectable()
 export class ConfigService {
   configurationForm = new FormGroup<FormType<ComponentConf>>({
-    apiUrl: new FormControl<string>('', { nonNullable: true }),
+    apiUrl: new FormControl<string>('', { nonNullable: true, validators: [Validators.required] }),
     orcidInputPlaceholder: new FormControl<string>(
       'Search by ORCID ID or Name',
       { nonNullable: true }
@@ -53,16 +67,27 @@ export class ConfigService {
     }),
     permission_name: new FormControl<string>('', {
       nonNullable: true,
-      validators: [Validators.minLength(1)],
     }),
     permission_description: new FormControl<string>('', {
       nonNullable: true,
-      validators: [Validators.minLength(1)],
     }),
     permission_identifier: new FormControl<string>('', {
       nonNullable: true,
+    }),
+    clause_identifier: new FormControl<string>('', {
+      nonNullable: true,
       validators: [Validators.minLength(1)],
     }),
+    clause_name: new FormControl<string>('', {
+      nonNullable: true,
+    }),
+    clause_description: new FormControl<string>('', {
+      nonNullable: true,
+    }),
+    orcidClientId: new FormControl<string>('', { nonNullable: true }),
+    orcidRedirectUri: new FormControl<string>('', { nonNullable: true }),
+    orcidSandbox: new FormControl<boolean>(false, { nonNullable: true }),
+    darkMode: new FormControl<boolean>(false, { nonNullable: true }),
   });
 
   _config$ = new BehaviorSubject<ComponentConf | null>(null);
@@ -76,25 +101,62 @@ export class ConfigService {
     return this._config$.value as ComponentConf;
   }
 
-  get(key: keyof ComponentConf): Observable<ComponentConf[typeof key]> {
+  get<K extends keyof ComponentConf>(key: K): Observable<ComponentConf[K]> {
     return this.config$.pipe(
       map((config: ComponentConf) => {
         if (!(key in config)) {
-          throw new Error(`Config key ${key} does not exist in configuration`);
+          throw new Error(`Config key ${String(key)} does not exist in configuration`);
         }
         return config[key];
       })
     );
   }
 
+  updateClause(name: string, description: string) {
+    if (this._config$.value) {
+      const current = this._config$.value;
+      const updated: ComponentConf = {
+        ...current,
+        clause_name: name,
+        permission_name: name,
+        clause_description: description,
+        permission_description: description,
+      };
+      this.configurationForm.patchValue({
+        clause_name: name,
+        permission_name: name,
+        clause_description: description,
+        permission_description: description,
+      });
+      this._config$.next(updated);
+    }
+  }
+
   loadConfiguration(config: ConfigInput): ComponentConf {
-    // This ensures to set default values of the configuration form
-    // It also merges the input config with the default values
+    const clauseId = config.clause_identifier || config.permission_identifier || '';
+    const clauseName = config.clause_name || config.permission_name || '';
+    const clauseDesc = config.clause_description || config.permission_description || '';
+
     const defaultValue = this.configurationForm.getRawValue();
-    this.configurationForm.setValue({
+    const merged: ComponentConf = {
       ...defaultValue,
-      ...(config as ComponentConf),
-    });
+      ...(config as Partial<ComponentConf>),
+      clause_identifier: clauseId,
+      permission_identifier: clauseId,
+      clause_name: clauseName,
+      permission_name: clauseName,
+      clause_description: clauseDesc,
+      permission_description: clauseDesc,
+      apiUrl: config.apiUrl || defaultValue.apiUrl,
+      tosUrl: config.tosUrl ?? defaultValue.tosUrl,
+      privacyPolicyUrl: config.privacyPolicyUrl ?? defaultValue.privacyPolicyUrl,
+      orcidClientId: config.orcidClientId ?? defaultValue.orcidClientId,
+      orcidRedirectUri: config.orcidRedirectUri ?? defaultValue.orcidRedirectUri,
+      orcidSandbox: config.orcidSandbox ?? defaultValue.orcidSandbox,
+      darkMode: config.darkMode ?? defaultValue.darkMode,
+    };
+
+    this.configurationForm.setValue(merged);
     if (!this.configurationForm.valid) {
       const errors = Object.entries(this.configurationForm.errors || {})
         .map(([key, value]) => `Error (${key}): ${value}`)

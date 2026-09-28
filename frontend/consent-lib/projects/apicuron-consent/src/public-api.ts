@@ -4,7 +4,24 @@
 
 export * from './lib/apicuron-consent.module';
 export * from './lib/apicuron-consent.component';
+export * from './lib/components/orcid-consent-gather/orcid-consent-gather.component';
 export * from './lib/components/orcid-input/orcid-input.component';
 export * from './lib/components/checkbox-consent-state/checkbox-consent-state.component';
-export { type ConfigInput } from './lib/services/config.service';
+export {
+  type ConfigInput,
+  type ComponentConf,
+  ConfigService,
+} from './lib/services/config.service';
+export {
+  ConsentClientService,
+  type ClauseDto,
+  type ClauseResponseDto,
+  type UserDecidedOnClauseDto,
+} from './lib/services/consent-client.service';
+export {
+  OrcidAuthService,
+  type OrcidUser,
+  type OrcidOauthConfig,
+} from './lib/services/orcid-auth.service';
 export { ApicuronConsentService } from './lib/apicuron-consent.service';
+

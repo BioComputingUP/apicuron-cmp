@@ -1,21 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, ViewEncapsulation } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { ApicuronConsentModule, ConfigInput } from 'apicuron-consent';
+import { ApicuronConsentModule } from 'apicuron-consent';
 import { BaseExampleComponent } from './examples/base.component';
-
-const ExampleConfig: ConfigInput = {
-  apiUrl: 'http://localhost:3000/',
-  privacyPolicyUrl:
-    'https://raw.githubusercontent.com/intact-portal/intact-portal-documentation/master/assets/IntAct-and-Complex-Portal-websites-privacy-notice.pdf',
-  tosUrl: 'https://www.ebi.ac.uk/about/terms-of-use/',
-  permission_name: 'Example Permission',
-  permission_description: 'This is an example permission description.',
-  permission_identifier: 'example_permission_001',
-  orcidInputLabel: 'Enter your ORCID ID',
-  searchHint:
-    'You can link your Account to your ORCID ID to get credited for your contributions.',
-};
+import { GatherExampleComponent } from './examples/gather-example.component';
 
 @Component({
   selector: 'app-root',
@@ -26,6 +14,7 @@ const ExampleConfig: ConfigInput = {
     ReactiveFormsModule,
     ApicuronConsentModule,
     BaseExampleComponent,
+    GatherExampleComponent,
   ],
   encapsulation: ViewEncapsulation.None,
   providers: [],

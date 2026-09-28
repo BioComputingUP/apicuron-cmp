@@ -90,7 +90,7 @@ export class UserDecidedOnClauseDto {
   clause?: ClauseDto | null;
 
   @ApiResponseProperty({
-    type: Boolean,
+    type: Number,
   })
-  isGranted: boolean;
+  status: ConsentStatus;
 }

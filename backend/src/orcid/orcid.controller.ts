@@ -1,7 +1,16 @@
-import { Body, Controller, Get, Param, Post, Query, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Query,
+  Req,
+  Res,
+} from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { OrcidService } from './orcid.service';
-import { type Response } from 'express';
+import { type Request, type Response } from 'express';
 import { OrcidIdPipe } from '../util/orcid-checksum';
 
 @ApiTags('ORCID Management')
@@ -15,6 +24,47 @@ export class OrcidController {
     const searchText = `given-and-family-names:${query} OR credit-name:${query}`;
     const orcidResponse = await this.orcid.expandedSearch(searchText);
     response.status(orcidResponse.status).send(orcidResponse.data);
+  }
+
+  @Get('oauth/config')
+  @ApiOperation({ summary: 'Get public ORCID OAuth configuration' })
+  getOauthConfig(@Req() request: Request) {
+    const origin = `${request.protocol}://${request.get('host')}`;
+    return this.orcid.getPublicOauthConfig(origin);
+  }
+
+  @Get('oauth/callback')
+  @ApiOperation({ summary: 'OAuth popup callback landing page' })
+  oauthCallback(@Res() response: Response) {
+    response.type('html').send(`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>ORCID Authentication</title>
+</head>
+<body>
+  <p>Authenticating with ORCID... Please wait.</p>
+  <script>
+    (function() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var code = params.get('code');
+        var error = params.get('error');
+        if (window.opener) {
+          window.opener.postMessage({ type: 'ORCID_AUTH_CODE', code: code, error: error }, '*');
+          window.close();
+        } else {
+          document.body.innerHTML = code
+            ? '<p>Authentication complete. You may return to the application.</p>'
+            : '<p>Authentication failed: ' + (error || 'Unknown error') + '</p>';
+        }
+      } catch (e) {
+        console.error('Error during postMessage:', e);
+      }
+    })();
+  </script>
+</body>
+</html>`);
   }
 
   @Post('oauth/exchange')
@@ -41,3 +91,4 @@ export class OrcidController {
     return { valid };
   }
 }
+

@@ -9,6 +9,7 @@ import {
   ConsentValue,
 } from './apicuron-consent.service';
 import { OrcidService } from './services/orcid.service';
+import { OrcidAuthService } from './services/orcid-auth.service';
 import { ConsentClientService } from './services/consent-client.service';
 import { BehaviorSubject, Observable } from 'rxjs';
 export const AConsentProviders = [
@@ -16,6 +17,7 @@ export const AConsentProviders = [
   ConsentClientService,
   ApicuronConsentService,
   OrcidService,
+  OrcidAuthService,
 ];
 
 @Component({

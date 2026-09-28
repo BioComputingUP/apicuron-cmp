@@ -225,13 +225,13 @@ export class ConsentManagerController {
       );
     }
 
-    const hasClause = decision.status === ConsentStatus.Granted;
-    const userHasClause = plainToInstance(UserDecidedOnClauseDto, {
+    const hasClause = decision.status;
+    const userHasClause = plainToInstance<UserDecidedOnClauseDto, UserDecidedOnClauseDto>(UserDecidedOnClauseDto, {
       user: {
         orcid: decision.user_orcidId,
       },
       clause: decision.clause,
-      isGranted: hasClause,
+      status: hasClause,
     });
     return userHasClause;
   }

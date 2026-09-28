@@ -126,4 +126,17 @@ describe('OrcidService', () => {
       expect(result).toBe(false);
     });
   });
+
+  describe('getPublicOauthConfig', () => {
+    it('should return public oauth config', () => {
+      const config = service.getPublicOauthConfig('http://localhost:3000');
+      expect(config).toEqual({
+        clientId: 'client-123',
+        isSandbox: true,
+        authorizeUrl: 'https://sandbox.orcid.org/oauth/authorize',
+        callbackUrl: 'http://localhost/callback',
+      });
+    });
+  });
 });
+

@@ -144,4 +144,31 @@ export class OrcidService {
       return false;
     }
   }
+
+  getPublicOauthConfig(originOrBaseUrl?: string): {
+    clientId: string;
+    isSandbox: boolean;
+    authorizeUrl: string;
+    callbackUrl: string;
+  } {
+    const clientId = this.config.get<string>('ORCID_CLIENT_ID') || '';
+    const authorizeUrl = this.isSandbox
+      ? SandboxUrls.oauthAuthorize
+      : orcidUrls.oauthAuthorize;
+
+    let callbackUrl = this.config.get<string>('ORCID_REDIRECT_URI') || '';
+    if (!callbackUrl && originOrBaseUrl) {
+      const trimmed = originOrBaseUrl.endsWith('/')
+        ? originOrBaseUrl.slice(0, -1)
+        : originOrBaseUrl;
+      callbackUrl = `${trimmed}/orcid/oauth/callback`;
+    }
+
+    return {
+      clientId,
+      isSandbox: this.isSandbox,
+      authorizeUrl,
+      callbackUrl,
+    };
+  }
 }
