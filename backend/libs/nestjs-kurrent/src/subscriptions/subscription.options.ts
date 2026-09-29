@@ -15,4 +15,5 @@ export interface DeadLetterHandler {
 
 export interface SubscriptionManagerOptions {
   checkpointBatchSize?: number;
+  enabled?: boolean;
 }

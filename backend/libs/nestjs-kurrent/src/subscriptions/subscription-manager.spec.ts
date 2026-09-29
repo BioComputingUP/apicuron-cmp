@@ -79,6 +79,53 @@ describe('KurrentSubscriptionManager', () => {
     expect(sampleProjInstance.handled[0].type).toBe('TestEvt');
     expect(sampleReactorInstance.reacted).toHaveLength(1);
 
-    manager.onModuleDestroy();
+    await manager.onModuleDestroy();
+  });
+
+  it('should skip discovery and subscriptions when enabled is false', async () => {
+    const disabledManager = new KurrentSubscriptionManager(
+      mockModulesContainer,
+      mockKurrentService,
+      new InMemoryCheckpointStore(),
+      undefined,
+      null,
+      { enabled: false },
+    );
+
+    disabledManager.onModuleInit();
+
+    await new Promise((r) => setTimeout(r, 50));
+
+    expect(mockKurrentService.client.subscribeToStream).not.toHaveBeenCalled();
+    expect(sampleProjInstance.handled).toHaveLength(0);
+    expect(sampleReactorInstance.reacted).toHaveLength(0);
+
+    await disabledManager.onModuleDestroy();
+  });
+
+  it('should allow manually starting subscriptions via start() when disabled initially', async () => {
+    const disabledManager = new KurrentSubscriptionManager(
+      mockModulesContainer,
+      mockKurrentService,
+      new InMemoryCheckpointStore(),
+      undefined,
+      null,
+      { enabled: false },
+    );
+
+    disabledManager.onModuleInit();
+    expect(mockKurrentService.client.subscribeToStream).not.toHaveBeenCalled();
+
+    disabledManager.start();
+
+    await new Promise((r) => setTimeout(r, 100));
+
+    expect(mockKurrentService.client.subscribeToStream).toHaveBeenCalledWith(
+      '$ce-test',
+      expect.anything(),
+    );
+    expect(sampleProjInstance.handled).toHaveLength(1);
+
+    await disabledManager.onModuleDestroy();
   });
 });

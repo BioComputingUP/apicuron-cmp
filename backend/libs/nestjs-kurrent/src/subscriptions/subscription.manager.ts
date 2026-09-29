@@ -67,18 +67,37 @@ export class KurrentSubscriptionManager
   ) {}
 
   onModuleInit(): void {
+    if (this.options.enabled === false) {
+      this.logger.log(
+        'Kurrent subscriptions are disabled; skipping projection and reactor startup.',
+      );
+      return;
+    }
+    this.start();
+  }
+
+  /**
+   * Starts handler discovery and stream subscriptions if not already started.
+   */
+  start(): void {
+    if (this.activeSubscriptions.length > 0) {
+      return;
+    }
     this.discoverHandlers();
     this.startSubscriptions();
   }
 
   async onModuleDestroy(): Promise<void> {
     await Promise.all(this.activeSubscriptions.map((sub) => sub.stop()));
+    this.activeSubscriptions.length = 0;
   }
 
   /**
    * Scans NestJS modules container for providers decorated with @Projection or @Reactor
    */
   private discoverHandlers(): void {
+    this.projections.clear();
+    this.reactors.clear();
     const modules = [...this.modulesContainer.values()];
 
     for (const nestModule of modules) {
