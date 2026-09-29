@@ -95,13 +95,35 @@ export class ClauseProjector implements IProjection {
             orcid_id: orcidId,
           });
         }
-        await tx.insert(userConsentDecisions).values({
-          status: ConsentStatus.Granted,
-          timestamp: new Date(timestamp),
-          revision: event.revision,
-          clause_id: clause_id,
-          user_orcidId: orcidId,
+        const result = tx.query.userConsentDecisions.findFirst({
+          where: {
+            clause_id: clause_id,
+            user_orcidId: orcidId,
+          },
         });
+        if (!result) {
+          await tx.insert(userConsentDecisions).values({
+            status: ConsentStatus.Granted,
+            timestamp: new Date(timestamp),
+            revision: event.revision,
+            clause_id: clause_id,
+            user_orcidId: orcidId,
+          });
+          return;
+        }
+        await tx
+          .update(userConsentDecisions)
+          .set({
+            status: ConsentStatus.Granted,
+            timestamp: new Date(timestamp),
+            revision: event.revision,
+          })
+          .where(
+            and(
+              eq(userConsentDecisions.clause_id, clause_id),
+              eq(userConsentDecisions.user_orcidId, orcidId),
+            ),
+          );
       });
     }
     if (ClauseEvents.UserRevoked.type == event.type) {
@@ -112,6 +134,22 @@ export class ClauseProjector implements IProjection {
           await tx.insert(users).values({
             orcid_id: orcidId,
           });
+        }
+        const result = tx.query.userConsentDecisions.findFirst({
+          where: {
+            clause_id: clause_id,
+            user_orcidId: orcidId,
+          },
+        });
+        if (!result) {
+          await tx.insert(userConsentDecisions).values({
+            status: ConsentStatus.Granted,
+            timestamp: new Date(timestamp),
+            revision: event.revision,
+            clause_id: clause_id,
+            user_orcidId: orcidId,
+          });
+          return;
         }
         await tx
           .update(userConsentDecisions)

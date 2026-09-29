@@ -1,0 +1,264 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "id": "6bc677f0-a5b6-43e1-b919-b53e39eaa664",
+  "prevIds": [
+    "2ae5c21f-9c89-44a9-9f46-85cd4598e0d8"
+  ],
+  "ddl": [
+    {
+      "name": "admin_accounts",
+      "entityType": "tables"
+    },
+    {
+      "name": "clauses",
+      "entityType": "tables"
+    },
+    {
+      "name": "userConsentDecisions",
+      "entityType": "tables"
+    },
+    {
+      "name": "users",
+      "entityType": "tables"
+    },
+    {
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": true,
+      "default": null,
+      "generated": null,
+      "name": "id",
+      "entityType": "columns",
+      "table": "admin_accounts"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "username",
+      "entityType": "columns",
+      "table": "admin_accounts"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "password",
+      "entityType": "columns",
+      "table": "admin_accounts"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "created_at",
+      "entityType": "columns",
+      "table": "admin_accounts"
+    },
+    {
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "identifier",
+      "entityType": "columns",
+      "table": "clauses"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "name",
+      "entityType": "columns",
+      "table": "clauses"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "description",
+      "entityType": "columns",
+      "table": "clauses"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": "false",
+      "generated": null,
+      "name": "is_deleted",
+      "entityType": "columns",
+      "table": "clauses"
+    },
+    {
+      "type": "blob",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "version",
+      "entityType": "columns",
+      "table": "clauses"
+    },
+    {
+      "type": "integer",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "updatedOn",
+      "entityType": "columns",
+      "table": "clauses"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "status",
+      "entityType": "columns",
+      "table": "userConsentDecisions"
+    },
+    {
+      "type": "blob",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "revision",
+      "entityType": "columns",
+      "table": "userConsentDecisions"
+    },
+    {
+      "type": "integer",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "timestamp",
+      "entityType": "columns",
+      "table": "userConsentDecisions"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "clause_id",
+      "entityType": "columns",
+      "table": "userConsentDecisions"
+    },
+    {
+      "type": "text",
+      "notNull": true,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "user_orcidId",
+      "entityType": "columns",
+      "table": "userConsentDecisions"
+    },
+    {
+      "type": "text",
+      "notNull": false,
+      "autoincrement": false,
+      "default": null,
+      "generated": null,
+      "name": "orcid_id",
+      "entityType": "columns",
+      "table": "users"
+    },
+    {
+      "columns": [
+        "clause_id"
+      ],
+      "tableTo": "clauses",
+      "columnsTo": [
+        "identifier"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "name": "fk_userConsentDecisions_clause_id_clauses_identifier_fk",
+      "entityType": "fks",
+      "table": "userConsentDecisions"
+    },
+    {
+      "columns": [
+        "user_orcidId"
+      ],
+      "tableTo": "users",
+      "columnsTo": [
+        "orcid_id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "nameExplicit": false,
+      "name": "fk_userConsentDecisions_user_orcidId_users_orcid_id_fk",
+      "entityType": "fks",
+      "table": "userConsentDecisions"
+    },
+    {
+      "columns": [
+        "clause_id",
+        "user_orcidId",
+        "timestamp"
+      ],
+      "nameExplicit": false,
+      "name": "userConsentDecisions_pk",
+      "entityType": "pks",
+      "table": "userConsentDecisions"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "name": "admin_accounts_pk",
+      "table": "admin_accounts",
+      "entityType": "pks"
+    },
+    {
+      "columns": [
+        "identifier"
+      ],
+      "nameExplicit": false,
+      "name": "clauses_pk",
+      "table": "clauses",
+      "entityType": "pks"
+    },
+    {
+      "columns": [
+        "orcid_id"
+      ],
+      "nameExplicit": false,
+      "name": "users_pk",
+      "table": "users",
+      "entityType": "pks"
+    },
+    {
+      "columns": [
+        "username"
+      ],
+      "nameExplicit": false,
+      "name": "admin_accounts_username_unique",
+      "entityType": "uniques",
+      "table": "admin_accounts"
+    }
+  ],
+  "renames": []
+}
