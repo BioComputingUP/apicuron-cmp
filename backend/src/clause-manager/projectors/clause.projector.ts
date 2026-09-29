@@ -95,7 +95,7 @@ export class ClauseProjector implements IProjection {
             orcid_id: orcidId,
           });
         }
-        const result = tx.query.userConsentDecisions.findFirst({
+        const result = await tx.query.userConsentDecisions.findFirst({
           where: {
             clause_id: clause_id,
             user_orcidId: orcidId,
@@ -135,7 +135,7 @@ export class ClauseProjector implements IProjection {
             orcid_id: orcidId,
           });
         }
-        const result = tx.query.userConsentDecisions.findFirst({
+        const result = await tx.query.userConsentDecisions.findFirst({
           where: {
             clause_id: clause_id,
             user_orcidId: orcidId,
@@ -143,7 +143,7 @@ export class ClauseProjector implements IProjection {
         });
         if (!result) {
           await tx.insert(userConsentDecisions).values({
-            status: ConsentStatus.Granted,
+            status: ConsentStatus.Revoked,
             timestamp: new Date(timestamp),
             revision: event.revision,
             clause_id: clause_id,

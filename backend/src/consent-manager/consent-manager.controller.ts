@@ -232,6 +232,8 @@ export class ConsentManagerController {
       },
       clause: decision.clause,
       status: hasClause,
+    }, {
+      excludeExtraneousValues: true
     });
     return userHasClause;
   }

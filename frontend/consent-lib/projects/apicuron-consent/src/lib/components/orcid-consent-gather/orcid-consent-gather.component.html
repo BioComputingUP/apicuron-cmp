@@ -121,76 +121,77 @@
 
       <!-- Consent Status & Explicit Action Buttons (Authenticated) -->
       <div *ngIf="isAuthenticated$ | async" class="mt-4 pt-3 border-t border-gray-100 dark:border-gray-700/60">
+        <ng-container *ngIf="consentStatus$ | async as status">
+          <!-- Live Status Pill -->
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Current Decision:</span>
+            <div>
+              <span *ngIf="status === 'loading'" class="text-xs px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300 animate-pulse">
+                Checking status...
+              </span>
+              <span *ngIf="status === 'granted'" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300 inline-flex items-center gap-1">
+                <svg class="w-3.5 h-3.5 flex-shrink-0" width="14" height="14" style="width: 14px; height: 14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                Consent Granted
+              </span>
+              <span *ngIf="status === 'revoked'" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-300 inline-flex items-center gap-1">
+                <svg class="w-3.5 h-3.5 flex-shrink-0" width="14" height="14" style="width: 14px; height: 14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+                Consent Revoked
+              </span>
+              <span *ngIf="status === 'undecided'" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">
+                Not Yet Decided
+              </span>
+            </div>
+          </div>
 
-        <!-- Live Status Pill -->
-        <div class="flex items-center justify-between mb-4">
-          <span class="text-xs font-medium text-gray-600 dark:text-gray-400">Current Decision:</span>
-          <div>
-            <span *ngIf="consentStatus === 'loading'" class="text-xs px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300 animate-pulse">
-              Checking status...
-            </span>
-            <span *ngIf="consentStatus === 'granted'" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300 inline-flex items-center gap-1">
-              <svg class="w-3.5 h-3.5 flex-shrink-0" width="14" height="14" style="width: 14px; height: 14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <!-- Action Feedback Toast -->
+          <div *ngIf="actionFeedback" class="mb-3 text-xs p-2.5 rounded-lg border" [ngClass]="{
+            'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800': actionFeedback.type === 'success',
+            'bg-red-50 text-red-800 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-800': actionFeedback.type === 'error'
+          }">
+            {{ actionFeedback.message }}
+          </div>
+
+          <!-- Explicit Actions -->
+          <div class="flex items-center gap-3">
+            <!-- Grant Button -->
+            <button
+              type="button"
+              (click)="onGrantConsent()"
+              [disabled]="submitting || status === 'granted' || (disabled$ | async) === true"
+              class="flex-1 py-2 px-4 rounded-lg font-medium text-sm transition flex items-center justify-center gap-1.5 shadow-sm"
+              [ngClass]="{
+                'bg-indigo-600 hover:bg-indigo-700 text-white': status !== 'granted',
+                'bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed': status === 'granted' || submitting || (disabled$ | async) === true
+              }">
+              <svg *ngIf="!submitting" class="w-4 h-4 flex-shrink-0" width="16" height="16" style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
               </svg>
-              Consent Granted
-            </span>
-            <span *ngIf="consentStatus === 'revoked'" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-300 inline-flex items-center gap-1">
-              <svg class="w-3.5 h-3.5 flex-shrink-0" width="14" height="14" style="width: 14px; height: 14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+              <span *ngIf="submitting && status !== 'granted'">Submitting...</span>
+              <span *ngIf="!submitting || status === 'granted'">Grant Consent</span>
+            </button>
+
+            <!-- Revoke Button -->
+            <button
+              type="button"
+              (click)="onRevokeConsent()"
+              [disabled]="submitting || status !== 'granted' || (disabled$ | async) === true"
+              class="flex-1 py-2 px-4 rounded-lg font-medium text-sm transition flex items-center justify-center gap-1.5 border"
+              [ngClass]="{
+                'border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-400 dark:hover:bg-rose-950/30': status === 'granted',
+                'border-gray-200 dark:border-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed': status !== 'granted' || submitting || (disabled$ | async) === true
+              }">
+              <svg *ngIf="!submitting" class="w-4 h-4 flex-shrink-0" width="16" height="16" style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
               </svg>
-              Consent Revoked
-            </span>
-            <span *ngIf="consentStatus === 'undecided'" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">
-              Not Yet Decided
-            </span>
+              <span *ngIf="submitting && status === 'granted'">Revoking...</span>
+              <span *ngIf="!submitting || status !== 'granted'">Revoke Consent</span>
+            </button>
           </div>
-        </div>
-
-        <!-- Action Feedback Toast -->
-        <div *ngIf="actionFeedback" class="mb-3 text-xs p-2.5 rounded-lg border" [ngClass]="{
-          'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800': actionFeedback.type === 'success',
-          'bg-red-50 text-red-800 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-800': actionFeedback.type === 'error'
-        }">
-          {{ actionFeedback.message }}
-        </div>
-
-        <!-- Explicit Actions -->
-        <div class="flex items-center gap-3">
-          <!-- Grant Button -->
-          <button
-            type="button"
-            (click)="onGrantConsent()"
-            [disabled]="submitting || consentStatus === 'granted' || (disabled$ | async) === true"
-            class="flex-1 py-2 px-4 rounded-lg font-medium text-sm transition flex items-center justify-center gap-1.5 shadow-sm"
-            [ngClass]="{
-              'bg-indigo-600 hover:bg-indigo-700 text-white': consentStatus !== 'granted',
-              'bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed': consentStatus === 'granted' || submitting || (disabled$ | async) === true
-            }">
-            <svg *ngIf="!submitting" class="w-4 h-4 flex-shrink-0" width="16" height="16" style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-            </svg>
-            <span *ngIf="submitting && consentStatus !== 'granted'">Submitting...</span>
-            <span *ngIf="!submitting || consentStatus === 'granted'">Grant Consent</span>
-          </button>
-
-          <!-- Revoke Button -->
-          <button
-            type="button"
-            (click)="onRevokeConsent()"
-            [disabled]="submitting || consentStatus !== 'granted' || (disabled$ | async) === true"
-            class="flex-1 py-2 px-4 rounded-lg font-medium text-sm transition flex items-center justify-center gap-1.5 border"
-            [ngClass]="{
-              'border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-400 dark:hover:bg-rose-950/30': consentStatus === 'granted',
-              'border-gray-200 dark:border-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed': consentStatus !== 'granted' || submitting || (disabled$ | async) === true
-            }">
-            <svg *ngIf="!submitting" class="w-4 h-4 flex-shrink-0" width="16" height="16" style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-            </svg>
-            <span *ngIf="submitting && consentStatus === 'granted'">Revoking...</span>
-            <span *ngIf="!submitting || consentStatus !== 'granted'">Revoke Consent</span>
-          </button>
-        </div>
+        </ng-container>
       </div>
 
     </div>

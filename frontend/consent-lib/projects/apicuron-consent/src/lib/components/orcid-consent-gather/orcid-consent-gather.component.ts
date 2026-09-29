@@ -2,14 +2,32 @@ import {
   Component,
   ElementRef,
   EventEmitter,
+  Inject,
   Input,
   OnDestroy,
   OnInit,
   Output,
+  PLATFORM_ID,
   ViewEncapsulation,
 } from '@angular/core';
-import { BehaviorSubject, Observable, Subject, firstValueFrom } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import {
+  BehaviorSubject,
+  Observable,
+  Subject,
+  combineLatest,
+  firstValueFrom,
+  merge,
+  of,
+} from 'rxjs';
+import {
+  catchError,
+  distinctUntilChanged,
+  map,
+  shareReplay,
+  startWith,
+  switchMap,
+  takeUntil,
+} from 'rxjs/operators';
 import {
   ComponentConf,
   ConfigInput,
@@ -20,6 +38,7 @@ import {
   ConsentClientService,
 } from '../../services/consent-client.service';
 import { OrcidAuthService, OrcidUser } from '../../services/orcid-auth.service';
+import { isPlatformBrowser } from '@angular/common';
 
 export interface ConsentDecisionEvent {
   orcid: string;
@@ -28,8 +47,11 @@ export interface ConsentDecisionEvent {
   status: ConsentStatus;
 }
 
-
 export type ConsentStatus = 'loading' | 'granted' | 'revoked' | 'undecided';
+
+export type ConsentAction =
+  | { type: 'SET_STATUS'; status: ConsentStatus }
+  | { type: 'FETCH' };
 
 @Component({
   selector: 'ac-consent-gather',
@@ -54,24 +76,70 @@ export class OrcidConsentGatherComponent implements OnInit, OnDestroy {
 
   clauseLoading = false;
   submitting = false;
-  consentStatus: ConsentStatus = 'undecided';
   actionFeedback: { type: 'success' | 'error'; message: string } | null = null;
   disabled$ = new BehaviorSubject<boolean>(false);
   darkMode$ = new BehaviorSubject<boolean>(false);
 
+  private actionSubject$ = new Subject<ConsentAction>();
   private destroy$ = new Subject<void>();
+
+  public consentStatus$: Observable<ConsentStatus>;
 
   constructor(
     public configService: ConfigService,
     public orcidAuth: OrcidAuthService,
     public consentClient: ConsentClientService,
-    private elementRef: ElementRef
+    private elementRef: ElementRef,
+    @Inject(PLATFORM_ID) private platformId: object,
   ) {
     this.config$ = this.configService.config$;
     this.currentUser$ = this.orcidAuth.currentUser$;
     this.isAuthenticated$ = this.orcidAuth.isAuthenticated$;
     this.authLoading$ = this.orcidAuth.authLoading$;
     this.authError$ = this.orcidAuth.authError$;
+
+    this.consentStatus$ = combineLatest([
+      this.currentUser$,
+      this.configService.config$,
+    ]).pipe(
+      switchMap(([user, config]) => {
+        const clauseId =
+          this.clauseData?.identifier ||
+          config.clause_identifier ||
+          config.permission_identifier;
+
+        if (!user || !clauseId) {
+          return of('undecided' as ConsentStatus);
+        }
+
+        return merge(
+          of({ type: 'FETCH' as const }),
+          this.actionSubject$,
+        ).pipe(
+          switchMap((action) => {
+            if (action.type === 'SET_STATUS') {
+              return of(action.status);
+            }
+            return this.consentClient
+              .getUserClauseDecisionStatus(clauseId, user.orcid)
+              .pipe(
+                map((decision): ConsentStatus => {
+                  if (decision.status === 1) return 'granted';
+                  if (decision.status === 0) return 'revoked';
+                  return 'undecided';
+                }),
+                startWith('loading' as ConsentStatus),
+                catchError((err) => {
+                  console.error('Error fetching user clause decision status:', err);
+                  return of('undecided' as ConsentStatus);
+                }),
+              );
+          }),
+        );
+      }),
+      distinctUntilChanged(),
+      shareReplay({ bufferSize: 1, refCount: true }),
+    );
   }
 
   @Input() set config(value: ConfigInput) {
@@ -137,7 +205,9 @@ export class OrcidConsentGatherComponent implements OnInit, OnDestroy {
     }
   }
 
-  @Input('dark-mode') set setDarkMode(val: string | boolean | undefined | null) {
+  @Input('dark-mode') set setDarkMode(
+    val: string | boolean | undefined | null,
+  ) {
     if (typeof val === 'string') {
       this.darkMode$.next(val === 'true');
     } else if (typeof val === 'boolean') {
@@ -146,15 +216,7 @@ export class OrcidConsentGatherComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.currentUser$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((user) => {
-        if (user) {
-          this.fetchUserConsentStatus(user.orcid);
-        } else {
-          this.consentStatus = 'undecided';
-        }
-      });
+    this.initClauseData();
   }
 
   ngOnDestroy(): void {
@@ -188,33 +250,17 @@ export class OrcidConsentGatherComponent implements OnInit, OnDestroy {
         this.configService.updateClause(matching.name, matching.description);
       }
     } catch (e) {
-      console.warn('Could not load authoritative clause definition from server, using local config fallback:', e);
+      console.warn(
+        'Could not load authoritative clause definition from server, using local config fallback:',
+        e,
+      );
     } finally {
       this.clauseLoading = false;
     }
   }
 
-  public async fetchUserConsentStatus(orcid: string): Promise<void> {
-    const clauseId = this.clauseData.identifier || this.configService.configValue?.clause_identifier;
-    if (!clauseId) return;
-
-    this.consentStatus = 'loading';
-    try {
-      const decision = await firstValueFrom(
-        this.consentClient.getUserClauseDecisionStatus(clauseId, orcid)
-      );
-
-      if (decision.isGranted) {
-        this.consentStatus = 'granted';
-      } else if (decision.clause) {
-        this.consentStatus = 'revoked';
-      } else {
-        this.consentStatus = 'undecided';
-      }
-    } catch (e) {
-      console.error('Error fetching user clause decision status:', e);
-      this.consentStatus = 'undecided';
-    }
+  public fetchUserConsentStatus(orcid?: string): void {
+    this.actionSubject$.next({ type: 'FETCH' });
   }
 
   public async onConnectOrcid(): Promise<void> {
@@ -228,7 +274,7 @@ export class OrcidConsentGatherComponent implements OnInit, OnDestroy {
 
   public onDisconnect(): void {
     this.orcidAuth.logout();
-    this.consentStatus = 'undecided';
+    this.actionSubject$.next({ type: 'SET_STATUS', status: 'undecided' });
     this.actionFeedback = null;
   }
 
@@ -248,10 +294,10 @@ export class OrcidConsentGatherComponent implements OnInit, OnDestroy {
 
     try {
       await firstValueFrom(
-        this.consentClient.grantConsent(user.orcid, this.clauseData, token)
+        this.consentClient.grantConsent(user.orcid, this.clauseData, token),
       );
 
-      this.consentStatus = 'granted';
+      this.actionSubject$.next({ type: 'SET_STATUS', status: 'granted' });
       this.actionFeedback = {
         type: 'success',
         message: 'Consent successfully granted and recorded on the CMP server.',
@@ -261,16 +307,16 @@ export class OrcidConsentGatherComponent implements OnInit, OnDestroy {
         orcid: user.orcid,
         clauseIdentifier: this.clauseData.identifier,
         timestamp: new Date(),
-        status: this.consentStatus
+        status: 'granted',
       };
 
       this.onConsentEvent.emit(eventPayload);
-      this.dispatchNativeCustomEvent('consent-grant', eventPayload);
-      this.dispatchNativeCustomEvent('consent-change', { ...eventPayload, isGranted: true });
+      this.dispatchNativeCustomEvent('consent-event', eventPayload);
     } catch (err: any) {
       this.actionFeedback = {
         type: 'error',
-        message: err?.error?.message || err?.message || 'Failed to grant consent.',
+        message:
+          err?.error?.message || err?.message || 'Failed to grant consent.',
       };
     } finally {
       this.submitting = false;
@@ -293,10 +339,14 @@ export class OrcidConsentGatherComponent implements OnInit, OnDestroy {
 
     try {
       await firstValueFrom(
-        this.consentClient.revokeConsent(user.orcid, this.clauseData.identifier, token)
+        this.consentClient.revokeConsent(
+          user.orcid,
+          this.clauseData.identifier,
+          token,
+        ),
       );
 
-      this.consentStatus = 'revoked';
+      this.actionSubject$.next({ type: 'SET_STATUS', status: 'revoked' });
       this.actionFeedback = {
         type: 'success',
         message: 'Consent successfully revoked on the CMP server.',
@@ -306,16 +356,16 @@ export class OrcidConsentGatherComponent implements OnInit, OnDestroy {
         orcid: user.orcid,
         clauseIdentifier: this.clauseData.identifier,
         timestamp: new Date(),
-        status: this.consentStatus
+        status: 'revoked',
       };
 
       this.onConsentEvent.emit(eventPayload);
-      this.dispatchNativeCustomEvent('consent-revoke', eventPayload);
-      this.dispatchNativeCustomEvent('consent-change', { ...eventPayload, isGranted: false });
+      this.dispatchNativeCustomEvent('consent-event', eventPayload);
     } catch (err: any) {
       this.actionFeedback = {
         type: 'error',
-        message: err?.error?.message || err?.message || 'Failed to revoke consent.',
+        message:
+          err?.error?.message || err?.message || 'Failed to revoke consent.',
       };
     } finally {
       this.submitting = false;
@@ -323,6 +373,9 @@ export class OrcidConsentGatherComponent implements OnInit, OnDestroy {
   }
 
   private dispatchNativeCustomEvent(name: string, detail: any): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
     try {
       const event = new CustomEvent(name, {
         detail,

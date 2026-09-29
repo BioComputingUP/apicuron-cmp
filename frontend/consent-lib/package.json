@@ -7,6 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "test:lib": "ng test apicuron-consent --watch=false --browsers=ChromeHeadless",
+    "test:lib:watch": "ng test apicuron-consent",
     "build:lib:ng": "npx ng build apicuron-consent",
     "build:lib:tailwind": "npx tailwindcss -c tailwind-library.config.js -i projects/apicuron-consent/src/styles.css -o projects/apicuron-consent/styles.css --minify",
     "build:lib": "npm run build:lib:ng && npm run build:lib:tailwind",

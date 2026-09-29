@@ -1,6 +1,7 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, of, firstValueFrom } from 'rxjs';
+import { delay } from 'rxjs/operators';
 import { OrcidConsentGatherComponent } from './orcid-consent-gather.component';
 import { ConfigService } from '../../services/config.service';
 import { ConsentClientService } from '../../services/consent-client.service';
@@ -36,20 +37,20 @@ describe('OrcidConsentGatherComponent', () => {
       get accessToken() {
         return currentUserSubject.value ? 'test-bearer-token' : null;
       },
-      loginWithOrcid: jest.fn().mockImplementation(() => {
+      loginWithOrcid: jasmine.createSpy('loginWithOrcid').and.callFake(() => {
         const user = { orcid: '0000-0002-1825-0097', name: 'Sofia Hernandez' };
         currentUserSubject.next(user);
         isAuthenticatedSubject.next(true);
         return Promise.resolve(user);
       }),
-      logout: jest.fn().mockImplementation(() => {
+      logout: jasmine.createSpy('logout').and.callFake(() => {
         currentUserSubject.next(null);
         isAuthenticatedSubject.next(false);
       }),
     };
 
     mockConsentClientService = {
-      getClauses: jest.fn().mockReturnValue(
+      getClauses: jasmine.createSpy('getClauses').and.returnValue(
         of([
           {
             identifier: 'test-clause',
@@ -59,7 +60,7 @@ describe('OrcidConsentGatherComponent', () => {
           },
         ])
       ),
-      getUserClauseDecisionStatus: jest.fn().mockReturnValue(
+      getUserClauseDecisionStatus: jasmine.createSpy('getUserClauseDecisionStatus').and.returnValue(
         of({
           user: { orcid: '0000-0002-1825-0097' },
           clause: {
@@ -67,11 +68,11 @@ describe('OrcidConsentGatherComponent', () => {
             name: 'Test Clause',
             description: 'Test Description',
           },
-          isGranted: false,
+          status: 0, // 0 = Revoked
         })
       ),
-      grantConsent: jest.fn().mockReturnValue(of({ success: true })),
-      revokeConsent: jest.fn().mockReturnValue(of({ success: true })),
+      grantConsent: jasmine.createSpy('grantConsent').and.returnValue(of({ success: true })),
+      revokeConsent: jasmine.createSpy('revokeConsent').and.returnValue(of({ success: true })),
     };
 
     mockConfigService = new ConfigService();
@@ -95,66 +96,143 @@ describe('OrcidConsentGatherComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create and have initial undecided state', () => {
+  it('should create and have initial undecided state when unauthenticated', async () => {
     expect(component).toBeTruthy();
-    expect(component.consentStatus).toBe('undecided');
+    const status = await firstValueFrom(component.consentStatus$);
+    expect(status).toBe('undecided');
   });
 
-  it('should load user consent status when authenticated', async () => {
+  it('should reactively acquire status: 0 (revoked) when user authenticates', fakeAsync(() => {
+    let latestStatus: string | undefined;
+    const sub = component.consentStatus$.subscribe((s) => (latestStatus = s));
+    const onConsentSpy = spyOn(component.onConsentEvent, 'emit');
     const user = { orcid: '0000-0002-1825-0097', name: 'Sofia Hernandez' };
+
     currentUserSubject.next(user);
     isAuthenticatedSubject.next(true);
+    tick();
 
-    await component.fetchUserConsentStatus(user.orcid);
     expect(mockConsentClientService.getUserClauseDecisionStatus).toHaveBeenCalledWith(
       'test-clause',
       '0000-0002-1825-0097'
     );
-    expect(component.consentStatus).toBe('revoked');
-  });
+    expect(latestStatus).toBe('revoked');
+    // Verify onConsentEvent was NOT emitted on passive state gathering
+    expect(onConsentSpy).not.toHaveBeenCalled();
+    sub.unsubscribe();
+  }));
 
-  it('should grant consent and emit grant and change events', async () => {
+  it('should reactively acquire status: 1 (granted) when user has granted consent in backend', fakeAsync(() => {
+    mockConsentClientService.getUserClauseDecisionStatus.and.returnValue(
+      of({
+        user: { orcid: '0000-0002-1825-0097' },
+        clause: {
+          identifier: 'test-clause',
+          name: 'Test Clause',
+          description: 'Test Description',
+        },
+        status: 1, // 1 = Granted
+      })
+    );
+
+    let latestStatus: string | undefined;
+    const sub = component.consentStatus$.subscribe((s) => (latestStatus = s));
+    const user = { orcid: '0000-0002-1825-0097', name: 'Sofia Hernandez' };
+    currentUserSubject.next(user);
+    isAuthenticatedSubject.next(true);
+    tick();
+
+    expect(latestStatus).toBe('granted');
+    sub.unsubscribe();
+  }));
+
+  it('should reactively set undecided status when backend returns 404 (status: null)', fakeAsync(() => {
+    mockConsentClientService.getUserClauseDecisionStatus.and.returnValue(
+      of({
+        user: { orcid: '0000-0002-1825-0097' },
+        clause: null,
+        status: null, // 404 Not Found
+      })
+    );
+
+    let latestStatus: string | undefined;
+    const sub = component.consentStatus$.subscribe((s) => (latestStatus = s));
+    const user = { orcid: '0000-0002-1825-0097', name: 'Sofia Hernandez' };
+    currentUserSubject.next(user);
+    isAuthenticatedSubject.next(true);
+    tick();
+
+    expect(latestStatus).toBe('undecided');
+    sub.unsubscribe();
+  }));
+
+  it('should reactively reset consentStatus to undecided when user logs out', fakeAsync(() => {
+    let latestStatus: string | undefined;
+    const sub = component.consentStatus$.subscribe((s) => (latestStatus = s));
+
+    const user = { orcid: '0000-0002-1825-0097', name: 'Sofia Hernandez' };
+    currentUserSubject.next(user);
+    isAuthenticatedSubject.next(true);
+    tick();
+    expect(latestStatus).toBe('revoked');
+
+    currentUserSubject.next(null);
+    isAuthenticatedSubject.next(false);
+    tick();
+    expect(latestStatus).toBe('undecided');
+    sub.unsubscribe();
+  }));
+
+  it('should grant consent and emit onConsentEvent with status: granted', async () => {
     const user = { orcid: '0000-0002-1825-0097', name: 'Sofia Hernandez' };
     currentUserSubject.next(user);
     isAuthenticatedSubject.next(true);
 
-    const grantSpy = jest.spyOn(component.onConsentEvent, 'emit');
+    let latestStatus: string | undefined;
+    const sub = component.consentStatus$.subscribe((s) => (latestStatus = s));
+
+    const grantSpy = spyOn(component.onConsentEvent, 'emit');
 
     let nativeEventFired = false;
-    fixture.nativeElement.addEventListener('consent-grant', (e: any) => {
+    fixture.nativeElement.addEventListener('consent-event', (e: any) => {
       nativeEventFired = true;
       expect(e.detail.orcid).toBe('0000-0002-1825-0097');
+      expect(e.detail.status).toBe('granted');
     });
 
     await component.onGrantConsent();
 
     expect(mockConsentClientService.grantConsent).toHaveBeenCalledWith(
       '0000-0002-1825-0097',
-      expect.objectContaining({ identifier: 'test-clause' }),
+      jasmine.objectContaining({ identifier: 'test-clause' }),
       'test-bearer-token'
     );
-    expect(component.consentStatus).toBe('granted');
+    expect(latestStatus).toBe('granted');
     expect(grantSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ orcid: '0000-0002-1825-0097' })
-    );
-    expect(changeSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ orcid: '0000-0002-1825-0097', isGranted: true })
+      jasmine.objectContaining({
+        orcid: '0000-0002-1825-0097',
+        status: 'granted',
+      })
     );
     expect(nativeEventFired).toBe(true);
+    sub.unsubscribe();
   });
 
-  it('should revoke consent and emit revoke and change events', async () => {
+  it('should revoke consent and emit onConsentEvent with status: revoked', async () => {
     const user = { orcid: '0000-0002-1825-0097', name: 'Sofia Hernandez' };
     currentUserSubject.next(user);
     isAuthenticatedSubject.next(true);
-    component.consentStatus = 'granted';
 
-    const revokeSpy = jest.spyOn(component.onConsentEvent, 'emit');
+    let latestStatus: string | undefined;
+    const sub = component.consentStatus$.subscribe((s) => (latestStatus = s));
+
+    const revokeSpy = spyOn(component.onConsentEvent, 'emit');
 
     let nativeEventFired = false;
-    fixture.nativeElement.addEventListener('consent-revoke', (e: any) => {
+    fixture.nativeElement.addEventListener('consent-event', (e: any) => {
       nativeEventFired = true;
       expect(e.detail.orcid).toBe('0000-0002-1825-0097');
+      expect(e.detail.status).toBe('revoked');
     });
 
     await component.onRevokeConsent();
@@ -164,13 +242,46 @@ describe('OrcidConsentGatherComponent', () => {
       'test-clause',
       'test-bearer-token'
     );
-    expect(component.consentStatus).toBe('revoked');
+    expect(latestStatus).toBe('revoked');
     expect(revokeSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ orcid: '0000-0002-1825-0097' })
-    );
-    expect(changeSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ orcid: '0000-0002-1825-0097', isGranted: false })
+      jasmine.objectContaining({
+        orcid: '0000-0002-1825-0097',
+        status: 'revoked',
+      })
     );
     expect(nativeEventFired).toBe(true);
+    sub.unsubscribe();
   });
+
+  it('should cancel in-flight backend query when user explicitly grants consent', fakeAsync(() => {
+    let latestStatus: string | undefined;
+    const sub = component.consentStatus$.subscribe((s) => (latestStatus = s));
+
+    // Slow backend query (1000ms delay) returning revoked
+    const slowBackend$ = of({
+      user: { orcid: '0000-0002-1825-0097' },
+      clause: { identifier: 'test-clause', name: 'Test', description: '' },
+      status: 0,
+    }).pipe(delay(1000));
+    mockConsentClientService.getUserClauseDecisionStatus.and.returnValue(slowBackend$);
+
+    const user = { orcid: '0000-0002-1825-0097', name: 'Sofia Hernandez' };
+    currentUserSubject.next(user);
+    isAuthenticatedSubject.next(true);
+    tick(100); // in-flight
+
+    expect(latestStatus).toBe('loading');
+
+    // User explicitly grants consent before query completes
+    component.onGrantConsent();
+    tick();
+
+    expect(latestStatus).toBe('granted');
+
+    // Advance remaining time of slow query
+    tick(1000);
+    // Crucial: slow query's revoked status must not overwrite the granted status
+    expect(latestStatus).toBe('granted');
+    sub.unsubscribe();
+  }));
 });

@@ -52,7 +52,7 @@ describe('ConsentClientService', () => {
     req.flush(mockClauses);
   });
 
-  it('should get user clause decision status when found', (done) => {
+  it('should get user clause decision status when found (granted: 1)', (done) => {
     const mockDecision = {
       user: { orcid: '0000-0002-1825-0097' },
       clause: {
@@ -60,13 +60,13 @@ describe('ConsentClientService', () => {
         name: 'Data Sharing',
         description: 'Desc',
       },
-      isGranted: true,
+      status: 1 as const,
     };
 
     service
       .getUserClauseDecisionStatus('data-sharing-clause', '0000-0002-1825-0097')
       .subscribe((res) => {
-        expect(res.isGranted).toBe(true);
+        expect(res.status).toBe(1);
         expect(res.user.orcid).toBe('0000-0002-1825-0097');
         done();
       });
@@ -78,11 +78,37 @@ describe('ConsentClientService', () => {
     req.flush(mockDecision);
   });
 
-  it('should return ungranted default when user clause decision returns 404', (done) => {
+  it('should get user clause decision status when found (revoked: 0)', (done) => {
+    const mockDecision = {
+      user: { orcid: '0000-0002-1825-0097' },
+      clause: {
+        identifier: 'data-sharing-clause',
+        name: 'Data Sharing',
+        description: 'Desc',
+      },
+      status: 0 as const,
+    };
+
     service
       .getUserClauseDecisionStatus('data-sharing-clause', '0000-0002-1825-0097')
       .subscribe((res) => {
-        expect(res.isGranted).toBe(false);
+        expect(res.status).toBe(0);
+        expect(res.user.orcid).toBe('0000-0002-1825-0097');
+        done();
+      });
+
+    const req = httpMock.expectOne(
+      'http://localhost:3000/consent/data-sharing-clause/0000-0002-1825-0097'
+    );
+    expect(req.request.method).toBe('GET');
+    req.flush(mockDecision);
+  });
+
+  it('should return null status when user clause decision returns 404', (done) => {
+    service
+      .getUserClauseDecisionStatus('data-sharing-clause', '0000-0002-1825-0097')
+      .subscribe((res) => {
+        expect(res.status).toBeNull();
         expect(res.user.orcid).toBe('0000-0002-1825-0097');
         expect(res.clause).toBeNull();
         done();

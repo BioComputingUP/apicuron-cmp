@@ -29,7 +29,7 @@ const ExampleConfig: ConfigInput = {
     ReactiveFormsModule,
   ],
   providers: [],
-  styles: [``],
+  styles: [],
   selector: 'app-example-base',
   template: ` <div class="card bg-base-100 shadow-xl dark:bg-base-300">
     <div class="card-body">

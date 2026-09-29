@@ -20,12 +20,19 @@ export interface ClauseResponseDto extends ClauseDto {
   isDeleted: boolean;
 }
 
+export const BackendConsentStatus = {
+  Granted: 1,
+  Revoked: 0,
+} as const;
+export type BackendConsentStatus =
+  (typeof BackendConsentStatus)[keyof typeof BackendConsentStatus];
+
 export interface UserDecidedOnClauseDto {
   user: {
     orcid: string;
   };
   clause?: ClauseDto | null;
-  isGranted: boolean;
+  status: BackendConsentStatus | null;
 }
 
 export type UserConsentState = {
@@ -70,7 +77,7 @@ export class ConsentClientService {
               return of({
                 user: { orcid },
                 clause: null,
-                isGranted: false,
+                status: null,
               });
             }
             throw error;
@@ -181,9 +188,11 @@ export class ConsentClientService {
           };
         }
         const hasPermission =
-          'isGranted' in consentState
-            ? consentState.isGranted
-            : consentState.hasPermission;
+          'status' in consentState
+            ? consentState.status === 1
+            : 'hasPermission' in consentState
+            ? consentState.hasPermission
+            : false;
         return {
           user: {
             orcidId: orcidId,

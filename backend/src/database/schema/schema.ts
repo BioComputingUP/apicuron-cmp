@@ -36,6 +36,7 @@ export const userConsentDecisions = sqliteTable(
   },
   (table) => [
     primaryKey({
+      name: 'unique_key',
       columns: [table.clause_id, table.user_orcidId],
     }),
   ],
