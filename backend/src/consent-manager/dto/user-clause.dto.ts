@@ -4,7 +4,7 @@ import {
   ApiSchema,
   IntersectionType,
 } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Expose, Type } from 'class-transformer';
 import { ClauseDto } from './grant-consent.dto';
 import { OrcidRegex } from 'src/util/orcid-checksum';
 import { IsNotEmpty, IsString, ValidateNested } from 'class-validator';
@@ -21,6 +21,7 @@ export class UserIdentifierDto {
     required: true,
     type: String,
   })
+  @Expose()
   orcid: string;
 }
 
@@ -79,6 +80,8 @@ export class UserDecidedOnClauseDto {
     type: UserIdentifierDto,
     readOnly: true,
   })
+  @Expose()
+  @Type(() => UserIdentifierDto)
   user: UserIdentifierDto;
 
   @ApiProperty({
@@ -87,10 +90,13 @@ export class UserDecidedOnClauseDto {
     type: ClauseDto,
     description: 'Clause can be null if not granted',
   })
+  @Expose()
+  @Type(() => ClauseDto)
   clause?: ClauseDto | null;
 
   @ApiResponseProperty({
     type: Number,
   })
+  @Expose()
   status: ConsentStatus;
 }

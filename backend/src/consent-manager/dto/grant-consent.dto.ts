@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Expose } from 'class-transformer';
 import { IsNotEmpty, IsString, ValidateNested } from 'class-validator';
 import { IsOrcid } from 'src/util/orcid-checksum';
 
@@ -14,6 +15,7 @@ export class ClauseDto {
   })
   @IsString()
   @IsNotEmpty()
+  @Expose()
   name: string;
 
   @ApiProperty({
@@ -22,6 +24,7 @@ export class ClauseDto {
   })
   @IsString()
   @IsNotEmpty()
+  @Expose()
   description: string;
 
   @ApiProperty({
@@ -30,6 +33,7 @@ export class ClauseDto {
   })
   @IsString()
   @IsNotEmpty()
+  @Expose()
   identifier: string;
 }
 

@@ -1,21 +1,20 @@
 import { KurrentModule } from '@biocomputingup/nestjs-kurrent';
-import { Module } from '@nestjs/common';
+import { DynamicModule, Module, Provider } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { CqrsModule } from '@nestjs/cqrs';
+import { AdminAuthModule } from './admin-auth/admin-auth.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { ConsentManagerModule } from './consent-manager/consent-manager.module';
-import { OrcidModule } from './orcid/orcid.module';
-import { ClauseManagerModule } from './clause-manager/clause-manager.module';
-import { DatabaseModule } from './database/database.module';
-import { AdminAuthModule } from './admin-auth/admin-auth.module';
 import { AuthModule } from './auth/auth.module';
-
+import { ClauseManagerModule } from './clause-manager/clause-manager.module';
+import { ConsentManagerModule } from './consent-manager/consent-manager.module';
+import { DatabaseModule } from './database/database.module';
+import { OrcidModule } from './orcid/orcid.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      ignoreEnvFile: true,
+      // ignoreEnvFile: true,
     }),
     AuthModule,
     CqrsModule.forRoot(),
@@ -40,5 +39,13 @@ import { AuthModule } from './auth/auth.module';
   ],
   controllers: [AppController],
   providers: [AppService],
+  exports: [AdminAuthModule],
 })
-export class AppModule {}
+export class AppModule {
+  static withProviders(providers: Provider[]): DynamicModule {
+    return {
+      module: AppModule,
+      providers,
+    };
+  }
+}

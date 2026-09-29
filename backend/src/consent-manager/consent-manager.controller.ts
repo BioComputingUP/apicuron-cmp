@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Body,
+  ClassSerializerInterceptor,
   Controller,
   ForbiddenException,
   Get,
@@ -10,12 +11,14 @@ import {
   Param,
   Post,
   Req,
+  SerializeOptions,
+  UseInterceptors,
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { plainToInstance } from 'class-transformer';
 import { Request } from 'express';
 import { type DBClient, InjectDBClient } from 'src/database/';
-import { ConsentStatus } from 'src/database/types';
+import { ConsentStatus, format } from 'src/database/types';
 import { assertError } from 'src/util/assert-error';
 import { JwtPayload } from '../auth/auth.types';
 import { ClauseModel } from '../clause-manager/models/clause.model';
@@ -203,6 +206,8 @@ export class ConsentManagerController {
     return response;
   }
 
+  @UseInterceptors(ClassSerializerInterceptor)
+  @SerializeOptions({ excludeExtraneousValues: true, type: UserDecidedOnClauseDto })
   @Get(':clause_id/:orcid')
   @GetUserClauseDecisionOperation()
   async getUserClauseDecisionStatus(
@@ -225,16 +230,28 @@ export class ConsentManagerController {
       );
     }
 
+    this.logger.debug(
+      `Found Decision for ${clause_id}/${orcid} status=${format(decision.status)} timestamp=${decision.timestamp}`,
+    );
     const hasClause = decision.status;
-    const userHasClause = plainToInstance<UserDecidedOnClauseDto, UserDecidedOnClauseDto>(UserDecidedOnClauseDto, {
+    // const userHasClause = plainToInstance<
+    //   UserDecidedOnClauseDto,
+    //   UserDecidedOnClauseDto
+    // >(
+    //   UserDecidedOnClauseDto,
+    //   ,
+    //   {
+    //     excludeExtraneousValues: true,
+
+    //   },
+    // );
+    // console.log({ userHasClause });
+    return {
       user: {
         orcid: decision.user_orcidId,
       },
       clause: decision.clause,
       status: hasClause,
-    }, {
-      excludeExtraneousValues: true
-    });
-    return userHasClause;
+    };
   }
 }

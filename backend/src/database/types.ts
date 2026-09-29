@@ -6,3 +6,19 @@ export const ConsentStatus = {
 
 // 2. Extract the type of the values (1 | 2 | 3)
 export type ConsentStatus = (typeof ConsentStatus)[keyof typeof ConsentStatus];
+
+type ConsentStatusKey = keyof typeof ConsentStatus;
+
+const ConsentStatusInversed: Record<ConsentStatus, ConsentStatusKey> =
+  Object.keys(ConsentStatus)
+    .map((key) => [key, ConsentStatus[key]])
+    .reduce(
+      (acc, [key, val]) => {
+        acc[val] = key;
+        return acc;
+      },
+      {} as Record<ConsentStatus, ConsentStatusKey>,
+    );
+export function format(status: ConsentStatus): string {
+  return ConsentStatusInversed[status];
+}
