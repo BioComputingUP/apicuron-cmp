@@ -35,9 +35,24 @@ export class AdminAuthService {
     username: string,
     passwordPlain: string,
   ): Promise<SetupResponseDto> {
-    const existingAdmins = await this.db.select().from(adminAccounts).limit(1);
-    if (existingAdmins.length > 0) {
+    const existingAdmins = await this.needsSetup();
+    if (!existingAdmins.needsSetup) {
       throw new ConflictException('Admin account already exists');
+    }
+
+    return this.createAdmin(username, passwordPlain);
+  }
+  async createAdmin(
+    username: string,
+    passwordPlain: string,
+  ): Promise<SetupResponseDto> {
+    const conflictingUsername = await this.db
+      .select()
+      .from(adminAccounts)
+      .where(eq(adminAccounts.username, username));
+
+    if (conflictingUsername.length > 0) {
+      throw new ConflictException(`Admin account with username ${username} used`);
     }
 
     const hashedPassword = await bcrypt.hash(passwordPlain, 10);
