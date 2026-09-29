@@ -7,7 +7,7 @@ import {
 import { Injectable, Logger } from '@nestjs/common';
 import { and, eq } from 'drizzle-orm';
 import { SQLiteAsyncTransaction } from 'drizzle-orm/sqlite-core';
-import { ConsentStatus } from 'src/database/types';
+import { ConsentStatus } from '../../database/types';
 import type { DBClient, schema } from '../../database';
 import { InjectDBClient } from '../../database';
 import {
