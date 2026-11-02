@@ -3,6 +3,9 @@
       "TypeScript": {
          "language_servers": ["vtsls"],
       },
+      "HTML": {
+         "formatter": "language_server"
+      },
    },
    "lsp": {
       "vtsls": {
