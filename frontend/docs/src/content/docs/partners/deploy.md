@@ -1,0 +1,102 @@
+---
+title: Deploy
+description: Run the CMP in production on your own infrastructure with Docker Compose.
+---
+
+A CMP deployment is three containers behind your own reverse proxy.
+
+| Service | Image | Exposed |
+|---------|-------|---------|
+| `backend` | CMP backend (`node dist/main`) | Through the reverse proxy, e.g. `https://cmp.example.org` |
+| `dashboard` | Static dashboard on nginx | Through the reverse proxy, e.g. `https://cmp-admin.example.org` |
+| `kurrentdb` | `kurrentplatform/kurrentdb` | **Never.** Internal Docker network only. |
+
+:::note[Coming soon]
+`docker-compose.prod.yml` and the production images are being prepared (tasks `DEPLOY-1`…`DEPLOY-6`). Until then, only the development Compose file in the repository is available. Don't expose it to the internet.
+:::
+
+## Prerequisites
+
+- A Linux host with Docker and the Compose plugin
+- Two DNS names: one for the API and one for the dashboard
+- A reverse proxy that terminates TLS (Caddy, nginx, Traefik…)
+- An [ORCID application](/partners/orcid/)
+
+## 1. Get the deployment files
+
+```bash
+git clone https://github.com/BioComputingUP/apicuron-cmp.git
+cd apicuron-cmp
+cp .env.example .env
+```
+
+## 2. Configure
+
+Edit `.env`. At a minimum, set:
+
+```dotenv
+JWT_SECRET=<output of: openssl rand -hex 32>
+ORCID_CLIENT_ID=APP-XXXXXXXXXXXXXXXX
+ORCID_CLIENT_SECRET=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+ORCID_REDIRECT_URI=https://cmp.example.org/orcid/oauth/callback
+CORS_ORIGINS=https://www.my-resource.org,https://cmp-admin.example.org
+API_URL=https://cmp.example.org
+```
+
+All options are listed in [Configuration](/partners/configuration/).
+
+## 3. Start
+
+```bash
+docker compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml logs -f backend
+```
+
+The backend waits for KurrentDB to report healthy, then runs the SQLite migrations automatically.
+
+## 4. Put it behind your reverse proxy
+
+Example using Caddy, which obtains TLS certificates automatically:
+
+```txt
+cmp.example.org {
+    reverse_proxy localhost:3000
+}
+
+cmp-admin.example.org {
+    reverse_proxy localhost:8080
+}
+```
+
+Check that `https://cmp.example.org/docs` (Swagger) and `https://cmp.example.org/widget/widget.js` both respond.
+
+## 5. Create the first admin
+
+Follow [Create the first admin](/partners/first-admin/).
+
+## Data and backups
+
+| Volume | Contents | Back up? |
+|--------|----------|----------|
+| `kurrentdb-data` | The event log, which is your **audit trail** | **Yes.** This is the source of truth. |
+| `backend-data` | SQLite read model | Optional. It is rebuilt from events if lost. |
+
+Back up the KurrentDB volume regularly, and store the copies somewhere the CMP host can't modify. If the read model is ever corrupted, delete the SQLite file and restart the backend: the projector replays every event.
+
+## Upgrading
+
+```bash
+git pull
+docker compose -f docker-compose.prod.yml pull
+docker compose -f docker-compose.prod.yml up -d
+```
+
+The widget script is bundled with the backend at a pinned version, so it always matches the API it talks to.
+
+## Security checklist
+
+- [ ] KurrentDB has no published ports.
+- [ ] `JWT_SECRET` is long and random. The backend refuses to start without it.
+- [ ] `CORS_ORIGINS` lists only your website and dashboard origins.
+- [ ] TLS is enabled on both public hostnames.
+- [ ] Backups of the KurrentDB volume are tested.

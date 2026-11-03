@@ -1,0 +1,83 @@
+---
+title: REST API
+description: All CMP backend endpoints, with their access rules.
+---
+
+Every instance serves an interactive Swagger UI at **`/docs`**. This page summarises the API.
+
+## Authentication
+
+The API issues HS256 JWTs signed with `JWT_SECRET`, valid for 12 hours. Send them as `Authorization: Bearer <token>`.
+
+| Role | Obtained from |
+|------|---------------|
+| `admin` | `POST /admin-auth/login` |
+| `orcid_user` | `POST /orcid/oauth/exchange` after ORCID sign-in (the widget does this) |
+
+## Consent
+
+| Method | Path | Access | Description |
+|--------|------|--------|-------------|
+| `POST` | `/consent/grant` | orcid_user (self) | Grant consent. Body: `{ "orcidId", "clauseIdentifier" }` |
+| `POST` | `/consent/revoke` | orcid_user (self) | Revoke consent. Body: `{ "orcidId", "clauseIdentifier" }` |
+| `GET` | `/consent` | admin | All users with their decisions |
+| `GET` | `/consent/:clause_id` | admin | Users with a decision on a clause |
+| `GET` | `/consent/:clause_id/:orcid` | orcid_user (self) | One decision. `status` 1 = granted, 0 = revoked; `404` if none |
+
+"Self" means the token's ORCID iD must equal the one in the body or path, otherwise the API returns `403`. Grant and revoke also check that the ORCID iD exists in the registry (`400` if not).
+
+:::note[Coming soon]
+- The `GET` access rules are being enforced (tasks `AUTH-1` and `AUTH-2`).
+- The symmetric `clauseIdentifier` body for grant is task `BE-2`. Current builds expect `{ "orcidId", "clause": { "identifier" } }` for grant.
+:::
+
+## Clauses
+
+| Method | Path | Access | Description |
+|--------|------|--------|-------------|
+| `GET` | `/clauses?includeDeleted=true` | public | List clauses |
+| `POST` | `/clauses` | admin | Create. Body: `{ "identifier", "name", "description" }` |
+| `PUT` | `/clauses/:identifier` | admin | Modify the name and/or description |
+| `DELETE` | `/clauses/:identifier` | admin | Soft delete |
+
+## Webhooks
+
+| Method | Path | Access | Description |
+|--------|------|--------|-------------|
+| `GET` | `/webhooks` | admin | List endpoints |
+| `POST` | `/webhooks` | admin | Create. Body: `{ "url", "events": [...], "clauses"?: [...] }`. The response includes the secret, shown only once. |
+| `PUT` | `/webhooks/:id` | admin | Update the URL, events, clauses or `enabled` |
+| `DELETE` | `/webhooks/:id` | admin | Remove |
+| `POST` | `/webhooks/:id/rotate-secret` | admin | Issue a new secret |
+| `POST` | `/webhooks/:id/test` | admin | Send a `ping` event |
+| `GET` | `/webhooks/:id/deliveries` | admin | Delivery log |
+
+:::note[Coming soon]
+The webhook endpoints are tasks `HOOK-2` and `HOOK-6`.
+:::
+
+## ORCID
+
+| Method | Path | Access | Description |
+|--------|------|--------|-------------|
+| `GET` | `/orcid/oauth/config` | public | Client id, authorize URL, callback URL and sandbox flag (used by the widget) |
+| `GET` | `/orcid/oauth/callback` | public | ORCID redirect target. It hands the code back to the widget popup. |
+| `POST` | `/orcid/oauth/exchange` | public | `{ code, redirectUri }` → `{ access_token, orcid, name }` |
+| `GET` | `/orcid/verify/:orcidId` | public | Check that an ORCID iD exists |
+| `GET` | `/orcid/search?query=` | public | Proxy to the ORCID expanded search |
+
+## Admin authentication
+
+| Method | Path | Access | Description |
+|--------|------|--------|-------------|
+| `GET` | `/admin-auth/needs-setup` | public | `{ needsSetup: boolean }` |
+| `POST` | `/admin-auth/setup` | public, first admin only | Create the first admin |
+| `POST` | `/admin-auth/login` | public | `{ username, password }` → `{ access_token }` |
+| `GET` | `/admin-auth/validate` | admin | `{ valid: true }` if the token is valid |
+
+## Static
+
+| Path | Description |
+|------|-------------|
+| `/widget/widget.js` | The consent widget bundle, at the version pinned by this backend (task `WIDGET-4`) |
+| `/docs` | Swagger UI |

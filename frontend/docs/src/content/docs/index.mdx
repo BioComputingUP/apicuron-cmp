@@ -1,40 +1,47 @@
 ---
-title: Welcome to Starlight
-description: Get started building your docs site with Starlight.
-template: splash # Remove or comment out this line to display the site sidebar on this page.
+title: APICURON Consent Management Platform
+description: Collect, audit and share GDPR consent from your contributors, identified by ORCID.
+template: splash
 hero:
-  tagline: Congrats on setting up a new Starlight project!
-  image:
-    file: ../../assets/houston.webp
+  tagline: A self-hosted platform for collecting explicit, auditable GDPR consent from your contributors, identified by their ORCID iD, and for notifying APICURON and your own systems whenever it changes.
   actions:
-    - text: Example Guide
-      link: /guides/example/
+    - text: I'm setting up or integrating
+      link: /partners/overview/
       icon: right-arrow
-    - text: Read the Starlight docs
-      link: https://starlight.astro.build
-      icon: external
+    - text: I'm an administrator
+      link: /admins/getting-started/
+      icon: setting
       variant: minimal
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
-
-## Next steps
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
 <CardGrid stagger>
-	<Card title="Update content" icon="pencil">
-		Edit `src/content/docs/index.mdx` to see this page change.
+	<Card title="Append-only audit trail" icon="document">
+		Every grant, revocation and clause change is stored as an immutable event in KurrentDB, so you can demonstrate compliance (GDPR Art. 5(2), 7(1)).
 	</Card>
-	<Card title="Change page layout" icon="document">
-		Delete `template: splash` in `src/content/docs/index.mdx` to display a
-		sidebar on this page.
+	<Card title="Drop-in web component" icon="puzzle">
+		One `<script>` tag and `<ac-consent-gather>`. Users sign in with ORCID and explicitly grant or revoke consent.
 	</Card>
-	<Card title="Add new content" icon="add-document">
-		Add Markdown or MDX files to `src/content/docs` to create new pages.
+	<Card title="Webhooks" icon="rocket">
+		APICURON and your own services receive signed notifications whenever a contributor's consent changes.
 	</Card>
-	<Card title="Configure your site" icon="setting">
-		Edit your `sidebar` and other config in `astro.config.mjs`.
+	<Card title="Admin dashboard" icon="setting">
+		Define clauses, review decisions, manage webhooks.
 	</Card>
-	<Card title="Read the docs" icon="open-book">
-		Learn more in [the Starlight Docs](https://starlight.astro.build/).
-	</Card>
+</CardGrid>
+
+## Choose your path
+
+<CardGrid>
+	<LinkCard
+		title="Partner developers"
+		description="Deploy the CMP on your infrastructure, register with ORCID, embed the widget and connect APICURON."
+		href="/partners/overview/"
+	/>
+	<LinkCard
+		title="Administrators"
+		description="Sign in to the dashboard, write consent clauses, review decisions and manage webhooks."
+		href="/admins/getting-started/"
+	/>
 </CardGrid>

@@ -32,3 +32,10 @@ The backend is fully tested. Whenever you modify logic in the backend:
 
 ## 5. Directory Structure
 Work primarily in `/backend/src`. For logic related to the CQRS patterns and KurrentDB Event Sourcing, defer to the specialized `cmp-kurrent-cqrs` skill.
+
+## 6. Configuration & Setup Notes
+- **ORCID sandbox:** development uses the ORCID sandbox. The target is an explicit `ORCID_SANDBOX=true|false` flag (task `CONF-1` in `/MISALIGNMENTS.md`); today, sandbox mode is inferred from the `ORCID_API_URL` hostname containing `sandbox`.
+- **Admin accounts:** `src/cli.ts` (nest-commander) provides `create-admin`. Run it with `npx tsx src/cli.ts create-admin`. The target is an `npm run create-admin` script that can also add more admins (task `CONF-3`). The CLI disables KurrentDB subscriptions through `KURRENT_ENABLE_SUBSCRIPTIONS=false`.
+- **Migrations:** Drizzle migrations in `/backend/drizzle` are applied automatically at startup.
+- **KurrentDB lib:** `@biocomputingup/nestjs-kurrent` is the local library at `/backend/libs/nestjs-kurrent`, not an npm package.
+- **User-facing docs** live in `/frontend/docs` (Starlight). Update them when you change an endpoint, an env var or the widget API.

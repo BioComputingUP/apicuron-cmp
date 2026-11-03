@@ -3,6 +3,15 @@
 This project is a Basic system to gather and store consent from users regarding various permissions.
 The system offers strong audit guarantees through its architecture
 
+## Getting started
+
+User documentation lives in the Astro Starlight site in [`frontend/docs`](frontend/docs). Run it with `cd frontend/docs && nvm use && npm ci && npm run dev`. It has two reading paths:
+
+- **Partner developers**: deploy, configure ORCID, embed the widget, receive webhooks, integrate with APICURON.
+- **Administrators**: dashboard, clauses, consent review, webhooks, audit trail.
+
+Contributor notes are in [Development](#development) below. Known gaps and planned work are in [`MISALIGNMENTS.md`](MISALIGNMENTS.md).
+
 ## System Overview
 
 This project aims to offer a solution that can help partner platforms and APICURON maintain compliance with GDPR regulations, streamlining compliance and reducing risk factors when sharing personal data.
@@ -75,3 +84,56 @@ Using the web component, users can offer or withdraw consent. The web component 
 #### Query Consent Data
 
 The system architecture mandates that the Web Server function as the authoritative Query Interface for consent data. This interface facilitates the synchronous retrieval of the aggregated consent state for a specified data subject. Critically, this function is designed to operate independently of the system's asynchronous event-driven workflows (e.g., consent recording or update propagation). This design ensures that partner resources, utilizing this API endpoint, can consistently and immediately access the most recent, consolidated consent record necessary for lawful data processing.
+
+## Development
+
+### Projects and Node versions
+
+Each project pins its Node version in `.nvmrc`. Run `nvm use` in each folder.
+
+| Project | Folder | Node | Framework |
+|---------|--------|------|-----------|
+| Backend | `backend/` | 22 (`lts/jod`) | NestJS 11, CQRS, Drizzle + SQLite, KurrentDB |
+| Consent widget | `frontend/consent-lib/` | 16 (`lts/gallium`) | Angular 14 library + Angular Elements |
+| Dashboard | `frontend/dashboard/` | 24 | Angular 22 |
+| Docs | `frontend/docs/` | 24 | Astro Starlight |
+
+### Running the stack locally
+
+```bash
+cp .env.example .env                                   # set JWT_SECRET and the ORCID sandbox credentials
+docker compose run --rm --no-deps backend npm ci       # the dev containers mount the source folders
+docker compose run --rm --no-deps dashboard npm ci
+docker compose up -d                                   # API :3000 (Swagger at /docs), dashboard :4200, KurrentDB UI :2113
+```
+
+To run the backend on the host instead, start only `kurrentdb` and add `127.0.0.1 kurrentdb` to `/etc/hosts`. The connection string is hardcoded until `DEPLOY-1` lands.
+
+### ORCID sandbox (development)
+
+Register an app at <https://sandbox.orcid.org> with the redirect URI `http://localhost:3000/orcid/oauth/callback`, then set `ORCID_SANDBOX=true` together with the sandbox client id and secret. Until `CONF-1` lands, sandbox mode is enabled by setting `ORCID_API_URL=https://pub.sandbox.orcid.org/v3.0/`.
+
+### Backend
+
+| Command (in `backend/`) | Purpose |
+|-------------------------|---------|
+| `npm run start:dev` | Watch mode |
+| `npm test` / `npm run test:e2e` | Jest unit tests / e2e (needs KurrentDB) |
+| `npm run lint` / `npm run format` | ESLint / Prettier |
+| `npx drizzle-kit generate` | Generate a migration from `src/database/schema` into `drizzle/` (applied automatically on startup) |
+| `npx tsx src/cli.ts create-admin` | Create an admin from the CLI (`npm run create-admin` after `CONF-3`) |
+
+The KurrentDB integration is the local library `backend/libs/nestjs-kurrent`, imported as `@biocomputingup/nestjs-kurrent`. To rebuild the SQLite read model, delete the file at `DB_FILE_PATH` and restart; the projector replays every event.
+
+### Consent widget
+
+| Command (in `frontend/consent-lib/`) | Purpose |
+|--------------------------------------|---------|
+| `npm run watch:app` | Library + Tailwind in watch mode + demo app |
+| `npm run build:lib` | Build the Angular library |
+| `npm run build:wc` | Build the web component bundle (`projects/apicuron-consent-wc/demo/widget.js` for now; see `WIDGET-2`) |
+| `npm run test:lib` | Karma tests |
+
+### Dashboard
+
+In `frontend/dashboard/`: `npm start` serves on :4200, and `npm test` runs Vitest. The API URL comes from `src/environments/environment.ts` (runtime `config.json` after `DEPLOY-3`).
