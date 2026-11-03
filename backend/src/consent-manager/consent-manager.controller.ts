@@ -5,38 +5,37 @@ import {
   Controller,
   ForbiddenException,
   Get,
-  InternalServerErrorException,
   Logger,
   NotFoundException,
   Param,
   Post,
-  Req,
   SerializeOptions,
   UseInterceptors,
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { plainToInstance } from 'class-transformer';
-import { Request } from 'express';
 import { type DBClient, InjectDBClient } from 'src/database/';
-import { ConsentStatus, format } from 'src/database/types';
-import { assertError } from 'src/util/assert-error';
-import { JwtPayload } from '../auth/auth.types';
+import { format } from 'src/database/types';
+import { User } from '../admin-auth/current-admin.decorator';
+import { type JwtPayload } from '../auth/auth.types';
+import { Authenticated } from '../auth/decorators/authenticated.decorator';
+import { OrcidAuthenticated } from '../auth/decorators/orcid-authenticated.decorator';
+import { toClauseHttpError } from '../clause-manager/clause-errors';
 import { ClauseModel } from '../clause-manager/models/clause.model';
-import { OrcidAuthenticated } from '../orcid/orcid-authenticated.decorator';
 import { OrcidService } from '../orcid/orcid.service';
 import {
   GetAllConsentsOperation,
   GetUserClauseDecisionOperation,
   GetUsersByClauseOperation,
 } from './consent-manager.decorators';
-import { OrcidGrantConsentDto } from './dto/grant-consent.dto';
+import { ConsentDecisionRequestDto } from './dto/grant-consent.dto';
 import {
   ClauseDecisionDto,
   ClauseIdDto,
   ClauseUserIdDto,
   UserClauseDecisionsDto,
+  ClauseUserDecisionDto,
   UserDecidedOnClauseDto,
-  UserIdentifierDto,
 } from './dto/user-clause.dto';
 
 @Controller('consent')
@@ -49,106 +48,97 @@ export class ConsentManagerController {
     protected orcidService: OrcidService,
   ) {}
 
-  @ApiOperation({
-    summary: 'Grant consent for a user and a specific clause',
-    description:
-      'Grants consent for a user and a specific clause by appending a ConsentGranted event to the consent stream.',
-    // tags: ['Consent Management'],
-  })
-  @Post('grant')
-  @OrcidAuthenticated()
-  async grantConsent(
-    @Body() grantConsent: OrcidGrantConsentDto,
-    @Req() req: Request & { user: JwtPayload },
-  ) {
-    const authenticatedOrcid = req.user.sub;
-    if (authenticatedOrcid !== grantConsent.orcidId) {
+  /**
+   * Ensures the signed-in ORCID user acts on their own behalf and that the
+   * ORCID iD exists on the registry.
+   */
+  private async assertSelf(user: JwtPayload, orcidId: string) {
+    if (user.sub !== orcidId) {
       throw new ForbiddenException(
-        'You cannot grant consent for another ORCID user',
+        'You can only record decisions for your own ORCID iD',
       );
     }
-
-    const verified = await this.orcidService.verifyOrcidId(
-      grantConsent.orcidId,
-    );
+    const verified = await this.orcidService.verifyOrcidId(orcidId);
     if (!verified) {
       throw new BadRequestException(
-        `ORCID ID ${grantConsent.orcidId} is invalid or does not exist on the registry`,
-      );
-    }
-
-    try {
-      await this.clauseModel.grantUserConsent(
-        grantConsent.clause.identifier,
-        grantConsent.orcidId,
-        Date.now(),
-      );
-      this.logger.debug(
-        `Consent granted successfully for user: ${grantConsent.orcidId} and clause: ${grantConsent.clause.identifier}`,
-      );
-      return { success: true };
-    } catch (error: unknown) {
-      assertError(error);
-      if (error instanceof Error) {
-        this.logger.error(error?.message, error?.stack, error?.name);
-      }
-      throw new InternalServerErrorException(
-        `An internal Error occured when granting consent`,
+        `ORCID ID ${orcidId} is invalid or does not exist on the registry`,
       );
     }
   }
 
   @ApiOperation({
+    summary: 'Grant consent for a user and a specific clause',
+    description:
+      'Appends a UserGrantedConsent event to the clause stream. Only the signed-in ORCID user can grant consent for themselves.',
+  })
+  @Post('grant')
+  @OrcidAuthenticated()
+  async grantConsent(
+    @Body() body: ConsentDecisionRequestDto,
+    @User() user: JwtPayload,
+  ) {
+    await this.assertSelf(user, body.orcidId);
+    try {
+      await this.clauseModel.grantUserConsent(
+        body.clauseIdentifier,
+        body.orcidId,
+        Date.now(),
+      );
+    } catch (error: unknown) {
+      this.logger.error(
+        `Failed to grant consent for ${body.orcidId} on ${body.clauseIdentifier}`,
+        error instanceof Error ? error.stack : String(error),
+      );
+      throw toClauseHttpError(
+        error,
+        'An internal error occurred when granting consent',
+      );
+    }
+    this.logger.debug(
+      `Consent granted for ${body.orcidId} on ${body.clauseIdentifier}`,
+    );
+    return { success: true };
+  }
+
+  @ApiOperation({
     summary: 'Revoke consent for a user and a specific clause',
     description:
-      'Revokes consent for a user and a specific clause by appending a ConsentRevoked event.',
+      'Appends a UserRevokedConsent event to the clause stream. Only the signed-in ORCID user can revoke consent for themselves.',
   })
   @Post('revoke')
   @OrcidAuthenticated()
   async revokeConsent(
-    @Body() body: { orcidId: string; clauseIdentifier: string },
-    @Req() req: Request & { user: JwtPayload },
+    @Body() body: ConsentDecisionRequestDto,
+    @User() user: JwtPayload,
   ) {
-    const authenticatedOrcid = req.user.sub;
-    if (authenticatedOrcid !== body.orcidId) {
-      throw new ForbiddenException(
-        'You cannot revoke consent for another ORCID user',
-      );
-    }
-
-    const verified = await this.orcidService.verifyOrcidId(body.orcidId);
-    if (!verified) {
-      throw new BadRequestException(
-        `ORCID ID ${body.orcidId} is invalid or does not exist on the registry`,
-      );
-    }
-
+    await this.assertSelf(user, body.orcidId);
     try {
       await this.clauseModel.revokeUserConsent(
         body.clauseIdentifier,
         body.orcidId,
         Date.now(),
       );
-      this.logger.debug(
-        `Consent revoked successfully for user: ${body.orcidId} and clause: ${body.clauseIdentifier}`,
-      );
-      return { success: true };
     } catch (error: unknown) {
-      assertError(error);
-      if (error instanceof Error) {
-        this.logger.error(error?.message, error?.stack, error?.name);
-      }
-      throw new InternalServerErrorException(
-        `An internal Error occured when revoking consent`,
+      this.logger.error(
+        `Failed to revoke consent for ${body.orcidId} on ${body.clauseIdentifier}`,
+        error instanceof Error ? error.stack : String(error),
+      );
+      throw toClauseHttpError(
+        error,
+        'An internal error occurred when revoking consent',
       );
     }
+    this.logger.debug(
+      `Consent revoked for ${body.orcidId} on ${body.clauseIdentifier}`,
+    );
+    return { success: true };
   }
 
   @Get('')
+  @Authenticated()
   @GetAllConsentsOperation()
   async getAllUsersConsents() {
-    const response = { data: [] as UserClauseDecisionsDto[] };
-    const data = await this.dbClient.query.users.findMany({
+    const users = await this.dbClient.query.users.findMany({
       with: {
         userConsentDecisions: {
           with: {
@@ -158,62 +148,70 @@ export class ConsentManagerController {
       },
     });
 
-    for (const user of data) {
-      if (!user.orcid_id) continue;
-
-      console.log(
-        `user ${user.orcid_id} has decisions for: ${user.userConsentDecisions.length} clauses`,
+    const data = users
+      .filter((user) => !!user.orcid_id)
+      .map((user) =>
+        plainToInstance(UserClauseDecisionsDto, {
+          user: { orcid: user.orcid_id },
+          decisions: user.userConsentDecisions.map(
+            (decision): ClauseDecisionDto => ({
+              // Only public fields: the read-model row also holds `version`
+              // (a BigInt), which JSON cannot serialize.
+              clause: {
+                identifier: decision.clause.identifier,
+                name: decision.clause.name,
+                description: decision.clause.description,
+              },
+              status: decision.status,
+              timestamp: decision.timestamp,
+            }),
+          ),
+        } satisfies UserClauseDecisionsDto),
       );
 
-      const entry: UserClauseDecisionsDto = {
-        user: { orcid: user.orcid_id },
-        decisions: user.userConsentDecisions.map(
-          (decision): ClauseDecisionDto => ({
-            clause: decision.clause,
-            status: decision.status,
-            timestamp: decision.timestamp,
-          }),
-        ),
-      };
-
-      const userPermissionsDto = plainToInstance(UserClauseDecisionsDto, entry);
-      response.data.push(userPermissionsDto);
-    }
-    return response;
+    return { data };
   }
 
   @Get(':clause_id')
+  @Authenticated()
   @GetUsersByClauseOperation()
   async getUsersByClause(@Param() clauseDto: ClauseIdDto) {
-    const { clause_id } = clauseDto;
-    const response = { data: [] as UserIdentifierDto[] };
-    const decisionsData =
-      await this.dbClient.query.userConsentDecisions.findMany({
-        where: {
-          clause_id,
-        },
-        with: {
-          user: true,
-        },
-      });
+    const decisions = await this.dbClient.query.userConsentDecisions.findMany({
+      where: {
+        clause_id: clauseDto.clause_id,
+      },
+    });
 
-    response.data = decisionsData.map((decision) =>
-      plainToInstance(UserIdentifierDto, {
-        orcid: decision.user_orcidId,
-      }),
-    );
-
-    return response;
+    return {
+      data: decisions.map(
+        (decision): ClauseUserDecisionDto => ({
+          orcid: decision.user_orcidId,
+          status: decision.status,
+          timestamp: decision.timestamp,
+        }),
+      ),
+    };
   }
 
   @UseInterceptors(ClassSerializerInterceptor)
-  @SerializeOptions({ excludeExtraneousValues: true, type: UserDecidedOnClauseDto })
+  @SerializeOptions({
+    excludeExtraneousValues: true,
+    type: UserDecidedOnClauseDto,
+  })
   @Get(':clause_id/:orcid')
+  @OrcidAuthenticated()
   @GetUserClauseDecisionOperation()
   async getUserClauseDecisionStatus(
     @Param() userDto: ClauseUserIdDto,
+    @User() user: JwtPayload,
   ): Promise<UserDecidedOnClauseDto> {
     const { orcid, clause_id } = userDto;
+    if (user.sub !== orcid) {
+      throw new ForbiddenException(
+        'You can only read your own consent decisions',
+      );
+    }
+
     const decision = await this.dbClient.query.userConsentDecisions.findFirst({
       where: {
         user_orcidId: orcid,
@@ -231,27 +229,12 @@ export class ConsentManagerController {
     }
 
     this.logger.debug(
-      `Found Decision for ${clause_id}/${orcid} status=${format(decision.status)} timestamp=${decision.timestamp}`,
+      `Found decision for ${clause_id}/${orcid} status=${format(decision.status)} timestamp=${decision.timestamp.toISOString()}`,
     );
-    const hasClause = decision.status;
-    // const userHasClause = plainToInstance<
-    //   UserDecidedOnClauseDto,
-    //   UserDecidedOnClauseDto
-    // >(
-    //   UserDecidedOnClauseDto,
-    //   ,
-    //   {
-    //     excludeExtraneousValues: true,
-
-    //   },
-    // );
-    // console.log({ userHasClause });
     return {
-      user: {
-        orcid: decision.user_orcidId,
-      },
+      user: { orcid: decision.user_orcidId },
       clause: decision.clause,
-      status: hasClause,
+      status: decision.status,
     };
   }
 }

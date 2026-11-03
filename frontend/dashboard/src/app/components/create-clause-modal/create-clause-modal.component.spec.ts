@@ -37,7 +37,7 @@ describe('CreateClauseModalComponent', () => {
     control?.setValue('Invalid Identifier');
     expect(control?.valid).toBe(false);
 
-    control?.setValue('valid-slug_123');
+    control?.setValue('valid-slug-123');
     expect(control?.valid).toBe(true);
   });
 
@@ -54,5 +54,26 @@ describe('CreateClauseModalComponent', () => {
       name: 'Valid Name',
       description: 'Valid Desc'
     });
+  });
+});
+
+describe('CreateClauseModalComponent (edit mode)', () => {
+  it('pre-fills the form, locks the identifier and returns the raw value', async () => {
+    const { DIALOG_DATA } = await import('@angular/cdk/dialog');
+    const close = vi.fn();
+    await TestBed.configureTestingModule({
+      imports: [CreateClauseModalComponent],
+      providers: [
+        { provide: DialogRef, useValue: { close } },
+        { provide: DIALOG_DATA, useValue: { identifier: 'share', name: 'Share', description: 'd', isDeleted: false } },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(CreateClauseModalComponent);
+    const component = fixture.componentInstance;
+    expect(component.isEdit).toBe(true);
+    expect(component.form.controls.identifier.disabled).toBe(true);
+    component.form.controls.name.setValue('Share v2');
+    component.onSubmit();
+    expect(close).toHaveBeenCalledWith({ identifier: 'share', name: 'Share v2', description: 'd' });
   });
 });

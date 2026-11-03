@@ -58,8 +58,8 @@ describe('ClauseProjector (Fuzz & Edge-Case Event Handling)', () => {
     await client.execute(`DELETE FROM users`);
   });
 
-  afterAll(async () => {
-    await client.close();
+  afterAll(() => {
+    client.close();
   });
 
   describe('Deterministic Edge Cases', () => {
@@ -147,10 +147,30 @@ describe('ClauseProjector (Fuzz & Edge-Case Event Handling)', () => {
 
     it('should handle alternating Grant and Revoke events smoothly', async () => {
       const sequence = [
-        { type: ClauseEvents.UserGranted.type, status: ConsentStatus.Granted, ts: 1000, rev: 2n },
-        { type: ClauseEvents.UserRevoked.type, status: ConsentStatus.Revoked, ts: 2000, rev: 3n },
-        { type: ClauseEvents.UserGranted.type, status: ConsentStatus.Granted, ts: 3000, rev: 4n },
-        { type: ClauseEvents.UserRevoked.type, status: ConsentStatus.Revoked, ts: 4000, rev: 5n },
+        {
+          type: ClauseEvents.UserGranted.type,
+          status: ConsentStatus.Granted,
+          ts: 1000,
+          rev: 2n,
+        },
+        {
+          type: ClauseEvents.UserRevoked.type,
+          status: ConsentStatus.Revoked,
+          ts: 2000,
+          rev: 3n,
+        },
+        {
+          type: ClauseEvents.UserGranted.type,
+          status: ConsentStatus.Granted,
+          ts: 3000,
+          rev: 4n,
+        },
+        {
+          type: ClauseEvents.UserRevoked.type,
+          status: ConsentStatus.Revoked,
+          ts: 4000,
+          rev: 5n,
+        },
       ];
 
       for (const step of sequence) {
@@ -230,7 +250,7 @@ describe('ClauseProjector (Fuzz & Edge-Case Event Handling)', () => {
         // 30% chance of clause modifications
         const actionRoll = random();
 
-        if (actionRoll < 0.40) {
+        if (actionRoll < 0.4) {
           // UserGrantedConsent
           events.push(
             createRecordedEvent(
@@ -258,7 +278,7 @@ describe('ClauseProjector (Fuzz & Edge-Case Event Handling)', () => {
             timestamp: currentTimestamp,
             revision: currentRevision,
           });
-        } else if (actionRoll < 0.90) {
+        } else if (actionRoll < 0.9) {
           // ClauseModified
           events.push(
             createRecordedEvent(
@@ -326,14 +346,20 @@ describe('ClauseProjector (Fuzz & Edge-Case Event Handling)', () => {
 
     it('should generate and pass a dynamic random-seed fuzz stream', async () => {
       const dynamicSeed = Math.floor(Math.random() * 1000000);
-      const { events, expectedDecisions } = generateFuzzyStream(dynamicSeed, 100);
+      const { events, expectedDecisions } = generateFuzzyStream(
+        dynamicSeed,
+        100,
+      );
 
       try {
         for (const event of events) {
           await projector.handle(event);
         }
       } catch (error) {
-        console.error(`Dynamic fuzz test failed! Reproduce with seed: ${dynamicSeed}`, error);
+        console.error(
+          `Dynamic fuzz test failed! Reproduce with seed: ${dynamicSeed}`,
+          error,
+        );
         throw error;
       }
 

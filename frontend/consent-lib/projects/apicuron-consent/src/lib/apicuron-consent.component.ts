@@ -26,6 +26,11 @@ export const AConsentProviders = [
   styleUrls: ['../../styles.css'],
   encapsulation: ViewEncapsulation.ShadowDom,
 })
+/**
+ * @deprecated Does not verify the user's ORCID identity, which the backend now
+ * requires to record consent. Use `OrcidConsentGatherComponent`
+ * (`<ac-consent-gather>`) instead.
+ */
 export class ApicuronConsentComponent implements OnInit {
   config$: Observable<ComponentConf>;
   disabled$ = new BehaviorSubject<boolean>(false);
@@ -40,9 +45,9 @@ export class ApicuronConsentComponent implements OnInit {
     this.configService.loadConfiguration(value);
   }
   ngOnInit(): void {
-    console.log(
-      'Apicuron Consent Component initialized',
-      this.consentService.consentGiven$.value
+    console.warn(
+      '[apicuron-consent] <ac-apicuron-consent> is deprecated and will be removed: ' +
+        'it does not verify the user\'s ORCID identity. Use <ac-consent-gather> instead.'
     );
   }
 
@@ -50,7 +55,6 @@ export class ApicuronConsentComponent implements OnInit {
     if (!value) {
       return;
     }
-    console.log('Setting initial values', value);
     this.consentService.setValue(value);
   }
 

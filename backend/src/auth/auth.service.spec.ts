@@ -19,7 +19,7 @@ describe('AuthService', () => {
   };
 
   const mockConfigService = {
-    get: jest.fn().mockReturnValue('test-secret'),
+    getOrThrow: jest.fn().mockReturnValue('test-secret'),
   };
 
   beforeEach(async () => {
@@ -61,7 +61,7 @@ describe('AuthService', () => {
         role: UserRole.Admin,
         username: 'admin',
       });
-      expect(configService.get).toHaveBeenCalledWith('JWT_SECRET');
+      expect(configService.getOrThrow).toHaveBeenCalledWith('JWT_SECRET');
       expect(jwtService.verifyAsync).toHaveBeenCalledWith('test-token', {
         secret: 'test-secret',
       });

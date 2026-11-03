@@ -1,17 +1,9 @@
-import {
-  NgModule,
-  DoBootstrap,
-  ApplicationRef,
-  Component,
-  ViewEncapsulation,
-  Injector,
-} from '@angular/core';
+import { NgModule, DoBootstrap, ApplicationRef } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import {
   ApicuronConsentModule,
   ApicuronConsentComponent,
   OrcidConsentGatherComponent,
-  AConsentProviders,
   ApicuronConsentService,
 } from '../../apicuron-consent/src/public-api';
 import { createCustomElement } from '@angular/elements';
@@ -26,14 +18,10 @@ declare global {
 
 @NgModule({
   imports: [BrowserModule, CommonModule, ApicuronConsentModule],
-  // declarations: [WrapperComponent],
-  exports: [],
 })
 export class AppModule implements DoBootstrap {
-  constructor(private injector: Injector) {}
-
   ngDoBootstrap(appRef: ApplicationRef): void {
-    console.log('Defining custom elements', WIDGET_SELECTOR, GATHER_WIDGET_SELECTOR);
+    // Deprecated: kept for backwards compatibility, use GATHER_WIDGET_SELECTOR.
     if (!customElements.get(WIDGET_SELECTOR)) {
       customElements.define(
         WIDGET_SELECTOR,

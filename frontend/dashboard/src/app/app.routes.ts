@@ -26,6 +26,10 @@ export const routes: Routes = [
       { 
         path: 'users', 
         loadComponent: () => import('./pages/users/users.component').then(m => m.UsersComponent) 
+      },
+      {
+        path: 'webhooks',
+        loadComponent: () => import('./pages/webhooks/webhooks.component').then(m => m.WebhooksComponent)
       }
     ]
   },

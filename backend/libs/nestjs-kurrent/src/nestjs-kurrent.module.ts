@@ -1,6 +1,7 @@
 import { DynamicModule, Module } from '@nestjs/common';
 import { NestjsKurrentService as KurrentService } from './nestjs-kurrent.service';
 import {
+  ASYNC_OPTIONS_TYPE,
   ConfigurableModuleClass,
   KurrentDBClientProvider,
   NestjsKurrentModuleOptions,
@@ -29,6 +30,13 @@ export class KurrentModule extends ConfigurableModuleClass {
   static forRoot(options: NestjsKurrentModuleOptions): DynamicModule {
     return {
       ...super.forRoot(options),
+      global: true,
+    };
+  }
+
+  static forRootAsync(options: typeof ASYNC_OPTIONS_TYPE): DynamicModule {
+    return {
+      ...super.forRootAsync(options),
       global: true,
     };
   }

@@ -15,19 +15,25 @@ All services read the `.env` file next to the Compose file. Start from `.env.exa
 | `ORCID_REDIRECT_URI` | **yes** | – | `https://<backend>/orcid/oauth/callback`. Must match the URI registered on ORCID exactly. |
 | `ORCID_SANDBOX` | no | `false` | `true` uses the ORCID **sandbox** for sign-in and lookups. For testing only; see [ORCID sandbox](/partners/orcid/#testing-with-the-orcid-sandbox). |
 | `CORS_ORIGINS` | **yes** | – | Comma-separated origins allowed to call the API: your website(s) hosting the widget, and the dashboard. |
-| `DB_FILE_PATH` | no | `data/data.sqlite` | Location of the SQLite read model inside the container. |
+| `DB_FILE_PATH` | no | `data/data.sqlite` (prod image) | Location of the SQLite read model, relative to the backend's working directory. Stored in the `backend-data` volume in production. |
 | `KURRENTDB_CONNECTION_STRING` | no | `kurrentdb://kurrentdb:2113?tls=false` | KurrentDB connection. The default matches the Compose service. |
 | `PORT` | no | `3000` | HTTP port of the API inside the container. |
-
-:::note[Coming soon]
-`ORCID_SANDBOX`, `CORS_ORIGINS` and `KURRENTDB_CONNECTION_STRING` are being added (tasks `CONF-1`, `DEPLOY-5` and `DEPLOY-1`). In current builds, sandbox mode is enabled by setting `ORCID_API_URL=https://pub.sandbox.orcid.org/v3.0/`, and CORS allows every origin.
-:::
+| `ORCID_API_URL` | no | ORCID public API | Advanced: override the ORCID public API base URL (e.g. a proxy). |
+| `WIDGET_DIR` | no | the installed widget package | Directory containing `widget.js`, to serve a locally built widget. |
 
 ## Dashboard
 
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `API_URL` | **yes** | Public URL of the backend, e.g. `https://cmp.example.org`. When the container starts, the value is written to `/config.json`, so one dashboard image works for any deployment. |
+| `SAFETY_DELAY` | no | Milliseconds the dashboard waits before refreshing lists after a change (default `300`). |
+
+## Docker Compose (production)
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `BACKEND_PORT` | `3000` | Host port (bound to `127.0.0.1`) for the backend. |
+| `DASHBOARD_PORT` | `8080` | Host port (bound to `127.0.0.1`) for the dashboard. |
 
 ## Widget
 

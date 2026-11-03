@@ -5,9 +5,9 @@ import {
   IntersectionType,
 } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
-import { ClauseDto } from './grant-consent.dto';
-import { OrcidRegex } from 'src/util/orcid-checksum';
-import { IsNotEmpty, IsString, ValidateNested } from 'class-validator';
+import { ClauseDto, ClauseIdentifierRegex } from './grant-consent.dto';
+import { IsOrcid, OrcidRegex } from 'src/util/orcid-checksum';
+import { IsNotEmpty, IsString, Matches, ValidateNested } from 'class-validator';
 import { ConsentStatus } from 'src/database/types';
 
 @ApiSchema({
@@ -22,6 +22,8 @@ export class UserIdentifierDto {
     type: String,
   })
   @Expose()
+  @IsString()
+  @IsOrcid()
   orcid: string;
 }
 
@@ -30,9 +32,11 @@ export class ClauseIdDto {
     example: 'send-personal-data-to-third-party',
     description: 'A unique identifier for a clause',
     type: String,
-    pattern: '^[a-z0-9-]+$',
+    pattern: ClauseIdentifierRegex.source,
     required: true,
   })
+  @IsString()
+  @Matches(ClauseIdentifierRegex)
   clause_id: string;
 }
 
@@ -99,4 +103,16 @@ export class UserDecidedOnClauseDto {
   })
   @Expose()
   status: ConsentStatus;
+}
+
+/** One entry of GET /consent/:clause_id: a user's latest decision on the clause. */
+export class ClauseUserDecisionDto {
+  @ApiProperty({ example: '0000-0002-1825-0097', pattern: OrcidRegex.source })
+  orcid: string;
+
+  @ApiProperty({ enum: [0, 1], description: '1 = granted, 0 = revoked' })
+  status: ConsentStatus;
+
+  @ApiProperty({ type: Date })
+  timestamp: Date;
 }

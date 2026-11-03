@@ -64,7 +64,7 @@ describe('ConsentClientService', () => {
     };
 
     service
-      .getUserClauseDecisionStatus('data-sharing-clause', '0000-0002-1825-0097')
+      .getUserClauseDecisionStatus('data-sharing-clause', '0000-0002-1825-0097', 'orcid-token')
       .subscribe((res) => {
         expect(res.status).toBe(1);
         expect(res.user.orcid).toBe('0000-0002-1825-0097');
@@ -75,6 +75,7 @@ describe('ConsentClientService', () => {
       'http://localhost:3000/consent/data-sharing-clause/0000-0002-1825-0097'
     );
     expect(req.request.method).toBe('GET');
+    expect(req.request.headers.get('Authorization')).toBe('Bearer orcid-token');
     req.flush(mockDecision);
   });
 
@@ -90,7 +91,7 @@ describe('ConsentClientService', () => {
     };
 
     service
-      .getUserClauseDecisionStatus('data-sharing-clause', '0000-0002-1825-0097')
+      .getUserClauseDecisionStatus('data-sharing-clause', '0000-0002-1825-0097', 'orcid-token')
       .subscribe((res) => {
         expect(res.status).toBe(0);
         expect(res.user.orcid).toBe('0000-0002-1825-0097');
@@ -106,7 +107,7 @@ describe('ConsentClientService', () => {
 
   it('should return null status when user clause decision returns 404', (done) => {
     service
-      .getUserClauseDecisionStatus('data-sharing-clause', '0000-0002-1825-0097')
+      .getUserClauseDecisionStatus('data-sharing-clause', '0000-0002-1825-0097', 'orcid-token')
       .subscribe((res) => {
         expect(res.status).toBeNull();
         expect(res.user.orcid).toBe('0000-0002-1825-0097');
@@ -139,7 +140,7 @@ describe('ConsentClientService', () => {
     expect(req.request.headers.get('Authorization')).toBe('Bearer jwt-bearer-token');
     expect(req.request.body).toEqual({
       orcidId: '0000-0002-1825-0097',
-      clause,
+      clauseIdentifier: 'data-sharing-clause',
     });
     req.flush({ success: true });
   });

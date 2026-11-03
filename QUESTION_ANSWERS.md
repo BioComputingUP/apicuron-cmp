@@ -14,3 +14,13 @@
 12. Yes, use the GitHub link from this repository
 13. The audiences are (b) and (c). Create separate docs browsing flows for both of them
 14. Adjust for alignment
+
+
+# Follow up answers from Section 7
+
+REL-1 P1: Set License to GPL
+REL-2 P1: Okay, leave as-is. I'll deal with it later
+DB-1 P2: Elaborate on the options, explain pros and cons for the decision
+FE-5 P3: Fix it.
+BE-11 P3: Run eslint on the codebase, ensure you're using the right eslint config. Adjust it if necessary to meet quality standards
+E2E-1 P3: The .env contains credentials for a sandbox orcid. They can be used to test, does that answer you ?

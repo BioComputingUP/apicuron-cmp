@@ -1,0 +1,180 @@
+<div class="px-4 py-6 sm:px-0">
+  <div class="flex justify-between items-center mb-2">
+    <h2 class="text-2xl font-semibold text-gray-900">Webhooks</h2>
+    <button (click)="openForm()" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 font-medium transition-colors">
+      Add endpoint
+    </button>
+  </div>
+  <p class="text-sm text-gray-600 mb-6">
+    Webhooks notify APICURON and your own systems whenever consent changes. Each request is signed with the endpoint's secret.
+  </p>
+
+  @if (revealed(); as r) {
+    <div class="mb-6 p-4 rounded-lg border border-amber-300 bg-amber-50" role="alert">
+      <p class="font-semibold text-amber-900">Signing secret for {{ r.url }}</p>
+      <p class="text-sm text-amber-900 mb-2">
+        Copy it now: it will not be shown again. Share it with the receiving team over a secure channel.
+      </p>
+      <div class="flex items-center gap-2">
+        <code class="flex-1 font-mono text-sm bg-white border border-amber-200 rounded px-2 py-1 break-all">{{ r.secret }}</code>
+        <button (click)="copy(r.secret)" class="px-3 py-1 text-sm bg-amber-600 text-white rounded hover:bg-amber-700">Copy</button>
+        <button (click)="revealed.set(null)" class="px-3 py-1 text-sm bg-white border border-amber-300 rounded hover:bg-amber-100">Done</button>
+      </div>
+    </div>
+  }
+
+  @if (showForm()) {
+    <form [formGroup]="form" (ngSubmit)="submit()" class="mb-6 bg-white shadow rounded-lg p-6 border border-gray-200 space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700" for="wh-url">Endpoint URL</label>
+        <input id="wh-url" type="url" formControlName="url" placeholder="https://apicuron.org/hooks/…"
+               class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm p-2 text-sm outline-none focus:border-blue-500" />
+        @if (form.controls.url.touched && form.controls.url.invalid) {
+          <p class="text-xs text-red-600 mt-1">Enter an http(s) URL.</p>
+        }
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700" for="wh-desc">Description (optional)</label>
+        <input id="wh-desc" type="text" formControlName="description" placeholder="e.g. APICURON"
+               class="mt-1 block w-full rounded-md border border-gray-300 shadow-sm p-2 text-sm outline-none focus:border-blue-500" />
+      </div>
+      <fieldset>
+        <legend class="block text-sm font-medium text-gray-700 mb-1">Events</legend>
+        <div class="grid grid-cols-2 gap-1">
+          @for (type of eventTypes; track type) {
+            <label class="inline-flex items-center gap-2 text-sm">
+              <input type="checkbox" [checked]="form.controls.events.value.includes(type)"
+                     (change)="toggleInList('events', type, $any($event.target).checked)" />
+              {{ eventLabels[type] }}
+            </label>
+          }
+        </div>
+        @if (form.controls.events.invalid) {
+          <p class="text-xs text-red-600 mt-1">Select at least one event.</p>
+        }
+      </fieldset>
+      <fieldset>
+        <legend class="block text-sm font-medium text-gray-700 mb-1">Clauses</legend>
+        <p class="text-xs text-gray-500 mb-1">Leave all unchecked to receive events for every clause.</p>
+        <div class="grid grid-cols-2 gap-1">
+          @for (clause of clauseService.clauses(); track clause.identifier) {
+            <label class="inline-flex items-center gap-2 text-sm">
+              <input type="checkbox" [checked]="form.controls.clauses.value.includes(clause.identifier)"
+                     (change)="toggleInList('clauses', clause.identifier, $any($event.target).checked)" />
+              <span>{{ clause.name }} <span class="font-mono text-xs text-gray-500">{{ clause.identifier }}</span></span>
+            </label>
+          } @empty {
+            <p class="text-sm text-gray-500">No clauses yet.</p>
+          }
+        </div>
+      </fieldset>
+      @if (formError()) {
+        <p class="text-sm text-red-600">{{ formError() }}</p>
+      }
+      <div class="flex justify-end gap-3">
+        <button type="button" (click)="showForm.set(false)" class="px-4 py-2 text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 font-medium">Cancel</button>
+        <button type="submit" [disabled]="form.invalid || saving()" class="px-4 py-2 text-white bg-blue-600 rounded-md hover:bg-blue-700 font-medium disabled:opacity-50">
+          {{ saving() ? 'Saving…' : 'Add endpoint' }}
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (webhookService.loading()) {
+    <p class="text-gray-500 text-sm">Loading webhooks…</p>
+  } @else if (webhookService.error()) {
+    <div class="p-3 bg-red-50 text-red-700 rounded border border-red-200 text-sm">{{ webhookService.error() }}</div>
+  } @else {
+    <div class="space-y-4">
+      @for (hook of webhookService.webhooks(); track hook.id) {
+        <div class="bg-white shadow rounded-lg border border-gray-200">
+          <div class="p-4 flex flex-wrap justify-between gap-3">
+            <div class="min-w-0">
+              <p class="font-mono text-sm text-gray-900 break-all">{{ hook.url }}</p>
+              @if (hook.description) {
+                <p class="text-sm text-gray-600">{{ hook.description }}</p>
+              }
+              <p class="text-xs text-gray-500 mt-1">
+                Events: {{ hook.events.map(labelFor).join(', ') }} ·
+                Clauses: {{ hook.clauses?.length ? hook.clauses!.join(', ') : 'all' }}
+              </p>
+            </div>
+            <div class="flex items-start gap-2 flex-wrap">
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full"
+                    [ngClass]="hook.enabled ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700'">
+                {{ hook.enabled ? 'Enabled' : 'Disabled' }}
+              </span>
+              <button (click)="test(hook)" class="text-sm px-3 py-1 bg-gray-100 rounded hover:bg-gray-200">Send test</button>
+              <button (click)="toggleDeliveries(hook)" class="text-sm px-3 py-1 bg-gray-100 rounded hover:bg-gray-200">
+                {{ openDeliveries() === hook.id ? 'Hide deliveries' : 'Deliveries' }}
+              </button>
+              <button (click)="toggleEnabled(hook)" class="text-sm px-3 py-1 bg-gray-100 rounded hover:bg-gray-200">
+                {{ hook.enabled ? 'Disable' : 'Enable' }}
+              </button>
+              <button (click)="rotate(hook)" class="text-sm px-3 py-1 bg-gray-100 rounded hover:bg-gray-200">Rotate secret</button>
+              <button (click)="remove(hook)" class="text-sm px-3 py-1 text-red-600 bg-red-50 rounded hover:bg-red-100">Delete</button>
+            </div>
+          </div>
+
+          @if (testResult(hook.id); as result) {
+            <div class="px-4 pb-3 text-sm">
+              @if (result === 'running') {
+                <span class="text-gray-500">Sending test…</span>
+              } @else if (result.ok) {
+                <span class="text-green-700">Test delivered (HTTP {{ result.status }}).</span>
+              } @else {
+                <span class="text-red-700">Test failed: {{ result.error }}</span>
+              }
+            </div>
+          }
+
+          @if (openDeliveries() === hook.id) {
+            <div class="border-t border-gray-100 overflow-x-auto">
+              @if (deliveriesLoading()) {
+                <p class="p-4 text-sm text-gray-500">Loading deliveries…</p>
+              } @else {
+                <table class="min-w-full divide-y divide-gray-200 text-sm">
+                  <thead class="bg-gray-50 text-xs uppercase text-gray-500">
+                    <tr>
+                      <th class="px-4 py-2 text-left">Created</th>
+                      <th class="px-4 py-2 text-left">Event</th>
+                      <th class="px-4 py-2 text-left">Status</th>
+                      <th class="px-4 py-2 text-left">Attempts</th>
+                      <th class="px-4 py-2 text-left">Response</th>
+                      <th class="px-4 py-2 text-left">Next retry</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-gray-100">
+                    @for (d of deliveries(); track d.id) {
+                      <tr>
+                        <td class="px-4 py-2 whitespace-nowrap">{{ d.createdAt | date: 'medium' }}</td>
+                        <td class="px-4 py-2">{{ labelFor(d.eventType) }}</td>
+                        <td class="px-4 py-2">
+                          <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full"
+                                [ngClass]="{
+                                  'bg-green-100 text-green-800': d.status === 'succeeded',
+                                  'bg-yellow-100 text-yellow-800': d.status === 'pending',
+                                  'bg-red-100 text-red-800': d.status === 'failed'
+                                }">{{ d.status }}</span>
+                        </td>
+                        <td class="px-4 py-2">{{ d.attempts }}</td>
+                        <td class="px-4 py-2">{{ d.responseStatus ?? d.lastError ?? '—' }}</td>
+                        <td class="px-4 py-2 whitespace-nowrap">{{ d.nextAttemptAt ? (d.nextAttemptAt | date: 'medium') : '—' }}</td>
+                      </tr>
+                    } @empty {
+                      <tr><td colspan="6" class="px-4 py-3 text-gray-500">No deliveries yet.</td></tr>
+                    }
+                  </tbody>
+                </table>
+              }
+            </div>
+          }
+        </div>
+      } @empty {
+        <div class="text-center py-12 text-gray-500 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
+          No webhooks yet. Click “Add endpoint” to connect APICURON or one of your systems.
+        </div>
+      }
+    </div>
+  }
+</div>

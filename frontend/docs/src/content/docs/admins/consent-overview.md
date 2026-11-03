@@ -17,10 +17,6 @@ Only the **latest** decision is shown. To see the full history, for example to a
 
 On **Users**, search by ORCID iD to see all of that contributor's decisions.
 
-:::note[Coming soon]
-The **Users** page is task `FE-2`.
-:::
-
 ## Contributors can only change their own consent
 
 Administrators **cannot** grant or revoke consent on someone's behalf. Only the contributor can, by signing in with ORCID through the widget. This keeps every decision attributable to the person it concerns.

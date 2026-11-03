@@ -1,21 +1,32 @@
+export type DecisionStatus = 'Granted' | 'Revoked';
+
 export interface ConsentDecisionRow {
   orcid: string;
+  clauseIdentifier: string;
   clauseName: string;
-  status: string;
+  status: DecisionStatus;
   date: Date;
 }
 
-export interface UserDecision {
-  clause: { title?: string; identifier?: string };
-  status: string;
-  timestamp: number;
+/** Shape returned by GET /consent (admin only). */
+export interface ApiUserDecision {
+  clause: { identifier: string; name?: string; description?: string } | null;
+  /** 1 = granted, 0 = revoked */
+  status: number;
+  timestamp: string | number;
 }
 
-export interface UserConsentData {
+export interface ApiUserConsentData {
   user: { orcid: string };
-  decisions: UserDecision[];
+  decisions: ApiUserDecision[];
 }
 
 export interface ConsentResponse {
-  data: UserConsentData[];
+  data: ApiUserConsentData[];
+}
+
+export interface UserConsentSummary {
+  orcid: string;
+  decisions: ConsentDecisionRow[];
+  lastActivity: Date | null;
 }

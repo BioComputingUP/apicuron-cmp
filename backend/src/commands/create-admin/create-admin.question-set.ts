@@ -1,6 +1,5 @@
 import { Logger } from '@nestjs/common';
-import { Question, QuestionSet, ValidateFor } from 'nest-commander';
-import { writeFileSync } from 'node:fs';
+import { Question, QuestionSet } from 'nest-commander';
 
 @QuestionSet({ name: 'create-admin-question-set' })
 export class CreateAdminQuestionSet {

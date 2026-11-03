@@ -20,7 +20,7 @@ Each event carries a timestamp. Admin actions also record which administrator pe
 1. Ask your technical team for access to the KurrentDB web UI. It runs on the internal network, never on the public internet.
 2. Open **Stream Browser** and choose the clause's stream: `clause-<identifier>`, e.g. `clause-share-with-apicuron`.
 3. Look for the events that carry the contributor's ORCID iD (`orcidId`). They appear in order, so you can see each grant and revocation with its timestamp.
-4. The `ClauseCreated` and `ClauseModified` events in the same stream show the wording that applied at that moment.
+4. The `ClauseCreated` and `ClauseModified` events in the same stream show the wording that applied at that moment. Each consent event also carries a `clauseHash` fingerprint of the exact wording the contributor saw.
 
 Your technical team can also export a stream programmatically with any KurrentDB client.
 

@@ -15,9 +15,8 @@ export class AuthService {
   }
 
   async verifyToken(token: string): Promise<JwtPayload> {
-    const secret =
-      this.configService.get<string>('JWT_SECRET') ||
-      'fallback-secret-key-for-dev';
-    return this.jwtService.verifyAsync<JwtPayload>(token, { secret });
+    return this.jwtService.verifyAsync<JwtPayload>(token, {
+      secret: this.configService.getOrThrow<string>('JWT_SECRET'),
+    });
   }
 }

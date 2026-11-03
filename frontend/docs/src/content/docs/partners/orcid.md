@@ -58,14 +58,11 @@ ORCID runs a separate [sandbox](https://sandbox.orcid.org) for testing integrati
 Never run a production instance with `ORCID_SANDBOX=true`. Sandbox ORCID iDs aren't real, so the consent records would be worthless.
 :::
 
-:::note[Coming soon]
-`ORCID_SANDBOX` is being added (task `CONF-1`). In current builds, set `ORCID_API_URL=https://pub.sandbox.orcid.org/v3.0/` instead.
-:::
-
 ## Troubleshooting
 
 | Symptom | Likely cause |
 |---------|--------------|
+| The backend log warns "Sandbox mode inferred from ORCID_API_URL" | Older configuration: set `ORCID_SANDBOX=true` (or `false`) explicitly. |
 | ORCID shows "redirect_uri mismatch" | `ORCID_REDIRECT_URI` differs from the registered URI. Check the scheme, host, path and trailing slash. |
 | The popup closes but the widget stays signed out | The browser blocked the popup, or your site's origin is not in `CORS_ORIGINS`. |
 | "Failed to authenticate with ORCID" | Wrong client secret, or a sandbox application used with `ORCID_SANDBOX=false` (or the reverse). |

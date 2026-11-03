@@ -1,37 +1,40 @@
 ---
 name: cmp-kurrent-cqrs
-description: Specialized architectural guidelines for Event Sourcing and CQRS patterns using KurrentDB in the apicuron-cmp backend for GDPR compliance.
+description: Event Sourcing and CQRS patterns with KurrentDB in the apicuron-cmp backend (aggregates, projections, reactors, checkpoints, webhooks) for GDPR compliance.
 ---
 
 # CMP Kurrent CQRS & Event Sourcing
 
-This skill governs the specialized architectural patterns in the `backend` directory regarding KurrentDB.
+## 1. Context & GDPR
+KurrentDB's append-only log is the **source of truth and audit trail** (GDPR demonstration of compliance). The application never updates or deletes events. SQLite only holds derived state and can be rebuilt.
 
-## 1. Context & GDPR Compliance
-The APICURON Consent Management Platform (apicuron-cmp) backend utilizes Event Sourcing and the Command Query Responsibility Segregation (CQRS) pattern using **KurrentDB**. 
-- KurrentDB's append-only event log inherently provides a verifiable, anti-tampering audit trail.
-- This is a critical requirement for GDPR's Demonstration of Compliance obligation.
-
-## 2. Key Directories
-- `/backend/src/consent-manager`: Manages the lifecycle of user consents.
-- `/backend/src/permission-manager`: Manages underlying permissions.
-- `/backend/src/orcid`: Handles ORCID related actions/integrations.
+## 2. Key directories
+- `/backend/src/clause-manager`: `ClauseModel` (`defineModel`, stream category `clause`, streams `clause-<identifier>`), events in `models/clause.event.ts`, `ClauseProjector`.
+  Events: `ClauseCreated`, `ClauseModified`, `ClauseDeleted`, `UserGrantedConsent`, `UserRevokedConsent` (consent events carry `clauseHash`, a fingerprint of the clause wording, see `models/clause-hash.ts`).
+- `/backend/src/consent-manager`: grant/revoke commands and consent queries.
+- `/backend/src/webhooks`: outbox reactor + dispatcher.
+- `/backend/src/kurrent`: `SqliteCheckpointStore` (registered globally under `CheckpointStoreToken`).
+- `/backend/libs/nestjs-kurrent`: the local library (models, repository, subscriptions, `@Projection`, `@Reactor`).
 
 ## 3. Workflows
-When implementing or modifying features in these domains, strictly adhere to the following workflows:
 
-### Gather Consent
-When a user offers or withdraws consent via the web component, the API must perform actions asynchronously:
-- **Update the event log:** Commands must validate business logic and emit Domain Events.
-- **Publish State:** A new state must be published via the API to notify subscribers (APICURON & partner resources).
+### Gather consent (write)
+Controller validates the ORCID user (JWT `sub` must equal `orcidId`, ORCID iD exists) → `ClauseModel.grantUserConsent/revokeUserConsent` validates business rules and appends the event.
 
-### Query Consent
-- **Authoritative Interface:** The Web Server functions as the authoritative Query Interface for consent data.
-- **Synchronous Retrieval:** Read models (Queries) must facilitate the synchronous retrieval of the aggregated consent state for a data subject.
-- **Independence:** This must operate independently of the asynchronous event-driven workflows, ensuring partners get immediate access to the most recent consolidated consent record.
+### Projections (read model)
+`@Projection` handlers subscribe to `$ce-clause` and update SQLite (`clauses`, `users`, `userConsentDecisions`). Queries read SQLite synchronously; the read model is **eventually consistent** (milliseconds behind writes).
+
+### Reactors (side effects) & webhooks
+`WebhookOutboxReactor` (`@Reactor`, `startFrom: 'checkpoint'`, `errorStrategy: 'retry'`) inserts one `webhook_deliveries` row per matching webhook (unique per webhook+event id, so replays are idempotent). `WebhookDispatcherService` sends due deliveries every 2 s (HMAC-SHA256 over `<timestamp>.<body>`, headers `X-CMP-*`), retries with backoff for ~24 h, then marks them `failed`.
+
+### Checkpoints — important rules
+- Checkpoints are persisted in SQLite (`kurrent_checkpoints`). They are expressed as **revisions of the subscribed stream**: for `$ce-clause` (read with `resolveLinkTos`) that is `resolved.link.revision`, never `event.revision` (revision in the original stream) or `commitPosition` (global log position).
+- Projections are processed before reactors, sequentially: SQLite fails with `SQLITE_BUSY` on concurrent write transactions, and webhook receivers should see an up-to-date read model.
+- Deleting the SQLite file resets the read model and checkpoints → projections replay from the start; reactors start from "now" on first run (no notifications for history).
+- CLI runs set `KURRENT_ENABLE_SUBSCRIPTIONS=false` (no subscriptions, no dispatcher).
 
 ## 4. Tooling
 - KurrentDB client: `@kurrent/kurrentdb-client`
-- NestJS wrapper: `@biocomputingup/nestjs-kurrent`
+- NestJS wrapper: local `@biocomputingup/nestjs-kurrent`
 
 *For general backend guidelines, refer to the `cmp-backend` skill.*

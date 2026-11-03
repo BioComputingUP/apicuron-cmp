@@ -2,7 +2,6 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { defineModel } from './define-model';
 import { DomainEventOf } from '../events';
 import { EventSourcedRepository } from '../repository/event-sourced-repository';
-import { NestjsKurrentService } from '../nestjs-kurrent.service';
 import { defineEvent } from '../events';
 
 describe('defineModel', () => {

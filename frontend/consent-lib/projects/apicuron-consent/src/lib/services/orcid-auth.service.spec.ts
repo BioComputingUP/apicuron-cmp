@@ -67,4 +67,41 @@ describe('OrcidAuthService', () => {
     expect(service.currentUser).toBeNull();
     expect(service.accessToken).toBeNull();
   });
+
+  describe('popup message handling (OAuth state + origin checks)', () => {
+    const origin = 'http://localhost:3000';
+    let popup: { closed: boolean; close: jasmine.Spy };
+
+    beforeEach(() => {
+      popup = { closed: false, close: jasmine.createSpy('close') };
+      spyOn(window, 'open').and.returnValue(popup as unknown as Window);
+    });
+
+    function open(state = 'abc') {
+      const svc = service as any;
+      const promise: Promise<string> = svc.openAuthPopup('https://orcid/authorize', origin, state);
+      return { promise, deliver: (event: Partial<MessageEvent>) => svc.messageListener(event) };
+    }
+
+    it('resolves with the code from our popup, origin and state', async () => {
+      const { promise, deliver } = open();
+      deliver({ data: { type: 'ORCID_AUTH_CODE', code: 'c0de', state: 'abc' }, origin, source: popup as any });
+      await expectAsync(promise).toBeResolvedTo('c0de');
+    });
+
+    it('ignores messages with a wrong state, origin or source', async () => {
+      const { promise, deliver } = open();
+      deliver({ data: { type: 'ORCID_AUTH_CODE', code: 'evil', state: 'other' }, origin, source: popup as any });
+      deliver({ data: { type: 'ORCID_AUTH_CODE', code: 'evil', state: 'abc' }, origin: 'https://evil.example', source: popup as any });
+      deliver({ data: { type: 'ORCID_AUTH_CODE', code: 'evil', state: 'abc' }, origin, source: window });
+      deliver({ data: { type: 'ORCID_AUTH_CODE', code: 'good', state: 'abc' }, origin, source: popup as any });
+      await expectAsync(promise).toBeResolvedTo('good');
+    });
+
+    it('rejects when ORCID reports an error', async () => {
+      const { promise, deliver } = open();
+      deliver({ data: { type: 'ORCID_AUTH_CODE', error: 'access_denied', state: 'abc' }, origin, source: popup as any });
+      await expectAsync(promise).toBeRejectedWithError(/access_denied/);
+    });
+  });
 });

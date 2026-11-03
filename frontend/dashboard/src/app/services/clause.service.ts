@@ -1,7 +1,7 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { concatMap, delay, firstValueFrom } from 'rxjs';
-import { environment } from '../../environments/environment';
+import { AppConfigService } from './app-config.service';
 import { Clause } from '../models/clause.model';
 
 interface ClauseState {
@@ -13,7 +13,10 @@ interface ClauseState {
 @Injectable({ providedIn: 'root' })
 export class ClauseService {
   private http = inject(HttpClient);
-  private apiUrl = `${environment.apiUrl}/clauses`;
+  private config = inject(AppConfigService);
+  private get apiUrl() {
+    return this.config.url('/clauses');
+  }
 
   private _state = signal<ClauseState>({
     data: [],
@@ -49,7 +52,7 @@ export class ClauseService {
     try {
       await firstValueFrom(
         this.http.post(this.apiUrl, data).pipe(
-          delay(environment.safetyDelay),
+          delay(this.config.safetyDelay),
           concatMap(async () => {
             return await this.loadClauses();
           }),
@@ -69,12 +72,37 @@ export class ClauseService {
     }
   }
 
+  async updateClause(
+    identifier: string,
+    data: { name: string; description: string },
+  ): Promise<void> {
+    this._state.update((s) => ({ ...s, loading: true, error: null }));
+    try {
+      await firstValueFrom(
+        this.http.put(`${this.apiUrl}/${identifier}`, data).pipe(
+          delay(this.config.safetyDelay),
+          concatMap(async () => {
+            return await this.loadClauses();
+          }),
+        ),
+      );
+    } catch (err: any) {
+      console.error('Failed to update clause', err);
+      this._state.update((s) => ({
+        ...s,
+        loading: false,
+        error: err?.error?.message || err.message || 'Failed to update clause',
+      }));
+      throw err;
+    }
+  }
+
   async deleteClause(identifier: string): Promise<void> {
     this._state.update((s) => ({ ...s, loading: true, error: null }));
     try {
       await firstValueFrom(
         this.http.delete(`${this.apiUrl}/${identifier}`).pipe(
-          delay(environment.safetyDelay),
+          delay(this.config.safetyDelay),
           concatMap(async () => {
             return await this.loadClauses();
           }),

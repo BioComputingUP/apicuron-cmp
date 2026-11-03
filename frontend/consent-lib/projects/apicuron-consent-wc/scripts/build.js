@@ -1,21 +1,43 @@
+/**
+ * Concatenates the Angular Elements build into a single widget.js and writes it,
+ * with a manifest, into the publishable package
+ * packages/apicuron-consent-wc/ (same version as the Angular library).
+ */
 const fs = require("fs-extra");
 const concat = require("concat");
 const { join } = require("path");
-const demoDir = "projects/apicuron-consent-wc/demo/";
+
+/** Major version of the CMP REST API this widget talks to. */
+const API_COMPAT = "1";
+
+const distDir = "dist/apicuron-consent-wc";
+const packageDir = "packages/apicuron-consent-wc";
+const libPackage = require("../../apicuron-consent/package.json");
+
 (async function build() {
-  const files = [
-    "./dist/apicuron-consent-wc/vendor.js",
-    "./dist/apicuron-consent-wc/runtime.js",
-    "./dist/apicuron-consent-wc/polyfills.js",
-    "./dist/apicuron-consent-wc/main.js",
-  ];
-  // await fs.ensureDir('dist/apicuron-consent-wc/elements');
-  // await concat(files, 'dist/apicuron-consent-wc/elements/apicuron-consent-wc.js');
+  // vendor.js only exists in development builds (vendorChunk)
+  const files = ["vendor.js", "runtime.js", "polyfills.js", "main.js"]
+    .map((f) => join(distDir, f))
+    .filter((f) => fs.existsSync(f));
+  if (!files.some((f) => f.endsWith("main.js"))) {
+    throw new Error(`No main.js found in ${distDir}; run ng build first.`);
+  }
 
-  const widgetPath = join(demoDir, "widget.js");
-
+  await fs.ensureDir(packageDir);
+  const widgetPath = join(packageDir, "widget.js");
   await concat(files, widgetPath);
-  console.log(
-    `Concatenated files \n\t${files.join(",\n\t")}\ninto ${widgetPath}`
-  );
-})();
+
+  const pkgPath = join(packageDir, "package.json");
+  const pkg = await fs.readJson(pkgPath);
+  pkg.version = libPackage.version;
+  await fs.writeJson(pkgPath, pkg, { spaces: 2 });
+
+  const manifest = { name: pkg.name, version: pkg.version, apiCompat: API_COMPAT };
+  await fs.writeJson(join(packageDir, "manifest.json"), manifest, { spaces: 2 });
+
+  const size = (fs.statSync(widgetPath).size / 1024).toFixed(0);
+  console.log(`Wrote ${widgetPath} (${size} kB, v${pkg.version}) from\n\t${files.join(",\n\t")}`);
+})().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

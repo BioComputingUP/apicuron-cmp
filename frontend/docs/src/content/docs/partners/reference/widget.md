@@ -60,9 +60,10 @@ The widget is released together with the Angular library under one version:
 
 Each backend release pins one widget version, so `/widget/widget.js` always matches that backend's API.
 
-:::note[Coming soon]
-- The default `api-url` is task `WIDGET-5`.
-- The npm packages and `/widget/widget.js` are tasks `WIDGET-1` to `WIDGET-4`.
+`/widget/manifest.json` on your backend returns `{ name, version, apiCompat }` for the bundle it serves.
+
+:::note[Before the first npm release]
+The npm packages are not published yet (task `WIDGET-3`). See [Embed the widget](/partners/embed-widget/#quick-start) for how to serve a locally built widget in the meantime.
 :::
 
 ## `<ac-apicuron-consent>` (deprecated)

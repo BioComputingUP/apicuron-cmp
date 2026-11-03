@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { OrcidController } from './orcid.controller';
 import { OrcidService } from './orcid.service';
 import { type Request, type Response } from 'express';
+import { ConfigService } from '@nestjs/config';
 
 describe('OrcidController', () => {
   let controller: OrcidController;
@@ -20,11 +21,22 @@ describe('OrcidController', () => {
     }),
   };
 
+  const mockConfigService = {
+    get: jest
+      .fn()
+      .mockImplementation((key: string) =>
+        key === 'CORS_ORIGINS' ? 'https://partner.example.org' : undefined,
+      ),
+  };
+
   beforeEach(async () => {
     jest.clearAllMocks();
     const module: TestingModule = await Test.createTestingModule({
       controllers: [OrcidController],
-      providers: [{ provide: OrcidService, useValue: mockOrcidService }],
+      providers: [
+        { provide: OrcidService, useValue: mockOrcidService },
+        { provide: ConfigService, useValue: mockConfigService },
+      ],
     }).compile();
 
     controller = module.get<OrcidController>(OrcidController);
@@ -61,6 +73,21 @@ describe('OrcidController', () => {
       expect(mockRes.send).toHaveBeenCalledWith(
         expect.stringContaining('ORCID_AUTH_CODE'),
       );
+    });
+
+    it('should only target the allowed origins, never "*"', () => {
+      const mockRes = {
+        type: jest.fn().mockReturnThis(),
+        send: jest.fn(),
+      } as unknown as Response;
+
+      controller.oauthCallback(mockRes);
+      const html = (mockRes.send as jest.Mock).mock.calls[0][0] as string;
+      expect(html).toContain('["https://partner.example.org"]');
+      expect(html).not.toContain(`'*'`);
+      // the OAuth state is echoed back so the widget can match the response
+      expect(html).toContain("params.get('state')");
+      expect(html).toContain('state: state');
     });
   });
 });

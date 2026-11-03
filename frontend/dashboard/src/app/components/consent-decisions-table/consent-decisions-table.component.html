@@ -23,7 +23,7 @@
             </td>
           </tr>
         } @else {
-          @for (row of decisions(); track row.orcid + row.date.getTime()) {
+          @for (row of decisions(); track row.orcid + row.clauseIdentifier + row.date.getTime()) {
             <tr>
               <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ row.orcid }}</td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ row.clauseName }}</td>

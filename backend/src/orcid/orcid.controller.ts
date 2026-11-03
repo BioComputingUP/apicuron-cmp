@@ -12,11 +12,16 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { OrcidService } from './orcid.service';
 import { type Request, type Response } from 'express';
 import { OrcidIdPipe } from '../util/orcid-checksum';
+import { ConfigService } from '@nestjs/config';
+import { getAllowedOrigins } from '../config/app-config';
 
 @ApiTags('ORCID Management')
 @Controller('orcid')
 export class OrcidController {
-  constructor(protected orcid: OrcidService) {}
+  constructor(
+    protected orcid: OrcidService,
+    protected config: ConfigService,
+  ) {}
 
   @Get('search')
   @ApiOperation({ summary: 'Search the ORCID registry' })
@@ -36,6 +41,11 @@ export class OrcidController {
   @Get('oauth/callback')
   @ApiOperation({ summary: 'OAuth popup callback landing page' })
   oauthCallback(@Res() response: Response) {
+    // The authorization code is only posted to origins allowed by CORS_ORIGINS.
+    // postMessage silently drops messages whose targetOrigin doesn't match the
+    // opener, so posting to every allowed origin is safe.
+    const allowed = getAllowedOrigins(this.config);
+    const targets = JSON.stringify(allowed === '*' ? ['*'] : allowed);
     response.type('html').send(`<!DOCTYPE html>
 <html>
 <head>
@@ -50,8 +60,12 @@ export class OrcidController {
         var params = new URLSearchParams(window.location.search);
         var code = params.get('code');
         var error = params.get('error');
+        var state = params.get('state');
         if (window.opener) {
-          window.opener.postMessage({ type: 'ORCID_AUTH_CODE', code: code, error: error }, '*');
+          var targets = ${targets};
+          for (var i = 0; i < targets.length; i++) {
+            window.opener.postMessage({ type: 'ORCID_AUTH_CODE', code: code, error: error, state: state }, targets[i]);
+          }
           window.close();
         } else {
           document.body.innerHTML = code
@@ -91,4 +105,3 @@ export class OrcidController {
     return { valid };
   }
 }
-

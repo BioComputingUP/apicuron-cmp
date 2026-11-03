@@ -20,7 +20,7 @@ export abstract class EventSourcedAggregateRoot extends AggregateRoot {
    * Overrides @nestjs/cqrs getEventName to support plain DomainEvents with a .type property
    * as well as class-based event instances.
    */
-  protected override getEventName(event: any): string {
+  protected override getEventName(event: unknown): string {
     const name = super.getEventName(event);
 
     // If base @nestjs/cqrs identified a POJO (constructor name === 'Object'),

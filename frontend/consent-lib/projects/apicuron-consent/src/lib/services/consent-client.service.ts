@@ -43,6 +43,10 @@ export type UserConsentState = {
   hasPermission: boolean;
 };
 
+function bearer(token?: string): HttpHeaders | undefined {
+  return token ? new HttpHeaders({ Authorization: `Bearer ${token}` }) : undefined;
+}
+
 @Injectable()
 export class ConsentClientService {
   private apiUrl$: Observable<URL>;
@@ -64,14 +68,19 @@ export class ConsentClientService {
     );
   }
 
+  /**
+   * Reads the signed-in user's own decision. The backend only allows an ORCID
+   * user to read their own decision, so the ORCID session token is required.
+   */
   getUserClauseDecisionStatus(
     clauseId: string,
-    orcid: string
+    orcid: string,
+    token: string
   ): Observable<UserDecidedOnClauseDto> {
     return this.apiUrl$.pipe(
       switchMap((apiUrl) => {
         const url = new URL(`consent/${clauseId}/${orcid}`, apiUrl.href).href;
-        return this.http.get<UserDecidedOnClauseDto>(url).pipe(
+        return this.http.get<UserDecidedOnClauseDto>(url, { headers: bearer(token) }).pipe(
           catchError((error) => {
             if (error instanceof HttpErrorResponse && error.status === 404) {
               return of({
@@ -89,26 +98,17 @@ export class ConsentClientService {
 
   grantConsent(
     orcidId: string,
-    clause: ClauseDto | Permission,
+    clause: string | ClauseDto | Permission,
     token?: string
   ): Observable<{ success: boolean }> {
-    const headers = token
-      ? new HttpHeaders({ Authorization: `Bearer ${token}` })
-      : undefined;
-
+    const clauseIdentifier =
+      typeof clause === 'string' ? clause : clause.identifier;
     return this.apiUrl$.pipe(
       switchMap((apiUrl) =>
         this.http.post<{ success: boolean }>(
           new URL('consent/grant', apiUrl.href).href,
-          {
-            orcidId,
-            clause: {
-              name: clause.name,
-              description: clause.description,
-              identifier: clause.identifier,
-            },
-          },
-          { headers }
+          { orcidId, clauseIdentifier },
+          { headers: bearer(token) }
         )
       )
     );
@@ -119,10 +119,7 @@ export class ConsentClientService {
     clauseIdentifier: string,
     token?: string
   ): Observable<{ success: boolean }> {
-    const headers = token
-      ? new HttpHeaders({ Authorization: `Bearer ${token}` })
-      : undefined;
-
+    const headers = bearer(token);
     return this.apiUrl$.pipe(
       switchMap((apiUrl) =>
         this.http.post<{ success: boolean }>(

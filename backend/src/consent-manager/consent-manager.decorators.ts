@@ -9,8 +9,8 @@ import {
 import { wrapApiResponse } from 'src/util';
 import { HttpExceptionBody } from 'src/util/http-exception';
 import {
+  ClauseUserDecisionDto,
   UserClauseDecisionsDto,
-  UserIdentifierDto,
   UserDecidedOnClauseDto,
 } from './dto/user-clause.dto';
 
@@ -36,11 +36,16 @@ export const GetAllConsentsOperation = () =>
 
 export const GetUsersByClauseOperation = () =>
   applyDecorators(
-    ApiExtraModels(UserIdentifierDto),
+    ApiExtraModels(ClauseUserDecisionDto),
+    ApiOperation({
+      summary: 'Latest decision of every user on a clause (admin)',
+      description:
+        'Includes granted (status 1) and revoked (status 0) decisions. Users without a decision are not listed.',
+    }),
     ApiResponse({
       status: 200,
-      description: 'List of users that have consented to a specific clause.',
-      schema: wrapApiResponse(UserIdentifierDto),
+      description: 'Users with a decision on the clause.',
+      schema: wrapApiResponse(ClauseUserDecisionDto),
     }),
   );
 

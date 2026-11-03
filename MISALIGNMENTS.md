@@ -7,7 +7,9 @@ Priorities:
 - **P2**: correctness or developer-experience problem.
 - **P3**: docs and skill hygiene.
 
-Each task has a stable ID (e.g. `AUTH-1`). The documentation site's *Coming soon* notes refer to these IDs.
+Each task has a stable ID (e.g. `AUTH-1`). The documentation site refers to these IDs.
+
+**Status (2026-11-03):** implemented on `feat/oauth-widget` (uncommitted). `[x]` = done, `[~]` = partly done (see note). Remaining work and new findings are in §7.
 
 ---
 
@@ -41,45 +43,50 @@ Each task has a stable ID (e.g. `AUTH-1`). The documentation site's *Coming soon
 | 1.7 | The widget is served by the backend at a matching version, and also usable as an npm library (D4) | `widget.js` is written to `consent-lib/projects/apicuron-consent-wc/demo/`. Nothing serves it and nothing is published to npm. | P1 |
 
 ### Tasks: access control (D2)
-- [ ] **AUTH-1 · P1** Add `@Authenticated()` (admin) to `GET /consent` and `GET /consent/:clause_id`.
-- [ ] **AUTH-2 · P1** Add `@OrcidAuthenticated()` to `GET /consent/:clause_id/:orcid`. Return 403 when `req.user.sub !== :orcid`. The widget already sends its Bearer token: check `consent-client.service.ts`.
-- [ ] **AUTH-3 · P2** Send the admin token from the dashboard Overview page (the interceptor already does this; verify it).
+- [x] **AUTH-1 · P1** Add `@Authenticated()` (admin) to `GET /consent` and `GET /consent/:clause_id`.
+- [x] **AUTH-2 · P1** Add `@OrcidAuthenticated()` to `GET /consent/:clause_id/:orcid`. Return 403 when `req.user.sub !== :orcid`. The widget already sends its Bearer token: check `consent-client.service.ts`.
+- [x] **AUTH-3 · P2** Send the admin token from the dashboard Overview page (the interceptor already does this; verify it).
 
 ### Tasks: webhooks (D3, D10)
-- [ ] **HOOK-1 · P1** Add a SQLite table `webhooks`: `id`, `url`, `secret`, `events[]`, optional `clauses[]` filter, `enabled`, `created_by`, `created_at`. Add a Drizzle migration.
-- [ ] **HOOK-2 · P1** Add an admin API: `GET/POST /webhooks`, `PUT/DELETE /webhooks/:id`, `POST /webhooks/:id/rotate-secret`, `POST /webhooks/:id/test` (sends a `ping` event). Return the secret only once, on create or rotate.
-- [ ] **HOOK-3 · P1** Add a dispatcher driven by a KurrentDB **persistent subscription** on `$ce-clause`.
+- [x] **HOOK-1 · P1** Add a SQLite table `webhooks`: `id`, `url`, `secret`, `events[]`, optional `clauses[]` filter, `enabled`, `created_by`, `created_at`. Add a Drizzle migration.
+- [x] **HOOK-2 · P1** Add an admin API: `GET/POST /webhooks`, `PUT/DELETE /webhooks/:id`, `POST /webhooks/:id/rotate-secret`, `POST /webhooks/:id/test` (sends a `ping` event). Return the secret only once, on create or rotate.
+- [x] **HOOK-3 · P1** Add a dispatcher driven by a KurrentDB **persistent subscription** on `$ce-clause`.
   - It maps `UserGrantedConsent`, `UserRevokedConsent` and (opt-in) `ClauseCreated`/`ClauseModified`/`ClauseDeleted` to the payload `{ id, type, occurredAt, data: { orcid, clauseIdentifier, status } }`.
   - `id` is the KurrentDB event id.
-- [ ] **HOOK-4 · P1** Sign `<X-CMP-Timestamp>.<raw body>` with HMAC-SHA256 using the per-webhook secret. Send the headers `X-CMP-Signature: sha256=<hex>`, `X-CMP-Event`, `X-CMP-Delivery` and `X-CMP-Timestamp`.
-- [ ] **HOOK-5 · P1** Retry with exponential backoff on non-2xx or a 10 s timeout, for up to ~24h, and park the delivery when retries run out. Delivery is at-least-once, and receivers dedupe on `id`.
-- [ ] **HOOK-6 · P2** Add a `webhook_deliveries` log table and `GET /webhooks/:id/deliveries`.
-- [ ] **HOOK-7 · P2** Add a dashboard **Webhooks** page: CRUD, secret reveal and rotation, test ping, delivery log.
+  - *Done differently:* a `@Reactor` (catch-up subscription with a persisted checkpoint) writes to a SQLite **outbox** (`webhook_deliveries`), and `WebhookDispatcherService` sends from it. Same at-least-once guarantee, the delivery log comes for free, and no server-side persistent-subscription group is needed.
+- [x] **HOOK-4 · P1** Sign `<X-CMP-Timestamp>.<raw body>` with HMAC-SHA256 using the per-webhook secret. Send the headers `X-CMP-Signature: sha256=<hex>`, `X-CMP-Event`, `X-CMP-Delivery` and `X-CMP-Timestamp`.
+- [x] **HOOK-5 · P1** Retry with exponential backoff on non-2xx or a 10 s timeout, for up to ~24h, and park the delivery when retries run out. Delivery is at-least-once, and receivers dedupe on `id`.
+- [x] **HOOK-6 · P2** Add a `webhook_deliveries` log table and `GET /webhooks/:id/deliveries`.
+- [x] **HOOK-7 · P2** Add a dashboard **Webhooks** page: CRUD, secret reveal and rotation, test ping, delivery log.
 
 ### Tasks: deployment (D6)
-- [ ] **DEPLOY-1 · P1** Add a `KURRENTDB_CONNECTION_STRING` env var, defaulting to the current value.
-- [ ] **DEPLOY-2 · P1** Give the backend a multi-stage Dockerfile with `prod` target: `npm ci` → `nest build` → `node dist/main`, running as non-root.
-- [ ] **DEPLOY-3 · P1** Give the dashboard a multi-stage Dockerfile: `ng build` → `nginx:alpine`. An entrypoint writes `/config.json` (`{ "apiUrl": "$API_URL" }`), and the dashboard loads it at startup through `APP_INITIALIZER` instead of `environment.apiUrl`.
-- [ ] **DEPLOY-4 · P1** Add `docker-compose.prod.yml`:
+- [x] **DEPLOY-1 · P1** Add a `KURRENTDB_CONNECTION_STRING` env var, defaulting to the current value.
+- [x] **DEPLOY-2 · P1** Give the backend a multi-stage Dockerfile with `prod` target: `npm ci` → `nest build` → `node dist/main`, running as non-root.
+- [x] **DEPLOY-3 · P1** Give the dashboard a multi-stage Dockerfile: `ng build` → `nginx:alpine`. An entrypoint writes `/config.json` (`{ "apiUrl": "$API_URL" }`), and the dashboard loads it at startup through `APP_INITIALIZER` instead of `environment.apiUrl`.
+  - Uses `provideAppInitializer` + `AppConfigService`; the nginx entrypoint is `frontend/dashboard/docker/40-write-config.sh`.
+- [x] **DEPLOY-4 · P1** Add `docker-compose.prod.yml`:
   - `backend` and `dashboard` services
   - `kurrentdb` with **no published ports**, on an internal network
   - named volumes `kurrentdb-data` and `backend-data` (SQLite at `DB_FILE_PATH=data/data.sqlite`)
   - backend and dashboard published on `127.0.0.1:3000` and `127.0.0.1:8080` only, for the reverse proxy
   - a healthcheck-gated `depends_on`
-- [ ] **DEPLOY-5 · P2** Make CORS configurable with `CORS_ORIGINS`, which the dashboard origin and the partner site need.
-- [ ] **DEPLOY-6 · P2** Add a production `build:wc` (`--configuration=production`).
+- [x] **DEPLOY-5 · P2** Make CORS configurable with `CORS_ORIGINS`, which the dashboard origin and the partner site need.
+- [x] **DEPLOY-6 · P2** Add a production `build:wc` (`--configuration=production`).
 
 ### Tasks: widget distribution (D4, D5)
-- [ ] **WIDGET-1 · P1** Make `consent-lib` publish `@biocomputingup/apicuron-consent`, the Angular 14 library built with ng-packagr (`dist/apicuron-consent`).
-- [ ] **WIDGET-2 · P1** Add a `-wc` package (e.g. `consent-lib/packages/apicuron-consent-wc/`) containing `widget.js`, a `package.json` and a manifest (`{ version, apiCompat }`). Point `scripts/build.js` at it instead of `demo/`.
-- [ ] **WIDGET-3 · P1** Add a release workflow (GitHub Actions) that publishes both packages with **the same version**.
-- [ ] **WIDGET-4 · P1** Make the backend depend on the pinned `@biocomputingup/apicuron-consent-wc`. Serve it at `/widget/widget.js` with `ServeStaticModule`, which is already a dependency (`@nestjs/serve-static`). Log the widget version at startup.
-- [ ] **WIDGET-5 · P2** Make the widget default `api-url` to the origin of its own `<script src>` (`document.currentScript`), so partners only need the script tag and the element.
-- [ ] **WIDGET-6 · P2** Deprecate `<ac-apicuron-consent>`: log a console warning, remove it from the demo, and make `demo/index.html` show `<ac-consent-gather>`.
+- [x] **WIDGET-1 · P1** Make `consent-lib` publish `@biocomputingup/apicuron-consent`, the Angular 14 library built with ng-packagr (`dist/apicuron-consent`).
+- [x] **WIDGET-2 · P1** Add a `-wc` package (e.g. `consent-lib/packages/apicuron-consent-wc/`) containing `widget.js`, a `package.json` and a manifest (`{ version, apiCompat }`). Point `scripts/build.js` at it instead of `demo/`.
+- [~] **WIDGET-3 · P1** Add a release workflow (GitHub Actions) that publishes both packages with **the same version**.
+  - *Workflow ready, not run:* `.github/workflows/release-consent-lib.yml` (tag `consent-lib-vX.Y.Z`). The first publish needs the `NPM_TOKEN` secret, ownership of the `@biocomputingup` npm scope, and a license decision (§7).
+- [~] **WIDGET-4 · P1** Make the backend depend on the pinned `@biocomputingup/apicuron-consent-wc`. Serve it at `/widget/widget.js` with `ServeStaticModule`, which is already a dependency (`@nestjs/serve-static`). Log the widget version at startup.
+  - *Partly done:* `WidgetModule` resolves the installed package (or `WIDGET_DIR`) and serves `/widget/widget.js` + `/widget/manifest.json`, logging the version. The dependency is **not yet added** to `backend/package.json`, because the package isn't on npm and `npm ci` would fail. Add the pinned dependency after the first release (see §7).
+- [x] **WIDGET-5 · P2** Make the widget default `api-url` to the origin of its own `<script src>` (`document.currentScript`), so partners only need the script tag and the element.
+- [x] **WIDGET-6 · P2** Deprecate `<ac-apicuron-consent>`: log a console warning, remove it from the demo, and make `demo/index.html` show `<ac-consent-gather>`.
 
 ### Tasks: consistency and evidence
-- [ ] **DATA-1 · P2** Record the clause version (or a hash of name + description) in `UserGrantedConsent`/`UserRevokedConsent`.
-- [ ] **DATA-2 · P2** Document eventual consistency in the skills and the API docs, or offer read-your-write (return the stream revision on write).
+- [x] **DATA-1 · P2** Record the clause version (or a hash of name + description) in `UserGrantedConsent`/`UserRevokedConsent`.
+- [x] **DATA-2 · P2** Document eventual consistency in the skills and the API docs, or offer read-your-write (return the stream revision on write).
+  - Documented (docs *Core concepts*, *Query consent*; `cmp-kurrent-cqrs` skill). Read-your-write was not implemented.
 
 ---
 
@@ -94,23 +101,23 @@ Each task has a stable ID (e.g. `AUTH-1`). The documentation site's *Coming soon
 | 2.5 | Uses "clause" naming throughout | Leftover names remain: `PermissionDeletedEvent`, `userPermissionsDto`, and the widget's `permission_*` aliases. | P3 |
 
 ### Tasks
-- [ ] **SKILL-1 · P3** In `cmp-kurrent-cqrs`: replace `permission-manager` with `clause-manager` and list `auth`/`admin-auth`. Describe the projector and SQLite read model, plus the webhook dispatcher (HOOK-3).
-- [ ] **SKILL-2 · P3** In `cmp-backend`: say that `nestjs-kurrent` is a local lib, and describe the CLI, the automatic migrations, and `ORCID_SANDBOX`.
-- [ ] **BE-1 · P2** Add a global `ValidationPipe({ whitelist: true, transform: true })`, and DTOs for revoke and for clause create/modify.
-- [ ] **BE-2 · P2** Make grant and revoke bodies symmetric: `{ orcidId, clauseIdentifier }`.
-- [ ] **BE-3 · P2** Add `consent-manager.controller.spec.ts` and an e2e test that grants and then queries, including the ACL from D2.
-- [ ] **BE-4 · P3** Rename the remaining `permission*` symbols to `clause*`.
+- [x] **SKILL-1 · P3** In `cmp-kurrent-cqrs`: replace `permission-manager` with `clause-manager` and list `auth`/`admin-auth`. Describe the projector and SQLite read model, plus the webhook dispatcher (HOOK-3).
+- [x] **SKILL-2 · P3** In `cmp-backend`: say that `nestjs-kurrent` is a local lib, and describe the CLI, the automatic migrations, and `ORCID_SANDBOX`.
+- [x] **BE-1 · P2** Add a global `ValidationPipe({ whitelist: true, transform: true })`, and DTOs for revoke and for clause create/modify.
+- [x] **BE-2 · P2** Make grant and revoke bodies symmetric: `{ orcidId, clauseIdentifier }`.
+- [x] **BE-3 · P2** Add `consent-manager.controller.spec.ts` and an e2e test that grants and then queries, including the ACL from D2.
+- [x] **BE-4 · P3** Rename the remaining `permission*` symbols to `clause*`.
 
 ---
 
 ## 3. Backend correctness / hygiene
 
-- [ ] **BE-5 · P1** Fail at startup when `JWT_SECRET` is missing. Today it falls back to `'fallback-secret-key-for-dev'` (`src/auth/auth.module.ts`).
-- [ ] **BE-6 · P2** Log startup errors and exit non-zero. Today `bootstrap().catch(() => {})` in `main.ts` swallows them.
-- [ ] **BE-7 · P2** Type the admin JWT `sub` as a string. Controllers currently type it as `number`.
-- [ ] **BE-8 · P2** Stop `/orcid/oauth/callback` from posting to `'*'`. Restrict `postMessage` to `CORS_ORIGINS`.
-- [ ] **BE-9 · P2** Make `drizzle.config.ts` read `DB_FILE_PATH`. Drop `encryptionKey: 'mysecretkey'`, or wire it into the runtime client as well.
-- [ ] **BE-10 · P3** Remove dead code:
+- [x] **BE-5 · P1** Fail at startup when `JWT_SECRET` is missing. Today it falls back to `'fallback-secret-key-for-dev'` (`src/auth/auth.module.ts`).
+- [x] **BE-6 · P2** Log startup errors and exit non-zero. Today `bootstrap().catch(() => {})` in `main.ts` swallows them.
+- [x] **BE-7 · P2** Type the admin JWT `sub` as a string. Controllers currently type it as `number`.
+- [x] **BE-8 · P2** Stop `/orcid/oauth/callback` from posting to `'*'`. Restrict `postMessage` to `CORS_ORIGINS`.
+- [x] **BE-9 · P2** Make `drizzle.config.ts` read `DB_FILE_PATH`. Drop `encryptionKey: 'mysecretkey'`, or wire it into the runtime client as well.
+- [x] **BE-10 · P3** Remove dead code:
   - `clause-manager/users.controller.ts`
   - `admin-auth/auth.guard.ts`
   - `orcid/orcid-authenticated.decorator.ts` (a duplicate)
@@ -132,16 +139,17 @@ Each task has a stable ID (e.g. `AUTH-1`). The documentation site's *Coming soon
 | 4.6 | The dashboard Dockerfile uses Node 22, but `.nvmrc` says 24. | P3 |
 
 ### Tasks
-- [ ] **CONF-1 · P2** Add `ORCID_SANDBOX=true|false` (default `false`). It selects the sandbox API/OAuth/authorize URLs and replaces the hostname check in `OrcidService`. Remove `ORCID_API_URL`/`ORCID_OAUTH_URL`/`ORCID_BASE_URL` from `.env.example`, or keep `ORCID_API_URL` only as an advanced override.
-- [ ] **CONF-2 · P2** Rewrite `.env.example` with one comment per variable:
+- [x] **CONF-1 · P2** Add `ORCID_SANDBOX=true|false` (default `false`). It selects the sandbox API/OAuth/authorize URLs and replaces the hostname check in `OrcidService`. Remove `ORCID_API_URL`/`ORCID_OAUTH_URL`/`ORCID_BASE_URL` from `.env.example`, or keep `ORCID_API_URL` only as an advanced override.
+  - When `ORCID_SANDBOX` is unset, a sandbox `ORCID_API_URL` still enables sandbox mode, with a deprecation warning, so existing `.env` files keep working.
+- [x] **CONF-2 · P2** Rewrite `.env.example` with one comment per variable:
   - `JWT_SECRET`, `DB_FILE_PATH`, `PORT`
   - `KURRENTDB_CONNECTION_STRING`, `CORS_ORIGINS`
   - `ORCID_SANDBOX`, `ORCID_CLIENT_ID`, `ORCID_CLIENT_SECRET`, `ORCID_REDIRECT_URI`
   - `API_URL` (dashboard)
-- [ ] **CONF-3 · P2** Add `npm run create-admin`, so it runs as `docker compose exec backend npm run create-admin`. Add an `AdminAuthService.createAdmin()` that works even when admins already exist, keep `setup()` first-admin-only, and re-prompt when the passwords don't match.
-- [ ] **CONF-4 · P2** Fix the healthcheck (`curl -f http://localhost:2113/health/live`) and use `condition: service_healthy`.
-- [ ] **CONF-5 · P2** Have the dev containers run `npm ci` when `node_modules` is missing.
-- [ ] **CONF-6 · P3** Align the dashboard Dockerfile's Node version with `.nvmrc`.
+- [x] **CONF-3 · P2** Add `npm run create-admin`, so it runs as `docker compose exec backend npm run create-admin`. Add an `AdminAuthService.createAdmin()` that works even when admins already exist, keep `setup()` first-admin-only, and re-prompt when the passwords don't match.
+- [x] **CONF-4 · P2** Fix the healthcheck (`curl -f http://localhost:2113/health/live`) and use `condition: service_healthy`.
+- [x] **CONF-5 · P2** Have the dev containers run `npm ci` when `node_modules` is missing.
+- [x] **CONF-6 · P3** Align the dashboard Dockerfile's Node version with `.nvmrc`.
 
 ---
 
@@ -158,16 +166,16 @@ Each task has a stable ID (e.g. `AUTH-1`). The documentation site's *Coming soon
 | 5.7 | The widget component is finished | The WIP `<ac-consent-gather>` still has leftovers. | P2 |
 
 ### Tasks
-- [ ] **SKILL-3 · P3** Fix `cmp-architecture`: correct the paths and Node versions per app, reference `cmp-consent-lib`/`cmp-dashboard`, and mention `frontend/docs` and widget distribution (D4).
-- [ ] **SKILL-4 · P3** Fix `cmp-consent-lib`: correct the `.nvmrc` path, list both elements (the legacy one deprecated), and describe the npm packages and release flow.
-- [ ] **SKILL-5 · P3** Update `cmp-dashboard` for Angular 22, standalone components and signals. Move JWT decoding into `AuthService.currentUser()`, and route guard HTTP calls through a service.
-- [ ] **FE-1 · P2** Finish the WIP in `<ac-consent-gather>`:
+- [x] **SKILL-3 · P3** Fix `cmp-architecture`: correct the paths and Node versions per app, reference `cmp-consent-lib`/`cmp-dashboard`, and mention `frontend/docs` and widget distribution (D4).
+- [x] **SKILL-4 · P3** Fix `cmp-consent-lib`: correct the `.nvmrc` path, list both elements (the legacy one deprecated), and describe the npm packages and release flow.
+- [x] **SKILL-5 · P3** Update `cmp-dashboard` for Angular 22, standalone components and signals. Move JWT decoding into `AuthService.currentUser()`, and route guard HTTP calls through a service.
+- [x] **FE-1 · P2** Finish the WIP in `<ac-consent-gather>`:
   - Use or remove `lib/icons/orcid-logo.component.ts`.
   - Make `fetchUserConsentStatus(orcid?)` use its argument.
   - Dedupe the fallback config in the input setters.
-- [ ] **FE-2 · P2** Dashboard: implement the Users page (decisions per ORCID iD), clause editing (`PUT /clauses/:id`) and the Webhooks page (HOOK-7).
-- [ ] **FE-3 · P2** Dashboard: load `apiUrl` from runtime `/config.json` (DEPLOY-3), and drop the unused `environment.prod.ts`.
-- [ ] **FE-4 · P3** Remove dead code:
+- [x] **FE-2 · P2** Dashboard: implement the Users page (decisions per ORCID iD), clause editing (`PUT /clauses/:id`) and the Webhooks page (HOOK-7).
+- [x] **FE-3 · P2** Dashboard: load `apiUrl` from runtime `/config.json` (DEPLOY-3), and drop the unused `environment.prod.ts`.
+- [x] **FE-4 · P3** Remove dead code:
   - the `serve:ssr:consent-widget` script
   - `window.apicuronConsentW`
   - the unused `AConsentProviders` import
@@ -183,7 +191,71 @@ These would sit alongside `<ac-consent-gather>` for use cases beyond collecting 
 
 ## 6. Repo / docs hygiene
 
-- [ ] **DOC-1 · P3** Move contributor documentation (local development, Node versions, scripts, `ORCID_SANDBOX`) into the root `README.md` and skills. The docs site targets partner developers and admins only (D9).
-- [ ] **DOC-2 · P3** `skills-lock.json` lists `angular-new-app`, which isn't installed. Install it or remove it.
-- [ ] **DOC-3 · P3** `cmp.code-workspace` references `frontend/tsconfig.json`, which doesn't exist. Point it at each sub-project.
-- [ ] **DOC-4 · P3** Replace the stock `frontend/dashboard/README.md` with a pointer to the docs.
+- [x] **DOC-1 · P3** Move contributor documentation (local development, Node versions, scripts, `ORCID_SANDBOX`) into the root `README.md` and skills. The docs site targets partner developers and admins only (D9).
+- [x] **DOC-2 · P3** `skills-lock.json` lists `angular-new-app`, which isn't installed. Install it or remove it.
+  - Removed `angular-new-app` from `skills-lock.json`.
+- [x] **DOC-3 · P3** `cmp.code-workspace` references `frontend/tsconfig.json`, which doesn't exist. Point it at each sub-project.
+- [x] **DOC-4 · P3** Replace the stock `frontend/dashboard/README.md` with a pointer to the docs.
+
+---
+
+## 7. Implementation notes, new findings & remaining work
+
+### Bugs found and fixed during implementation
+- **Subscription checkpoints used the wrong unit** (`libs/nestjs-kurrent/src/subscriptions/stream-subscription.ts`). Checkpoints were taken from `commitPosition` (a global log position), but passed back as `fromRevision` (a revision of `$ce-clause`). With persisted checkpoints, a restarted subscription would have waited forever. Fixed: checkpoints now use `resolved.link?.revision ?? event.revision`. Covered by `test/webhook-restart.e2e-spec.ts`.
+- **Checkpoints were never persisted** (in-memory default): projections replayed from scratch on every start, and reactors would miss events emitted while the server was down. Added `SqliteCheckpointStore`.
+- **`SQLITE_BUSY`** when projections and reactors wrote concurrently. The library now processes them sequentially: projections first, then reactors.
+- **`GET /consent` returned 500** whenever a decision existed: the clause's BigInt `version` can't be serialized to JSON. The dashboard Overview could never show data.
+- **`GET /consent/:clause_id` listed revoked users without a status**, so partners couldn't filter on it. It now returns `{ orcid, status, timestamp }`.
+- **Dashboard Overview** compared the numeric status with `'Granted'`/`'Revoked'` strings and read `clause.title` instead of `clause.name`.
+- **`GET /clauses?includeDeleted=false`** included deleted clauses, because without a `ValidationPipe` the query value was the truthy string `"false"`. Fixed by BE-1.
+- **`npm run start:prod`** pointed at `dist/main`, but the build outputs `dist/src/main.js` (because `libs/` is compiled too).
+- **The KurrentDB gRPC client was never disposed** and shutdown hooks weren't enabled, so `docker stop` didn't flush checkpoints.
+- **The create-clause modal accepted `_`**, which the backend rejects.
+
+### Remaining / follow-ups
+- [x] **REL-1 · P1** License set to **GPL-3.0-or-later**. Added `LICENSE` (GPL v3 text); `license` fields in all `package.json` files; `LICENSE` is shipped in both npm packages.
+- [ ] **REL-2 · P1** Publish the first `consent-lib-v0.1.0` release (needs the `NPM_TOKEN` secret and the `@biocomputingup` scope), then add `"@biocomputingup/apicuron-consent-wc": "0.1.0"` to `backend/package.json` (completes WIDGET-3/WIDGET-4). Until then, mount a local build with `WIDGET_DIR`. *Owner: maintainer (deferred).*
+- [ ] **DB-1 · P2** `SQLITE_BUSY` on concurrent writes. **Decision needed**, see the analysis below.
+- [x] **FE-5 · P3** `<ac-consent-gather>` loaded `/clauses` three times on initialisation. Loading is now deferred by a microtask and deduplicated per (apiUrl, clause); the server text is no longer overwritten by the config fallback. Verified in Chrome: one request.
+- [x] **BE-11 · P3** ESLint:
+  - **Config:** added ignores (`dist`, `coverage`, `drizzle`); made `no-floating-promises` and `no-unsafe-argument` errors in application code; `no-unused-vars` with `_` prefixes. Tests relax only mock-related rules (`unbound-method`, `no-unsafe-*`, `no-explicit-any`, `require-await`). `npm run lint:check` is `--max-warnings=0`.
+  - **Result:** 239 problems → **0**, and `tsc --noEmit` is clean as well (the pre-existing `repository.spec.ts` error is fixed).
+  - **Code fixes:** typed `define-model` (no `this: any`), `User` decorator and `AuthGuard` request types, the clause query, `ConsentStatus` reverse map, `await` of a non-promise in `stream-subscription.ts`. Test mocks now mimic the client's streaming `readStream`. Type-level wildcards (`Decider<infer S, any, …>`, `EventDefinition<any, …>`) keep `any` with a justified, line-scoped disable: these types are invariant, so `unknown` doesn't type-check.
+  - **Not covered:** `frontend/consent-lib` and `frontend/dashboard` have **no ESLint setup** (see LINT-1).
+- [x] **E2E-1 · P3** Tested against the real ORCID sandbox with the `.env` application credentials, in headless Chrome over the DevTools protocol (11/11 checks):
+  - OAuth config; the authorize popup (client_id, redirect_uri, random state).
+  - A page-initiated redirect to the CMP callback: `postMessage` → code exchange → ORCID `invalid_grant`, shown in the widget.
+  - Grant and revoke through the UI with a signed-in session; registry search and verify.
+  - Not automatable: typing a password into ORCID's sign-in page (it needs a sandbox **user** account, which `.env` doesn't contain).
+- [x] **SEC-1 · P1** *(found during E2E-1)* The widget accepted `ORCID_AUTH_CODE` messages from any window and sent no OAuth `state`, which allowed login CSRF. Now: a random `state` round-trip (the callback page echoes it), plus `event.source === popup` and `event.origin === callback origin` checks. Unit-tested and verified in the browser.
+- [x] **FE-6 · P3** *(found during E2E-1)* Sign-in errors showed Angular's generic "Http failure response …" instead of the backend's message.
+- [ ] **LINT-1 · P3** Add ESLint (`angular-eslint`) to `frontend/dashboard` (Angular 22) and `frontend/consent-lib` (Angular 14, needs angular-eslint 14.x), and add them to CI.
+
+### DB-1 analysis: `SQLITE_BUSY` on concurrent writes
+
+**Measured** with `@libsql/client` 0.15 against a local file:
+
+| Scenario | Result |
+|----------|--------|
+| HTTP-style write while a projector-style interactive transaction is open | `SQLITE_BUSY` immediately |
+| Sustained: projector transactions (200) + concurrent HTTP writes (200) | **200/200 HTTP writes failed**, with or without WAL |
+| Same workload with atomic `batch()` instead of interactive transactions | **0 failures** |
+| `PRAGMA busy_timeout` set on the client | no effect: each interactive transaction hands its connection off, and the next statement opens a fresh connection with default settings |
+| Native driver opened with `timeout` (what patching the client would give) | still `SQLITE_BUSY`, after **blocking the event loop** for the whole timeout |
+| Reads during an open write transaction | fine, even without WAL |
+
+**Why:** libsql executes local SQL **synchronously**. An interactive transaction holds the write lock across `await`s, and every other write in the same process uses a second connection. A busy *wait* cannot work in-process: the waiting call blocks the event loop, so the lock holder (same process) can never commit. Today this is rare in normal operation, but **during a read-model replay** (e.g. after deleting the SQLite file) practically every admin write fails.
+
+**Options**
+
+| | Option | Pros | Cons |
+|---|--------|------|------|
+| A | Patch `@libsql/client` (`patch-package`) to pass `timeout` | One-line patch | **Does not work** in-process (measured): it freezes the server for the timeout and still fails. Also a maintenance burden on every upgrade. |
+| B | **Replace the projector's interactive transactions with atomic `db.batch([...])`** (3 places in `ClauseProjector`; their read-then-write logic becomes `INSERT … ON CONFLICT DO NOTHING` + upsert) | Removes the root cause: a batch runs as one synchronous call, so nothing can interleave in-process (measured 0 failures). Small, local change; same atomicity. Simpler SQL. | Batches can't branch on intermediate reads, so the logic must be expressible as upserts (it is today). Future code must follow the "no interactive transactions" rule (document it in the skill / lint it). Other processes (e.g. the CLI running alongside the server) can still collide, rarely. |
+| C | App-level async write lock (mutex) around every write and transaction | Eliminates in-process conflicts for any write shape, including future complex transactions | Touches every write call site (or needs a DB-client proxy). Must be reentrant (AsyncLocalStorage) to avoid self-deadlock. Serialises all writes (fine at this scale). More code to maintain. |
+| D | Retry `SQLITE_BUSY` with async backoff (`await sleep`) at write call sites | Simple. Also covers cross-process conflicts (CLI vs. server). | Treats symptoms; under a long replay, retries can still exhaust. Needs wrapping each write path; adds latency jitter. |
+| E | Enable WAL | Persistent and cheap; better read/write concurrency in general | Doesn't solve writer-vs-writer (measured: still 200/200). Adds `-wal`/`-shm` files to back up together. |
+| F | Move the read model to PostgreSQL | No single-writer limitation; standard ops tooling | Another container for every partner; large migration (drizzle dialect, migrations, tests); contradicts the lightweight self-hosting goal. |
+
+**Recommendation:** **B**, plus **D** only in the `create-admin` CLI (the one cross-process writer). B fixes the cause with the smallest change and no new moving parts. Add the rule "no interactive transactions on the SQLite read model; use `batch`" to the `cmp-kurrent-cqrs` skill. C is the fallback if future features genuinely need read-modify-write transactions.

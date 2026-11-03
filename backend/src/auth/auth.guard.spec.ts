@@ -11,8 +11,6 @@ import { UserRole } from './auth.types';
 
 describe('AuthGuard', () => {
   let guard: AuthGuard;
-  let authService: AuthService;
-  let reflector: Reflector;
 
   const mockAuthService = {
     verifyToken: jest.fn(),
@@ -32,8 +30,6 @@ describe('AuthGuard', () => {
     }).compile();
 
     guard = module.get<AuthGuard>(AuthGuard);
-    authService = module.get<AuthService>(AuthService);
-    reflector = module.get<Reflector>(Reflector);
   });
 
   const createMockContext = (authHeader?: string): ExecutionContext => {

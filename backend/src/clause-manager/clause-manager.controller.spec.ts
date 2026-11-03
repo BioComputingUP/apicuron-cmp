@@ -100,7 +100,8 @@ describe('ClauseManagerController', () => {
           isDeleted: false,
         },
       ]);
-      expect(mockQuery.where).not.toHaveBeenCalled();
+      // no filter: drizzle ignores where(undefined)
+      expect(mockQuery.where).toHaveBeenCalledWith(undefined);
     });
 
     it('should throw InternalServerErrorException on error', async () => {

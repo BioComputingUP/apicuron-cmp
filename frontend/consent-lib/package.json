@@ -1,6 +1,7 @@
 {
   "name": "consent-widget",
   "version": "0.0.0",
+  "license": "GPL-3.0-or-later",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -16,9 +17,11 @@
     "watch:lib:tailwind": "npx tailwindcss -c tailwind-library.config.js -i projects/apicuron-consent/src/styles.css -o projects/apicuron-consent/styles.css --watch",
     "watch:lib": "npx concurrently 'npm run watch:lib:tailwind' 'npm run watch:lib:ng'",
     "watch:app": "npx concurrently 'npm run watch:lib:ng' 'npm run watch:lib:tailwind' 'npm run start'",
-    "build:wc:app": "ng build apicuron-consent-wc --configuration=development && node projects/apicuron-consent-wc/scripts/build.js",
+    "build:wc:app": "ng build apicuron-consent-wc --configuration=production && node projects/apicuron-consent-wc/scripts/build.js",
     "build:wc": "npm run build:lib && npm run build:wc:app",
-    "serve:ssr:consent-widget": "node dist/consent-widget/server/server.mjs"
+    "build:wc:app:dev": "ng build apicuron-consent-wc --configuration=development && node projects/apicuron-consent-wc/scripts/build.js",
+    "build:wc:dev": "npm run build:lib && npm run build:wc:app:dev",
+    "serve:demo": "npx http-server . -p 8080 -c-1 -o /projects/apicuron-consent-wc/demo/"
   },
   "private": true,
   "dependencies": {

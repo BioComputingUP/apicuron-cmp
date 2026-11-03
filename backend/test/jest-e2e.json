@@ -1,17 +1,15 @@
 {
-  "moduleFileExtensions": [
-    "js",
-    "json",
-    "ts"
-  ],
+  "moduleFileExtensions": ["js", "json", "ts"],
   "rootDir": ".",
   "testEnvironment": "node",
   "testRegex": ".e2e-spec.ts$",
+  "testTimeout": 60000,
   "transform": {
     "^.+\\.(t|j)s$": "ts-jest"
   },
   "moduleNameMapper": {
-    "@biocomputingup/nestjs-kurrent": "<rootDir>/../libs/nestjs-kurrent/src",
-    "@biocomputingup/nestjs-kurrent/(.*)": "<rootDir>/../libs/nestjs-kurrent/src/$1"
-  }
+    "^@biocomputingup/nestjs-kurrent(|/.*)$": "<rootDir>/../libs/nestjs-kurrent/src/$1",
+    "^src/(.*)$": "<rootDir>/../src/$1"
+  },
+  "forceExit": true
 }

@@ -1,8 +1,7 @@
 import { Component, ViewChild } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { environment } from '../../../environments/environment';
+import { AuthService } from '../../services/auth.service';
 
 import { CommonModule } from '@angular/common';
 
@@ -15,7 +14,7 @@ import { CommonModule } from '@angular/common';
 export class InitialSetupPageComponent {
   @ViewChild('setupForm') setupForm!: NgForm;
 
-  constructor(private http: HttpClient, private router: Router) {}
+  constructor(private authService: AuthService, private router: Router) {}
 
   get passwordsMismatch(): boolean {
     if (!this.setupForm?.value) return false;
@@ -29,16 +28,13 @@ export class InitialSetupPageComponent {
 
   onSubmit() {
     if (this.isFormInvalid) return;
-    const payload = {
-      username: this.setupForm.value.username,
-      password: this.setupForm.value.password
-    };
-    this.http.post(`${environment.apiUrl}/admin-auth/setup`, payload).subscribe({
+    const { username, password } = this.setupForm.value;
+    this.authService.setup(username, password).subscribe({
       next: () => {
         alert('Setup successful! Please log in.');
         this.router.navigate(['/login']);
       },
-      error: (err) => alert('Setup failed')
+      error: () => alert('Setup failed')
     });
   }
 }

@@ -11,6 +11,7 @@ export {
   type ConfigInput,
   type ComponentConf,
   ConfigService,
+  CMP_DEFAULT_API_URL,
 } from './lib/services/config.service';
 export {
   ConsentClientService,

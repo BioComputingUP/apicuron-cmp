@@ -6,7 +6,6 @@ import {
   OPTIONS_TYPE,
   DBClient,
 } from './database.providers';
-import { DatabaseService } from './database.service';
 import { DatabaseCoreModule } from './database-core.module';
 
 @Module({
@@ -16,9 +15,8 @@ import { DatabaseCoreModule } from './database-core.module';
       inject: [INTERNAL_DB_CLIENT_TOKEN],
       useFactory: (dbClient: DBClient) => dbClient,
     },
-    DatabaseService,
   ],
-  exports: [DatabaseConnectionToken, DatabaseService],
+  exports: [DatabaseConnectionToken],
 })
 export class DatabaseModule {
   static forRoot(options: typeof OPTIONS_TYPE): DynamicModule {

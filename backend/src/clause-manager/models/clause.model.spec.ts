@@ -1,3 +1,4 @@
+import { clauseContentHash } from './clause-hash';
 import {
   Decider,
   DomainEvent,
@@ -41,6 +42,7 @@ describe('ClauseModel', () => {
           orcidId: '0000-0002-1825-0097',
           timestamp: 1234567890,
           clause_id: 'perm-1',
+          clauseHash: clauseContentHash('Perm 1', 'desc'),
         }),
       );
     });
@@ -138,6 +140,7 @@ describe('ClauseModel', () => {
           orcidId: '0000-0002-1825-0097',
           timestamp: 1234567890,
           clause_id: 'perm-1',
+          clauseHash: clauseContentHash('Perm 1', 'desc'),
         }),
       );
     });

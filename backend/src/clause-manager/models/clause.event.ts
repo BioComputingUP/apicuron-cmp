@@ -25,24 +25,34 @@ type ClauseDeletedEventData = {
   onTimestamp: number;
   adminId: number;
 };
-const PermissionDeletedEvent = defineEvent<
+const ClauseDeletedEvent = defineEvent<'ClauseDeleted', ClauseDeletedEventData>(
   'ClauseDeleted',
-  ClauseDeletedEventData
->('ClauseDeleted');
+);
+
+/**
+ * `clauseHash` (see clause-hash.ts) fingerprints the clause wording at decision
+ * time. Absent on events recorded before it was introduced.
+ */
+type ConsentDecisionData = {
+  orcidId: string;
+  timestamp: number;
+  clause_id: string;
+  clauseHash?: string;
+};
 
 const UserGrantedConsentEvent = defineEvent<
   'UserGrantedConsent',
-  { orcidId: string; timestamp: number; clause_id: string }
+  ConsentDecisionData
 >('UserGrantedConsent');
 
 const UserRevokedConsentEvent = defineEvent<
   'UserRevokedConsent',
-  { orcidId: string; timestamp: number; clause_id: string }
+  ConsentDecisionData
 >('UserRevokedConsent');
 
 export const ClauseEvents = {
   Created: ClauseCreatedEvent,
-  Deleted: PermissionDeletedEvent,
+  Deleted: ClauseDeletedEvent,
   Modified: ClauseModifiedEvent,
   UserGranted: UserGrantedConsentEvent,
   UserRevoked: UserRevokedConsentEvent,

@@ -25,11 +25,7 @@ Run the interactive command inside the backend container:
 docker compose -f docker-compose.prod.yml exec backend npm run create-admin
 ```
 
-It asks for a username and password (twice). Use the same command to add **more administrators** later.
-
-:::note[Coming soon]
-`npm run create-admin` and support for adding more admins are being added (task `CONF-3`). In current builds, run `npx tsx src/cli.ts create-admin` in the backend container. It only works while no admin exists.
-:::
+It asks for a username and password (twice) and asks again if they don't match or the username is taken. Use the same command to add **more administrators** later.
 
 ## Next
 

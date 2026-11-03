@@ -26,8 +26,8 @@ That's it. The widget calls the backend it was loaded from. `clause-identifier` 
 
 Also add your site's origin (e.g. `https://www.my-resource.org`) to the backend's `CORS_ORIGINS` setting.
 
-:::note[Coming soon]
-Serving the script from `/widget/widget.js` (task `WIDGET-4`) and the automatic API URL (task `WIDGET-5`) are being implemented. Until then, build the bundle with `npm run build:wc` in `frontend/consent-lib`, host the resulting `widget.js` yourself, and set `api-url="https://cmp.example.org/"` (with a trailing slash) on the element.
+:::note[Before the first npm release]
+`@biocomputingup/apicuron-consent-wc` is not published to npm yet (task `WIDGET-3`). Until it is, the backend only serves the widget if you build it and point the backend at it: run `npm run build:wc` in `frontend/consent-lib`, then mount `frontend/consent-lib/packages/apicuron-consent-wc` and set `WIDGET_DIR` (the volume is pre-written, commented out, in `docker-compose.prod.yml`). Check with `curl https://cmp.example.org/widget/manifest.json`.
 :::
 
 ## Options
@@ -72,16 +72,17 @@ If your site is built with Angular (version 14 or later), install the component 
 npm install @biocomputingup/apicuron-consent
 ```
 
-Use the **same version** as your CMP backend. The backend logs its widget version at startup.
+Use the **same version** as your CMP backend. Your backend reports its widget version at `/widget/manifest.json`.
 
-:::note[Coming soon]
-The npm packages `@biocomputingup/apicuron-consent` and `@biocomputingup/apicuron-consent-wc` are not published yet (tasks `WIDGET-1`…`WIDGET-3`).
+:::note[Before the first npm release]
+`@biocomputingup/apicuron-consent` is not published yet (task `WIDGET-3`). Until then, build it with `npm run build:lib` in `frontend/consent-lib` and install `dist/apicuron-consent` from the file system.
 :::
 
 ## Privacy notes
 
 - The widget keeps the user's ORCID session in `sessionStorage`, so it ends when the tab is closed.
 - It requests only the ORCID `/authenticate` scope.
+- The sign-in uses an OAuth `state` parameter, and the widget only accepts the response from its own popup on your CMP's callback page.
 - Browsers must allow the ORCID popup. Most do, because it opens on a click.
 
 ## Deprecated: `<ac-apicuron-consent>`

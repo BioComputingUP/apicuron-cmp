@@ -1,25 +1,35 @@
+# Development stack: source folders are bind-mounted and run in watch mode.
+# For production use docker-compose.prod.yml.
 services:
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
+      target: dev
       args:
-        - UID=1000
-        - GID=1000
+        - UID=${UID:-1000}
+        - GID=${GID:-1000}
     volumes:
       - ./backend/:/home/node/app
+      # Locally built widget (npm run build:wc in frontend/consent-lib),
+      # served at http://localhost:3000/widget/widget.js
+      - ./frontend/consent-lib/packages/apicuron-consent-wc:/widget:ro
     ports:
       - "3000:3000"
     env_file:
       - .env
+    environment:
+      - WIDGET_DIR=/widget
     restart: on-failure:3
     depends_on:
-      - kurrentdb
+      kurrentdb:
+        condition: service_healthy
 
   dashboard:
     build:
       context: ./frontend/dashboard
       dockerfile: Dockerfile
+      target: dev
       args:
         - UID=${UID:-1000}
         - GID=${GID:-1000}
@@ -49,11 +59,7 @@ services:
         source: kurrentdb-volume-logs
         target: /var/log/kurrentdb
     healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "curl --fail --insecure https://node1.kurrentdb:2113/health/live || exit 1",
-        ]
+      test: ["CMD-SHELL", "curl -fsS http://localhost:2113/health/live || exit 1"]
       interval: 5s
       timeout: 5s
       retries: 24

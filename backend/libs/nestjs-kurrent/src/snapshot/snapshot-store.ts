@@ -1,4 +1,4 @@
-export interface AggregateSnapshot<State = any> {
+export interface AggregateSnapshot<State = unknown> {
   streamId: string;
   revision: bigint;
   state: State;

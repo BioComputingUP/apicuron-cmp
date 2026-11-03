@@ -115,7 +115,7 @@ export class KurrentStreamSubscription {
 
   private async fetchStreamEndRevision(): Promise<bigint> {
     try {
-      const lastEvents = await this.kurrentService.client.readStream(
+      const lastEvents = this.kurrentService.client.readStream(
         this.streamName,
         {
           direction: 'backwards',
@@ -208,10 +208,10 @@ export class KurrentStreamSubscription {
   private async createStreamSubscription() {
     this.streamEndRevisionAtStartup = await this.fetchStreamEndRevision();
 
-    const [projMinRevision, reactMinRevision] = await Promise.all([
-      this.initializeProjections(),
-      this.initializeReactors(),
-    ]);
+    // Sequential on purpose: handlers commonly share one embedded database
+    // (e.g. SQLite), where concurrent write transactions fail with SQLITE_BUSY.
+    const projMinRevision = await this.initializeProjections();
+    const reactMinRevision = await this.initializeReactors();
 
     let fromRevision: bigint | typeof START = START;
 
@@ -241,13 +241,19 @@ export class KurrentStreamSubscription {
     }
 
     const recorded = this.upcasterChain.upcast(rawRecorded);
-    const checkpointPosition = recorded.position ?? recorded.revision;
+    // Checkpoints must be expressed in the *subscribed* stream's revision space,
+    // because they are passed back as `fromRevision` on resume. For category /
+    // projected streams (e.g. `$ce-clause`, read with resolveLinkTos) that is the
+    // link event's revision; `event.revision` is the revision in the original
+    // stream and `commitPosition` is a global log position (neither is valid here).
+    const checkpointPosition = resolved.link?.revision ?? recorded.revision;
     const isReplaying = checkpointPosition <= this.streamEndRevisionAtStartup;
 
-    await Promise.all([
-      this.processProjections(recorded, checkpointPosition, isReplaying),
-      this.processReactors(recorded, checkpointPosition, isReplaying),
-    ]);
+    // Projections first, then reactors: read models are up to date before
+    // side effects (e.g. notifications) fire, and handlers never write
+    // concurrently to a shared embedded database.
+    await this.processProjections(recorded, checkpointPosition, isReplaying);
+    await this.processReactors(recorded, checkpointPosition, isReplaying);
   }
 
   private async processProjections(

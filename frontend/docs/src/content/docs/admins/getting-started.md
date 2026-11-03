@@ -20,10 +20,6 @@ Open the dashboard URL your technical team gave you, e.g. `https://cmp-admin.exa
 | **Users** | Look up one contributor by ORCID iD. |
 | **Webhooks** | Connect APICURON and other systems. See [Manage webhooks](/admins/webhooks/). |
 
-:::note[Coming soon]
-The **Users** and **Webhooks** pages, and clause editing, are still being built (tasks `FE-2` and `HOOK-7`).
-:::
-
 ## Your responsibilities
 
 Your organisation is the **data controller** for the consent it collects. In practice, as an administrator you should:

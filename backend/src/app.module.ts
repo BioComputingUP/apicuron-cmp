@@ -10,28 +10,37 @@ import { ClauseManagerModule } from './clause-manager/clause-manager.module';
 import { ConsentManagerModule } from './consent-manager/consent-manager.module';
 import { DatabaseModule } from './database/database.module';
 import { OrcidModule } from './orcid/orcid.module';
+import { DEFAULT_KURRENTDB_CONNECTION_STRING } from './config/app-config';
+import { KurrentPersistenceModule } from './kurrent/kurrent-persistence.module';
+import { WebhooksModule } from './webhooks/webhooks.module';
+import { WidgetModule } from './widget/widget.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      // ignoreEnvFile: true,
     }),
     AuthModule,
     CqrsModule.forRoot(),
     OrcidModule,
-    KurrentModule.forRoot({
-      connectionString:
-        'kurrentdb://kurrentdb:2113?tls=false&gossipTimeout=10&defaultDeadline=10000&keepAliveInterval=15000&keepAliveTimeout=15',
+    KurrentModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        connectionString:
+          config.get<string>('KURRENTDB_CONNECTION_STRING') ||
+          DEFAULT_KURRENTDB_CONNECTION_STRING,
+      }),
     }),
+    KurrentPersistenceModule,
     ConsentManagerModule,
     ClauseManagerModule,
     AdminAuthModule,
+    WebhooksModule,
+    WidgetModule,
     DatabaseModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         connection: {
           url: 'file:' + config.getOrThrow<string>('DB_FILE_PATH'),
-          // encryptionKey: 'mysecretkey',
         },
         migrationConfig: { migrationsFolder: 'drizzle' },
       }),

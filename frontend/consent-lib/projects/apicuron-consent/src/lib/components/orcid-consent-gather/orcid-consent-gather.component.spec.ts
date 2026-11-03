@@ -114,7 +114,8 @@ describe('OrcidConsentGatherComponent', () => {
 
     expect(mockConsentClientService.getUserClauseDecisionStatus).toHaveBeenCalledWith(
       'test-clause',
-      '0000-0002-1825-0097'
+      '0000-0002-1825-0097',
+      'test-bearer-token'
     );
     expect(latestStatus).toBe('revoked');
     // Verify onConsentEvent was NOT emitted on passive state gathering
@@ -204,7 +205,7 @@ describe('OrcidConsentGatherComponent', () => {
 
     expect(mockConsentClientService.grantConsent).toHaveBeenCalledWith(
       '0000-0002-1825-0097',
-      jasmine.objectContaining({ identifier: 'test-clause' }),
+      'test-clause',
       'test-bearer-token'
     );
     expect(latestStatus).toBe('granted');
@@ -284,4 +285,39 @@ describe('OrcidConsentGatherComponent', () => {
     expect(latestStatus).toBe('granted');
     sub.unsubscribe();
   }));
+
+  describe('clause loading (FE-5)', () => {
+    it('loads the clause once although every input setter and ngOnInit trigger it', async () => {
+      // ngOnInit ran in beforeEach; simulate the element setting its inputs
+      component.config = { apiUrl: 'http://localhost:3000/', clause_identifier: 'test-clause' };
+      component.setClauseId = 'test-clause';
+      component.setApiUrl = 'http://localhost:3000/';
+      await component.initClauseData();
+
+      expect(mockConsentClientService.getClauses).toHaveBeenCalledTimes(1);
+      // server text is kept, not overwritten by the local fallback
+      expect(component.clauseData.name).toBe('Test Clause');
+      expect(component.clauseData.description).toBe('Test Description');
+    });
+
+    it('collapses inputs set in the same tick into a single request for the final clause', async () => {
+      mockConsentClientService.getClauses.calls.reset();
+      component.setClauseId = 'other-clause';
+      component.setClauseId = 'test-clause-2';
+      await component.initClauseData();
+      expect(mockConsentClientService.getClauses).toHaveBeenCalledTimes(1);
+      expect(component.clauseData.identifier).toBe('test-clause-2');
+    });
+
+    it('reloads when the clause changes later', async () => {
+      mockConsentClientService.getClauses.calls.reset();
+      component.setClauseId = 'test-clause';
+      await component.initClauseData(); // same as initial: no request
+      expect(mockConsentClientService.getClauses).not.toHaveBeenCalled();
+
+      component.setClauseId = 'another';
+      await component.initClauseData();
+      expect(mockConsentClientService.getClauses).toHaveBeenCalledTimes(1);
+    });
+  });
 });

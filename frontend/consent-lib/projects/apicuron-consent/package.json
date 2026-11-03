@@ -1,12 +1,31 @@
 {
-  "name": "apicuron-consent",
-  "version": "0.0.1",
+  "name": "@biocomputingup/apicuron-consent",
+  "version": "0.1.0",
+  "description": "APICURON Consent Management Platform: Angular components to collect GDPR consent with ORCID sign-in.",
+  "license": "GPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BioComputingUP/apicuron-cmp.git",
+    "directory": "frontend/consent-lib/projects/apicuron-consent"
+  },
+  "keywords": [
+    "apicuron",
+    "consent",
+    "gdpr",
+    "orcid",
+    "angular"
+  ],
   "peerDependencies": {
-    "@angular/common": "^14.2.0",
-    "@angular/core": "^14.2.0"
+    "@angular/common": ">=14.2.0",
+    "@angular/core": ">=14.2.0",
+    "@angular/forms": ">=14.2.0",
+    "rxjs": "^7.5.0"
   },
   "dependencies": {
     "tslib": "^2.3.0"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "exports": {
     "./styles.css": {

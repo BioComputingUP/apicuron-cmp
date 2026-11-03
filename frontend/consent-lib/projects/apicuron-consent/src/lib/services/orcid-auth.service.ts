@@ -23,6 +23,12 @@ export interface TokenExchangeResponse {
 }
 
 const STORAGE_KEY_TOKEN = 'apicuron_cmp_orcid_token';
+
+function randomState(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
 const STORAGE_KEY_USER = 'apicuron_cmp_orcid_user';
 
 @Injectable()
@@ -116,13 +122,16 @@ export class OrcidAuthService {
         throw new Error('ORCID Client ID is not configured on the server or widget');
       }
 
+      // `state` binds the authorization response to this request (OAuth CSRF
+      // protection); the callback page echoes it back with the code.
+      const state = randomState();
       const authUrl = `${authorizeUrl}?client_id=${encodeURIComponent(
         clientId
       )}&response_type=code&scope=/authenticate&redirect_uri=${encodeURIComponent(
         callbackUrl
-      )}`;
+      )}&state=${state}`;
 
-      const code = await this.openAuthPopup(authUrl);
+      const code = await this.openAuthPopup(authUrl, new URL(callbackUrl).origin, state);
 
       // Exchange authorization code for local JWT
       const exchangeResult = await this.exchangeCode(code, callbackUrl);
@@ -140,13 +149,22 @@ export class OrcidAuthService {
       return user;
     } catch (error: any) {
       this.authLoadingSubject.next(false);
-      const message = error?.message || 'Authentication with ORCID failed';
+      // Prefer the backend's explanation over Angular's generic HTTP error text.
+      const serverMessage = error?.error?.message;
+      const message =
+        (typeof serverMessage === 'string' && serverMessage) ||
+        error?.message ||
+        'Authentication with ORCID failed';
       this.authErrorSubject.next(message);
       throw error;
     }
   }
 
-  private openAuthPopup(url: string): Promise<string> {
+  private openAuthPopup(
+    url: string,
+    expectedOrigin: string,
+    expectedState: string
+  ): Promise<string> {
     return new Promise((resolve, reject) => {
       this.cleanupPopup();
 
@@ -168,6 +186,16 @@ export class OrcidAuthService {
 
       this.messageListener = (event: MessageEvent) => {
         if (!event.data || event.data.type !== 'ORCID_AUTH_CODE') {
+          return;
+        }
+        // Only accept the message from our own popup, served by the CMP
+        // callback page, answering this very request.
+        if (
+          event.source !== this.popupRef ||
+          event.origin !== expectedOrigin ||
+          event.data.state !== expectedState
+        ) {
+          console.warn('[apicuron-consent] Ignored an unexpected ORCID_AUTH_CODE message');
           return;
         }
 

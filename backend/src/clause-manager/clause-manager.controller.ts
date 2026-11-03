@@ -7,6 +7,7 @@ import {
   Put,
   Get,
   Query,
+  BadRequestException,
   InternalServerErrorException,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
@@ -14,7 +15,14 @@ import { ClauseModel } from './models/clause.model';
 import { assertError } from '../util/assert-error';
 import { InjectDBClient, type DBClient } from '../database';
 import { clauses } from '../database/schema/schema';
-import { ClauseResponseDto, GetClausesQueryDto } from './dtos/clause.dto';
+import {
+  ClauseResponseDto,
+  CreateClauseDto,
+  GetClausesQueryDto,
+  ModifyClauseDto,
+} from './dtos/clause.dto';
+import { toClauseHttpError } from './clause-errors';
+import type { JwtPayload } from '../auth/auth.types';
 import { eq } from 'drizzle-orm';
 
 import { Authenticated } from '../auth/decorators/authenticated.decorator';
@@ -34,13 +42,12 @@ export class ClauseManagerController {
     @Query() queryDto: GetClausesQueryDto,
   ): Promise<ClauseResponseDto[]> {
     try {
-      let query = this.dbClient.select().from(clauses);
-
-      if (!queryDto.includeDeleted) {
-        query = query.where(eq(clauses.is_deleted, false)) as any;
-      }
-
-      const allClauses = await query;
+      const allClauses = await this.dbClient
+        .select()
+        .from(clauses)
+        .where(
+          queryDto.includeDeleted ? undefined : eq(clauses.is_deleted, false),
+        );
 
       return allClauses.map((clause) => ({
         identifier: clause.identifier,
@@ -59,25 +66,18 @@ export class ClauseManagerController {
   @Post()
   @Authenticated()
   @ApiOperation({ summary: 'Create a new clause' })
-  async createClause(
-    @Body() body: { identifier: string; name: string; description: string },
-    @User() admin: { sub: number },
-  ) {
+  async createClause(@Body() body: CreateClauseDto, @User() admin: JwtPayload) {
     try {
       await this.clauseService.create(
         body.identifier,
         body.identifier,
         body.name,
         body.description,
-        admin.sub,
+        Number(admin.sub),
       );
       return { success: true, identifier: body.identifier };
     } catch (error: unknown) {
-      assertError(error);
-
-      throw new InternalServerErrorException(
-        error?.message || 'Error creating clause',
-      );
+      throw toClauseHttpError(error, 'Error creating clause');
     }
   }
 
@@ -86,22 +86,22 @@ export class ClauseManagerController {
   @ApiOperation({ summary: 'Modify an existing clause' })
   async modifyClause(
     @Param('identifier') identifier: string,
-    @Body() body: { name: string; description: string },
-    @User() admin: { sub: number },
+    @Body() body: ModifyClauseDto,
+    @User() admin: JwtPayload,
   ) {
+    if (body.name === undefined && body.description === undefined) {
+      throw new BadRequestException('Provide a name and/or a description');
+    }
     try {
       await this.clauseService.modify(
         identifier,
         body.name,
         body.description,
-        admin.sub,
+        Number(admin.sub),
       );
       return { success: true, identifier };
     } catch (error: unknown) {
-      assertError(error);
-      throw new InternalServerErrorException(
-        error?.message || 'Error modifying clause',
-      );
+      throw toClauseHttpError(error, 'Error modifying clause');
     }
   }
 
@@ -110,16 +110,13 @@ export class ClauseManagerController {
   @ApiOperation({ summary: 'Delete a clause' })
   async deleteClause(
     @Param('identifier') identifier: string,
-    @User() admin: { sub: number },
+    @User() admin: JwtPayload,
   ) {
     try {
-      await this.clauseService.delete(identifier, admin.sub);
+      await this.clauseService.delete(identifier, Number(admin.sub));
       return { success: true, identifier };
     } catch (error: unknown) {
-      assertError(error);
-      throw new InternalServerErrorException(
-        error?.message || 'Error deleting clause',
-      );
+      throw toClauseHttpError(error, 'Error deleting clause');
     }
   }
 }

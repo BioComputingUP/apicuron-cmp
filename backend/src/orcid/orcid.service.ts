@@ -5,6 +5,7 @@ import { AuthService } from '../auth/auth.service';
 import { UserRole } from '../auth/auth.types';
 import { isValidOrcid } from '../util/orcid-checksum';
 import { orcidUrls, SandboxUrls } from './constants';
+import { isOrcidSandbox } from '../config/app-config';
 
 interface OrcidTokenResponse {
   access_token: string;
@@ -24,10 +25,22 @@ export class OrcidService {
     protected config: ConfigService,
     private readonly authService: AuthService,
   ) {
-    const orcidApiUrl = this.config.getOrThrow<string>('ORCID_API_URL');
+    this.isSandbox = isOrcidSandbox(this.config, () =>
+      this.logger.warn(
+        'Sandbox mode inferred from ORCID_API_URL. This is deprecated: set ORCID_SANDBOX=true explicitly.',
+      ),
+    );
+    // ORCID_API_URL is an optional advanced override (e.g. a proxy/mirror).
+    const orcidApiUrl =
+      this.config.get<string>('ORCID_API_URL') ||
+      (this.isSandbox ? SandboxUrls.publicApi : orcidUrls.publicApi);
     this.orcidUrl = new URL(orcidApiUrl);
-    this.isSandbox = this.orcidUrl.hostname.includes('sandbox');
-    this.logger.debug('Using ORCID API URL:', this.orcidUrl.href);
+    if (this.isSandbox) {
+      this.logger.warn(
+        'ORCID sandbox mode is enabled. Never use it in production.',
+      );
+    }
+    this.logger.debug(`Using ORCID API URL: ${this.orcidUrl.href}`);
   }
 
   async expandedSearch(solrQuery: string) {

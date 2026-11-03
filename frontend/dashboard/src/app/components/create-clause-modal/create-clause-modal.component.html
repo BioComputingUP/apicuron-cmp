@@ -1,5 +1,10 @@
 <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-md border border-gray-100">
-  <h2 class="text-xl font-bold mb-4 text-gray-900">Create New Clause</h2>
+  <h2 class="text-xl font-bold mb-4 text-gray-900">{{ isEdit ? 'Edit Clause' : 'Create New Clause' }}</h2>
+  @if (isEdit) {
+    <p class="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded p-2 mb-4">
+      Only fix wording here. If the change alters what users agree to, create a new clause instead.
+    </p>
+  }
   <form [formGroup]="form" (ngSubmit)="onSubmit()">
     <div class="mb-4">
       <label class="block text-sm font-medium text-gray-700">Identifier</label>
@@ -13,7 +18,7 @@
             Identifier is required.
           }
           @if (form.get('identifier')?.errors?.['pattern']) {
-            Must be lowercase alphanumeric with hyphens or underscores (e.g. data-privacy).
+            Use lowercase letters, digits and hyphens only (e.g. data-privacy).
           }
         </div>
       }
@@ -47,7 +52,7 @@
     
     <div class="flex justify-end space-x-3 mt-6">
       <button type="button" (click)="dialogRef.close()" class="px-4 py-2 text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 font-medium">Cancel</button>
-      <button type="submit" [disabled]="form.invalid" class="px-4 py-2 text-white bg-blue-600 rounded-md hover:bg-blue-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed">Create</button>
+      <button type="submit" [disabled]="form.invalid" class="px-4 py-2 text-white bg-blue-600 rounded-md hover:bg-blue-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed">{{ isEdit ? 'Save' : 'Create' }}</button>
     </div>
   </form>
 </div>

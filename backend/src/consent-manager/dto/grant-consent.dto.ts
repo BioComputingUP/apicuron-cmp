@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose } from 'class-transformer';
-import { IsNotEmpty, IsString, ValidateNested } from 'class-validator';
+import { IsNotEmpty, IsString, Matches } from 'class-validator';
 import { IsOrcid } from 'src/util/orcid-checksum';
 
 export const exampleClauseDto = {
@@ -37,21 +37,25 @@ export class ClauseDto {
   identifier: string;
 }
 
-export class OrcidGrantConsentDto {
+export const ClauseIdentifierRegex = /^[a-z0-9-]+$/;
+
+/** Body of POST /consent/grant and POST /consent/revoke. */
+export class ConsentDecisionRequestDto {
   @ApiProperty({
-    example: '0000-0002-2472-5685',
-    description: 'The ORCID iD of the user granting consent',
+    example: '0000-0002-1825-0097',
+    description: 'The ORCID iD of the signed-in user (must match the token)',
   })
-  @IsOrcid()
   @IsString()
   @IsNotEmpty()
+  @IsOrcid()
   orcidId: string;
 
   @ApiProperty({
-    type: ClauseDto,
-    description: 'The clause being granted',
+    example: exampleClauseDto.identifier,
+    description: 'Identifier of the clause the decision applies to',
+    pattern: ClauseIdentifierRegex.source,
   })
-  @ValidateNested()
-  @IsNotEmpty()
-  clause: ClauseDto;
+  @IsString()
+  @Matches(ClauseIdentifierRegex)
+  clauseIdentifier: string;
 }

@@ -11,11 +11,12 @@ export abstract class ICheckpointStore {
 export class InMemoryCheckpointStore extends ICheckpointStore {
   private checkpoints = new Map<string, bigint>();
 
-  async getCheckpoint(projectionId: string): Promise<bigint | null> {
-    return this.checkpoints.get(projectionId) ?? null;
+  getCheckpoint(projectionId: string): Promise<bigint | null> {
+    return Promise.resolve(this.checkpoints.get(projectionId) ?? null);
   }
 
-  async storeCheckpoint(projectionId: string, position: bigint): Promise<void> {
+  storeCheckpoint(projectionId: string, position: bigint): Promise<void> {
     this.checkpoints.set(projectionId, position);
+    return Promise.resolve();
   }
 }

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable, InjectionToken, Optional } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { BehaviorSubject, filter, map, Observable } from 'rxjs';
 
@@ -48,6 +48,15 @@ export type Permission = {
   identifier: string;
 };
 
+/**
+ * Default backend URL used when the host page doesn't set `api-url`.
+ * The web component bundle provides the origin of its own <script src>, so a
+ * widget served by the CMP backend talks to that backend automatically.
+ */
+export const CMP_DEFAULT_API_URL = new InjectionToken<string>(
+  'CMP_DEFAULT_API_URL'
+);
+
 @Injectable()
 export class ConfigService {
   configurationForm = new FormGroup<FormType<ComponentConf>>({
@@ -90,6 +99,14 @@ export class ConfigService {
     darkMode: new FormControl<boolean>(false, { nonNullable: true }),
   });
 
+  constructor(
+    @Optional() @Inject(CMP_DEFAULT_API_URL) defaultApiUrl?: string | null
+  ) {
+    if (defaultApiUrl) {
+      this.configurationForm.controls.apiUrl.setValue(defaultApiUrl);
+    }
+  }
+
   _config$ = new BehaviorSubject<ComponentConf | null>(null);
   config$ = this._config$
     .asObservable()
@@ -130,6 +147,14 @@ export class ConfigService {
       });
       this._config$.next(updated);
     }
+  }
+
+  /** Merges a partial configuration into the current one (or the defaults). */
+  patchConfiguration(partial: Partial<ConfigInput>): ComponentConf {
+    const current: ConfigInput = this._config$.value ?? {
+      apiUrl: this.configurationForm.controls.apiUrl.value,
+    };
+    return this.loadConfiguration({ ...current, ...partial });
   }
 
   loadConfiguration(config: ConfigInput): ComponentConf {

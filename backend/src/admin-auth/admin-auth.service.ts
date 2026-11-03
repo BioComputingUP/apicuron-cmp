@@ -52,7 +52,9 @@ export class AdminAuthService {
       .where(eq(adminAccounts.username, username));
 
     if (conflictingUsername.length > 0) {
-      throw new ConflictException(`Admin account with username ${username} used`);
+      throw new ConflictException(
+        `Admin account with username ${username} used`,
+      );
     }
 
     const hashedPassword = await bcrypt.hash(passwordPlain, 10);

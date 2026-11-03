@@ -65,7 +65,7 @@ describe('KurrentSubscriptionManager', () => {
   });
 
   it('should discover projections and reactors and subscribe to streams', async () => {
-    await manager.onModuleInit();
+    manager.onModuleInit();
 
     // Wait for async stream creation and async iteration
     await new Promise((r) => setTimeout(r, 100));

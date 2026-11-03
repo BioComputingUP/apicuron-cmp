@@ -1,0 +1,28 @@
+{
+  "name": "@biocomputingup/apicuron-consent-wc",
+  "version": "0.1.0",
+  "description": "Prebuilt <ac-consent-gather> web component (widget.js) for the APICURON Consent Management Platform. Served by the CMP backend at /widget/widget.js.",
+  "license": "GPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BioComputingUP/apicuron-cmp.git",
+    "directory": "frontend/consent-lib/packages/apicuron-consent-wc"
+  },
+  "keywords": [
+    "apicuron",
+    "consent",
+    "gdpr",
+    "orcid",
+    "web-component"
+  ],
+  "main": "widget.js",
+  "files": [
+    "widget.js",
+    "manifest.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

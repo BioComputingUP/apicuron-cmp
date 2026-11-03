@@ -10,15 +10,11 @@ The CMP backend is the **authoritative source** for consent. Use [webhooks](/par
 | Endpoint | Who | Returns |
 |----------|-----|---------|
 | `GET /consent` | **Admin** | Every user with all their decisions |
-| `GET /consent/:clause_id` | **Admin** | Every user with a decision on that clause |
+| `GET /consent/:clause_id` | **Admin** | Every user with a decision on that clause: `{ orcid, status, timestamp }` |
 | `GET /consent/:clause_id/:orcid` | **The ORCID user themselves** | That user's decision on that clause |
 | `GET /clauses` | Anyone | Active clauses (`?includeDeleted=true` for all) |
 
 The single-user endpoint is how the widget shows users their own status. Nobody else, admins included, can call it with another person's ORCID iD; admins use the bulk endpoints instead.
-
-:::note[Coming soon]
-These access rules are being enforced (tasks `AUTH-1` and `AUTH-2`). In current builds, the three `/consent` endpoints are **not** protected. Block them at your reverse proxy until you upgrade.
-:::
 
 ## Bulk read as an admin
 

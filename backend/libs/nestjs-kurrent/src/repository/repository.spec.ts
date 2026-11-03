@@ -63,7 +63,11 @@ describe('EventSourcedRepository', () => {
 
   it('should handle StreamNotFoundError and return empty array with revision -1n', async () => {
     mockKurrentService.client.readStream.mockImplementation(() => {
-      throw new StreamNotFoundError('Stream not found');
+      throw new StreamNotFoundError(
+        'Stream not found' as unknown as ConstructorParameters<
+          typeof StreamNotFoundError
+        >[0],
+      );
     });
 
     const result = await repository.readStream('nonexistent');

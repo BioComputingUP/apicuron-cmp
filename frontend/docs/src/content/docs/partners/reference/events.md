@@ -44,7 +44,7 @@ Webhooks receive these only if they opt in.
 ## Stored events
 
 In KurrentDB, events keep their internal field names:
-- Consent events store `orcidId`, `clause_id` and `timestamp` (ms).
+- Consent events store `orcidId`, `clause_id`, `timestamp` (ms) and `clauseHash`: a `sha256:` fingerprint of the clause name and description at the moment of the decision, so you can later show which wording the user agreed to. (Events recorded before this field was introduced don't have it.)
 - Clause events store `identifier`, `name`, `description`, `adminId` and `onTimestamp`.
 
 These are what your auditors see in the [audit trail](/admins/audit-trail/).

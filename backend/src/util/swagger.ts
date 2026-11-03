@@ -23,7 +23,6 @@ export function setupSwagger(
     .setTitle('Consent Management Platform')
     .setDescription('The Consent Management Platform API description')
     .setVersion('1.0')
-    .setBasePath('/docs')
     .build();
 
   const documentFactory = () => SwaggerModule.createDocument(app, config);

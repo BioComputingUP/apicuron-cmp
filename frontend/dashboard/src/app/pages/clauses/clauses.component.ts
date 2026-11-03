@@ -42,6 +42,30 @@ export class ClausesComponent implements OnInit {
     }
   }
 
+  async openEditModal(clause: Clause) {
+    const dialogRef = this.dialog.open<{ name: string; description: string }>(
+      CreateClauseModalComponent,
+      {
+        width: '400px',
+        hasBackdrop: true,
+        backdropClass: 'bg-black/50',
+        data: clause,
+      },
+    );
+
+    const result = await firstValueFrom(dialogRef.closed);
+    if (result) {
+      try {
+        await this.clauseService.updateClause(clause.identifier, {
+          name: result.name,
+          description: result.description,
+        });
+      } catch (err) {
+        console.error('Failed to update clause', err);
+      }
+    }
+  }
+
   async openDeleteModal(clause: Clause) {
     const dialogRef = this.dialog.open(DeleteClauseModalComponent, {
       width: '400px',

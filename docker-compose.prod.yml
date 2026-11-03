@@ -1,0 +1,76 @@
+# Production deployment of the APICURON CMP.
+#
+#   cp .env.example .env   # then edit
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# The backend and dashboard are published on 127.0.0.1 only: put your reverse
+# proxy (TLS) in front of them. KurrentDB is never published; it is only
+# reachable on the internal network. Back up the `kurrentdb-data` volume.
+name: apicuron-cmp-prod
+
+services:
+  backend:
+    build:
+      context: ./backend
+      target: prod
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - DB_FILE_PATH=data/data.sqlite
+      - KURRENTDB_CONNECTION_STRING=${KURRENTDB_CONNECTION_STRING:-kurrentdb://kurrentdb:2113?tls=false}
+      # Until @biocomputingup/apicuron-consent-wc is published to npm, mount a
+      # locally built widget (see frontend/consent-lib: npm run build:wc) and
+      # uncomment the volume below:
+      # - WIDGET_DIR=/app/widget
+    volumes:
+      - backend-data:/app/data
+      # - ./frontend/consent-lib/packages/apicuron-consent-wc:/app/widget:ro
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-3000}:3000"
+    networks: [internal, public]
+    depends_on:
+      kurrentdb:
+        condition: service_healthy
+
+  dashboard:
+    build:
+      context: ./frontend/dashboard
+      target: prod
+    restart: unless-stopped
+    environment:
+      - API_URL=${API_URL:?Set API_URL to the public URL of the backend}
+    ports:
+      - "127.0.0.1:${DASHBOARD_PORT:-8080}:80"
+    networks: [public]
+
+  kurrentdb:
+    image: kurrentplatform/kurrentdb:25.0.1-x64-8.0-bookworm-slim
+    restart: unless-stopped
+    environment:
+      - KURRENTDB_CLUSTER_SIZE=1
+      - KURRENTDB_RUN_PROJECTIONS=All
+      - KURRENTDB_START_STANDARD_PROJECTIONS=true
+      - KURRENTDB_NODE_PORT=2113
+      # Plain gRPC/HTTP is acceptable only because the node is unreachable
+      # from outside the internal Docker network.
+      - KURRENTDB_INSECURE=true
+    volumes:
+      - kurrentdb-data:/var/lib/kurrentdb
+      - kurrentdb-logs:/var/log/kurrentdb
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:2113/health/live || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+networks:
+  internal:
+    internal: true
+  public:
+
+volumes:
+  kurrentdb-data:
+  kurrentdb-logs:
+  backend-data:

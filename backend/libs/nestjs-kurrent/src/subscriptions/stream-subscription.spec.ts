@@ -1,13 +1,18 @@
 import { KurrentStreamSubscription } from './stream-subscription';
 import { ICheckpointStore } from '../projections/checkpoint-store';
 import { UpcasterChain } from '../upcasting/upcaster';
-import { NestjsKurrentService } from '../nestjs-kurrent.service';
 import {
   IProjection,
   ProjectionOptions,
 } from '../projections/projection.decorator';
 import { IReactor, ReactorOptions } from '../reactors/reactor.decorator';
-import { START } from '@kurrent/kurrentdb-client';
+
+/** Mimics the client's streaming read: errors surface while iterating. */
+function failingStream(error: Error): AsyncIterable<never> {
+  return {
+    [Symbol.asyncIterator]: () => ({ next: () => Promise.reject(error) }),
+  };
+}
 
 describe('KurrentStreamSubscription', () => {
   let mockCheckpointStore: jest.Mocked<ICheckpointStore>;
@@ -63,8 +68,8 @@ describe('KurrentStreamSubscription', () => {
   describe('createStreamSubscription initialization logic', () => {
     it('should call init on projections with isInitialRun: true when checkpoint is null', async () => {
       mockCheckpointStore.getCheckpoint.mockResolvedValue(null);
-      mockKurrentService.client.readStream.mockRejectedValue(
-        new Error('Stream not found'),
+      mockKurrentService.client.readStream.mockImplementation(() =>
+        failingStream(new Error('Stream not found')),
       );
       mockKurrentService.client.subscribeToStream.mockReturnValue(
         (async function* () {})(),
@@ -83,8 +88,8 @@ describe('KurrentStreamSubscription', () => {
 
     it('should call init on projections with isInitialRun: false when checkpoint exists', async () => {
       mockCheckpointStore.getCheckpoint.mockResolvedValue(10n);
-      mockKurrentService.client.readStream.mockRejectedValue(
-        new Error('Stream not found'),
+      mockKurrentService.client.readStream.mockImplementation(() =>
+        failingStream(new Error('Stream not found')),
       );
       mockKurrentService.client.subscribeToStream.mockReturnValue(
         (async function* () {})(),
@@ -205,8 +210,8 @@ describe('KurrentStreamSubscription', () => {
         },
       );
 
-      mockKurrentService.client.readStream.mockRejectedValue(
-        new Error('no stream'),
+      mockKurrentService.client.readStream.mockImplementation(() =>
+        failingStream(new Error('no stream')),
       );
       mockKurrentService.client.subscribeToStream.mockReturnValue(
         (async function* () {})(),

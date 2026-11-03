@@ -25,6 +25,7 @@ describe('OrcidService', () => {
       if (key === 'ORCID_CLIENT_ID') return 'client-123';
       if (key === 'ORCID_CLIENT_SECRET') return 'secret-123';
       if (key === 'ORCID_REDIRECT_URI') return 'http://localhost/callback';
+      if (key === 'ORCID_SANDBOX') return 'true';
       return null;
     }),
   };
@@ -139,4 +140,3 @@ describe('OrcidService', () => {
     });
   });
 });
-

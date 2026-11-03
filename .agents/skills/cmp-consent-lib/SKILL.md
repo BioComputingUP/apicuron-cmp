@@ -1,37 +1,38 @@
 ---
 name: cmp-consent-lib
-description: Development guidelines for the apicuron-cmp Angular 14 frontend, consent widget component library, and Web Component target. Use this skill ONLY when working in the `frontend/consent-lib` directory.
+description: Development guidelines for the apicuron-cmp Angular 14 consent widget library, its Web Component build and npm packaging. Use this skill ONLY when working in the `frontend/consent-lib` directory.
 ---
 
-# CMP Frontend Development Guidelines
+# CMP Consent Widget (consent-lib)
 
 > [!TIP]
-> When working on Angular code in this library, it is highly recommended to also invoke the `/angular-best-practices` slash command to load the angular expert skill.
-
-This skill provides guidelines for working on the `frontend` directory of the APICURON Consent Management Platform (apicuron-cmp).
+> When working on Angular code in this library, also load the `angular-developer` skill (keep Angular 14 APIs: NgModules, `@Input`/`@Output`, no signals).
 
 ## 1. Node Version Requirement
-**Always** ensure you are using the correct Node.js version before running any scripts.
-- The required Node version is `lts/gallium` (Node.js 16).
-- It is specified in `/frontend/.nvmrc`. Use `nvm use` when operating in this directory.
+`lts/gallium` (Node.js 16), specified in `/frontend/consent-lib/.nvmrc`. Run `nvm use` in `/frontend/consent-lib`.
 
-## 2. Technology Stack
-- **Framework:** Angular 14.2
-- **Styling:** Tailwind CSS
-- **Structure:**
-  - `apicuron-consent`: The core Angular component library.
-  - `apicuron-consent-wc`: A Web Component (Custom Element) wrapper built using `@angular/elements`.
-  - `src/app`: The demo application demonstrating usage of the library.
+## 2. Structure (`angular.json` projects)
+- `apicuron-consent`: the component library (`projects/apicuron-consent`), published as **`@biocomputingup/apicuron-consent`** (Angular ≥ 14.2).
+- `apicuron-consent-wc`: Angular Elements wrapper registering the custom elements:
+  - `<ac-consent-gather>` (`OrcidConsentGatherComponent`) — **the supported widget**, one element per clause, ORCID OAuth sign-in.
+  - `<ac-apicuron-consent>` (`ApicuronConsentComponent`) — **deprecated** (no ORCID identity proof), kept for backwards compatibility.
+- `consent-widget`: demo app in `src/app`.
+- `packages/apicuron-consent-wc`: publishable package **`@biocomputingup/apicuron-consent-wc`** containing the generated `widget.js` + `manifest.json` (not committed).
 
-## 3. Testing
-- Write automated tests for all new frontend features (components, services, guards) to ensure high code quality.
+## 3. Backend contract
+- `POST consent/grant` / `consent/revoke` with `{ orcidId, clauseIdentifier }` and the ORCID JWT.
+- `GET consent/:clause/:orcid` with the ORCID JWT (self access only).
+- The API URL defaults to the origin of the `widget.js` script (`CMP_DEFAULT_API_URL`, set in `projects/apicuron-consent-wc/src/main.ts`); `api-url` / `config.apiUrl` override it.
 
-## 4. Scripts & Build
-There are specific package.json scripts tailored for the library vs. the Web Component:
-- **Build Library:** `npm run build:lib` (Runs ng build and tailwind compiler)
-- **Build Web Component:** `npm run build:wc` (Builds the library, then the web component, and runs node build script)
-- **Watch Library:** `npm run watch:lib`
-- **Watch App (Demo):** `npm run watch:app`
+## 4. Scripts
+- `npm run build:lib` — ng-packagr build + Tailwind styles
+- `npm run build:wc` — library + **production** web component → `scripts/build.js` writes `packages/apicuron-consent-wc/{widget.js,manifest.json}` with the library version (`build:wc:dev` for a development build)
+- `npm run watch:app` — library + Tailwind watch + demo app
+- `npm run serve:demo` — serves `projects/apicuron-consent-wc/demo/` (uses the built `widget.js`)
+- `npm run test:lib` — Karma (set `CHROME_BIN` if needed)
 
-## 5. Development Flow
-When making changes to the UI or consent logic, ensure changes are correctly reflected in both the standard Angular library and the Web Component target. The UI must effectively allow users to explicitly offer or withdraw consent.
+## 5. Releasing
+The library version in `projects/apicuron-consent/package.json` is the single source of truth. Push a tag `consent-lib-vX.Y.Z` → `.github/workflows/release-consent-lib.yml` tests, builds and publishes both packages with that version. Then bump the pinned `@biocomputingup/apicuron-consent-wc` dependency in `/backend/package.json`.
+
+## 6. Development Flow
+Changes to the UI or consent logic must work both in the Angular library and the Web Component. Write tests for new components/services. The UI must let users explicitly grant or revoke consent.

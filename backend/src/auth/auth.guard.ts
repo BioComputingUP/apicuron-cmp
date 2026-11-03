@@ -9,7 +9,7 @@ import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
 import { AuthService } from './auth.service';
 import { ROLES_KEY } from './roles.decorator';
-import { UserRole } from './auth.types';
+import { JwtPayload, UserRole } from './auth.types';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -24,7 +24,9 @@ export class AuthGuard implements CanActivate {
       [context.getHandler(), context.getClass()],
     );
 
-    const request = context.switchToHttp().getRequest();
+    const request = context
+      .switchToHttp()
+      .getRequest<Request & { user?: JwtPayload }>();
     const token = this.extractTokenFromHeader(request);
     if (!token) {
       throw new UnauthorizedException('Authentication token missing');
@@ -32,7 +34,7 @@ export class AuthGuard implements CanActivate {
 
     try {
       const payload = await this.authService.verifyToken(token);
-      request['user'] = payload;
+      request.user = payload;
 
       if (requiredRoles && requiredRoles.length > 0) {
         if (!requiredRoles.includes(payload.role)) {

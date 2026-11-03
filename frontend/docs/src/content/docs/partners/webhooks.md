@@ -5,10 +5,6 @@ description: Get signed notifications in your own systems whenever consent chang
 
 Webhooks are how your servers, and APICURON, learn about consent changes. Whenever a user grants or revokes consent, the CMP sends a signed `POST` to every registered endpoint that subscribes to that event.
 
-:::note[Coming soon]
-Webhooks are being implemented (tasks `HOOK-1`…`HOOK-7`). This page describes the agreed design.
-:::
-
 ## Register an endpoint
 
 Webhooks are managed by an **administrator**, either on the dashboard's **Webhooks** page ([admin guide](/admins/webhooks/)) or through the admin API:
@@ -58,7 +54,7 @@ X-CMP-Signature: sha256=8d1c0f...e7
 ```
 
 - `id` identifies the **event**, and stays the same across retries. Use it to dedupe.
-- `X-CMP-Delivery` identifies a single delivery attempt.
+- `X-CMP-Delivery` identifies the delivery of this event to your endpoint. It stays the same across retries.
 - See [Events & webhook payloads](/partners/reference/events/) for the payload of each event type.
 
 ## Verify the signature
@@ -118,7 +114,8 @@ def consent_hook():
 ## Delivery guarantees
 
 - **At-least-once.** An event can arrive more than once, so dedupe on `id`.
-- **Retries.** Any non-`2xx` response or a timeout (10 s) triggers a retry with exponential backoff, for up to about 24 hours. After that the delivery is marked failed and shown in the dashboard's delivery log.
+- **Retries.** Any non-`2xx` response, a redirect, or a timeout (10 s) triggers a retry with exponential backoff (30 s, 1 min, 5 min, 15 min, 30 min, 1 h, 2 h, 4 h, 8 h, 8 h): 11 attempts over about 24 hours. After that the delivery is marked failed in the dashboard's delivery log.
+- **First start.** Webhooks are only sent for events that happen after an endpoint is registered; past events are not replayed.
 - **Ordering.** Events for the same clause are sent in order, but a retried event can arrive after a newer one. Compare `occurredAt`, or re-read the current state from the [query API](/partners/query-consent/) when order matters.
 - Respond fast (with `2xx`) and do heavy work asynchronously.
 

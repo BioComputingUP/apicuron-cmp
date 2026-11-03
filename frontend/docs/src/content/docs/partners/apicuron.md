@@ -37,16 +37,12 @@ APICURON gives you a webhook **URL**. Your administrator then:
 
 See [Manage webhooks](/admins/webhooks/).
 
-:::note[Coming soon]
-Webhooks are being implemented (tasks `HOOK-1`…`HOOK-7`). Contact the APICURON team for the receiving endpoint once your CMP version supports them.
-:::
-
 ## 3. Filter your exports
 
 Wherever your resource builds the activity feed for APICURON, include only contributors who have granted the clause:
 
 - **Event-driven:** keep a local table of consenting ORCID iDs, updated by your own [webhook receiver](/partners/webhooks/).
-- **Batch:** before each export, read `GET /consent/share-with-apicuron` with an admin token, and keep only entries where `status` is `1`.
+- **Batch:** before each export, read `GET /consent/share-with-apicuron` with an admin token and keep only entries where `status` is `1` (the list also contains revocations, with `status: 0`).
 
 A contributor without a decision (no entry) has **not** consented.
 

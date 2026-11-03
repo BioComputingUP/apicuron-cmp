@@ -1,24 +1,34 @@
 {
     "folders": [
         {
+            "name": "backend",
             "path": "backend",
             "settings": {
-            "typescript.tsdk": "./node_modules/typescript/lib",
-            "typescript.tsconfig": "./tsconfig.json"
+                "typescript.tsdk": "./node_modules/typescript/lib"
             }
         },
         {
-            "path": "frontend",
+            "name": "consent-lib",
+            "path": "frontend/consent-lib",
             "settings": {
-            "typescript.tsdk": "./node_modules/typescript/lib",
-            "typescript.tsconfig": "./tsconfig.json"
+                "typescript.tsdk": "./node_modules/typescript/lib"
             }
         },
         {
-            "path": ".",
+            "name": "dashboard",
+            "path": "frontend/dashboard",
             "settings": {
+                "typescript.tsdk": "./node_modules/typescript/lib"
             }
         },
+        {
+            "name": "docs",
+            "path": "frontend/docs"
+        },
+        {
+            "name": "root",
+            "path": "."
+        }
     ],
     "settings": {
         "typescript.tsdk": "backend/node_modules/typescript/lib"

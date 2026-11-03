@@ -31,6 +31,8 @@ export interface RecordedEvent<
   type: Type;
   data: Data;
   metadata?: Metadata;
+  /** Unique event id assigned by KurrentDB (stable across reads/replays). */
+  id?: string;
   streamId: string;
   revision: bigint;
   position?: bigint;
@@ -102,6 +104,7 @@ export function toRecordedEvent<
     type: event.type,
     data: event.data as Data,
     metadata: event.metadata as Metadata,
+    id: event.id,
     streamId: event.streamId,
     revision: event.revision,
     position: resolvedEvent.commitPosition,

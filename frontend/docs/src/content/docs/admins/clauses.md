@@ -32,10 +32,6 @@ You can fix typos or clarify wording in the name or description.
 If the change alters **what users agree to** (a new recipient, more data, a different purpose), create a **new clause** instead and ask users to consent again. Consent given to the old wording doesn't carry over to the new one.
 :::
 
-:::note[Coming soon]
-Editing in the dashboard is task `FE-2`. Until then, ask your technical team to use the `PUT /clauses/:identifier` API.
-:::
-
 ## Delete a clause
 
 Deleting a clause hides it from the dashboard and the widget. It is a *soft delete*: the clause and every decision made on it stay in the [audit trail](/admins/audit-trail/). Before you delete a clause, make sure no page on your website still uses it.

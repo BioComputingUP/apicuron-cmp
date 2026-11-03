@@ -11,10 +11,6 @@ A CMP deployment is three containers behind your own reverse proxy.
 | `dashboard` | Static dashboard on nginx | Through the reverse proxy, e.g. `https://cmp-admin.example.org` |
 | `kurrentdb` | `kurrentplatform/kurrentdb` | **Never.** Internal Docker network only. |
 
-:::note[Coming soon]
-`docker-compose.prod.yml` and the production images are being prepared (tasks `DEPLOY-1`…`DEPLOY-6`). Until then, only the development Compose file in the repository is available. Don't expose it to the internet.
-:::
-
 ## Prerequisites
 
 - A Linux host with Docker and the Compose plugin
@@ -48,11 +44,15 @@ All options are listed in [Configuration](/partners/configuration/).
 ## 3. Start
 
 ```bash
-docker compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml up -d --build
 docker compose -f docker-compose.prod.yml logs -f backend
 ```
 
-The backend waits for KurrentDB to report healthy, then runs the SQLite migrations automatically.
+The images are built locally from the repository. The backend waits for KurrentDB to report healthy, then runs the SQLite migrations automatically. The backend and dashboard are published on `127.0.0.1:3000` and `127.0.0.1:8080` only (change with `BACKEND_PORT` / `DASHBOARD_PORT`), so they are reachable only through your reverse proxy.
+
+:::note[Before the first npm release]
+`@biocomputingup/apicuron-consent-wc` is not published to npm yet (task `WIDGET-3`). Until it is, the backend only serves the widget if you build it and point the backend at it: run `npm run build:wc` in `frontend/consent-lib`, then mount `frontend/consent-lib/packages/apicuron-consent-wc` and set `WIDGET_DIR` (the volume is pre-written, commented out, in `docker-compose.prod.yml`). Check with `curl https://cmp.example.org/widget/manifest.json`.
+:::
 
 ## 4. Put it behind your reverse proxy
 
@@ -87,11 +87,10 @@ Back up the KurrentDB volume regularly, and store the copies somewhere the CMP h
 
 ```bash
 git pull
-docker compose -f docker-compose.prod.yml pull
-docker compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml up -d --build
 ```
 
-The widget script is bundled with the backend at a pinned version, so it always matches the API it talks to.
+The backend pins the widget package version, so `/widget/widget.js` always matches the API it talks to. Subscriptions resume from their saved position after a restart: consent changes made while the backend was down are still projected and sent to webhooks.
 
 ## Security checklist
 

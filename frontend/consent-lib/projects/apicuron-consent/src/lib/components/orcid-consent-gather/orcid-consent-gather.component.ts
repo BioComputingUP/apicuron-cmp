@@ -121,7 +121,11 @@ export class OrcidConsentGatherComponent implements OnInit, OnDestroy {
               return of(action.status);
             }
             return this.consentClient
-              .getUserClauseDecisionStatus(clauseId, user.orcid)
+              .getUserClauseDecisionStatus(
+                clauseId,
+                user.orcid,
+                this.orcidAuth.accessToken ?? '',
+              )
               .pipe(
                 map((decision): ConsentStatus => {
                   if (decision.status === 1) return 'granted';
@@ -153,44 +157,13 @@ export class OrcidConsentGatherComponent implements OnInit, OnDestroy {
 
   @Input('api-url') set setApiUrl(val: string) {
     if (!val) return;
-    const current = this.configService._config$.value || {
-      apiUrl: '',
-      clause_identifier: '',
-      tosUrl: '',
-      privacyPolicyUrl: '',
-      permission_name: '',
-      permission_description: '',
-      permission_identifier: '',
-      clause_name: '',
-      clause_description: '',
-      orcidInputLabel: '',
-      orcidInputPlaceholder: '',
-      searchHint: '',
-    };
-    this.configService.loadConfiguration({
-      ...current,
-      apiUrl: val,
-    });
+    this.configService.patchConfiguration({ apiUrl: val });
+    this.initClauseData();
   }
 
   @Input('clause-identifier') set setClauseId(val: string) {
     if (!val) return;
-    const current = this.configService._config$.value || {
-      apiUrl: '',
-      clause_identifier: '',
-      tosUrl: '',
-      privacyPolicyUrl: '',
-      permission_name: '',
-      permission_description: '',
-      permission_identifier: '',
-      clause_name: '',
-      clause_description: '',
-      orcidInputLabel: '',
-      orcidInputPlaceholder: '',
-      searchHint: '',
-    };
-    this.configService.loadConfiguration({
-      ...current,
+    this.configService.patchConfiguration({
       clause_identifier: val,
       permission_identifier: val,
     });
@@ -224,24 +197,56 @@ export class OrcidConsentGatherComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  public async initClauseData(): Promise<void> {
+  /** `${apiUrl}|${clauseId}` of the most recently requested clause load. */
+  private clauseLoadKey: string | null = null;
+  private clauseLoad: Promise<void> = Promise.resolve();
+  /** Key for which the authoritative (server) clause text was loaded. */
+  private serverClauseKey: string | null = null;
+
+  /**
+   * Shows the clause from the local config and loads its authoritative text
+   * from the server. Called by every input setter and ngOnInit, so the request
+   * is deferred by a microtask (inputs set in the same tick collapse into one
+   * request) and skipped when the (apiUrl, clause) pair did not change.
+   */
+  public initClauseData(): Promise<void> {
     const conf = this.configService.configValue;
-    if (!conf) return;
+    if (!conf) return Promise.resolve();
 
     const clauseId = conf.clause_identifier || conf.permission_identifier;
-    this.clauseData = {
-      identifier: clauseId,
-      name: conf.clause_name || conf.permission_name || clauseId,
-      description: conf.clause_description || conf.permission_description || '',
-    };
+    const key = `${conf.apiUrl}|${clauseId}`;
 
-    if (!clauseId || !conf.apiUrl) return;
+    if (this.serverClauseKey !== key) {
+      // Local fallback until (or unless) the server text is available.
+      this.clauseData = {
+        identifier: clauseId,
+        name: conf.clause_name || conf.permission_name || clauseId,
+        description: conf.clause_description || conf.permission_description || '',
+      };
+    }
 
+    if (key === this.clauseLoadKey) return this.clauseLoad;
+    this.clauseLoadKey = key;
+    if (!clauseId || !conf.apiUrl) {
+      this.clauseLoad = Promise.resolve();
+      return this.clauseLoad;
+    }
+
+    this.clauseLoad = Promise.resolve().then(() =>
+      // A later setter in the same tick may have changed the key already.
+      this.clauseLoadKey === key ? this.loadClauseFromServer(clauseId, key) : undefined,
+    );
+    return this.clauseLoad;
+  }
+
+  private async loadClauseFromServer(clauseId: string, key: string): Promise<void> {
     this.clauseLoading = true;
     try {
       const clauses = await firstValueFrom(this.consentClient.getClauses());
+      if (this.clauseLoadKey !== key) return; // superseded by a newer load
       const matching = clauses.find((c) => c.identifier === clauseId);
       if (matching) {
+        this.serverClauseKey = key;
         this.clauseData = {
           identifier: matching.identifier,
           name: matching.name,
@@ -250,6 +255,10 @@ export class OrcidConsentGatherComponent implements OnInit, OnDestroy {
         this.configService.updateClause(matching.name, matching.description);
       }
     } catch (e) {
+      if (this.clauseLoadKey === key) {
+        // allow a retry on the next initClauseData() call
+        this.clauseLoadKey = null;
+      }
       console.warn(
         'Could not load authoritative clause definition from server, using local config fallback:',
         e,
@@ -259,7 +268,8 @@ export class OrcidConsentGatherComponent implements OnInit, OnDestroy {
     }
   }
 
-  public fetchUserConsentStatus(orcid?: string): void {
+  /** Re-reads the signed-in user's decision from the server. */
+  public refreshConsentStatus(): void {
     this.actionSubject$.next({ type: 'FETCH' });
   }
 
@@ -294,7 +304,11 @@ export class OrcidConsentGatherComponent implements OnInit, OnDestroy {
 
     try {
       await firstValueFrom(
-        this.consentClient.grantConsent(user.orcid, this.clauseData, token),
+        this.consentClient.grantConsent(
+          user.orcid,
+          this.clauseData.identifier,
+          token,
+        ),
       );
 
       this.actionSubject$.next({ type: 'SET_STATUS', status: 'granted' });

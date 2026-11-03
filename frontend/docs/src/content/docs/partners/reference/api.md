@@ -21,15 +21,10 @@ The API issues HS256 JWTs signed with `JWT_SECRET`, valid for 12 hours. Send the
 | `POST` | `/consent/grant` | orcid_user (self) | Grant consent. Body: `{ "orcidId", "clauseIdentifier" }` |
 | `POST` | `/consent/revoke` | orcid_user (self) | Revoke consent. Body: `{ "orcidId", "clauseIdentifier" }` |
 | `GET` | `/consent` | admin | All users with their decisions |
-| `GET` | `/consent/:clause_id` | admin | Users with a decision on a clause |
+| `GET` | `/consent/:clause_id` | admin | Latest decision of every user on a clause: `{ data: [{ orcid, status, timestamp }] }` |
 | `GET` | `/consent/:clause_id/:orcid` | orcid_user (self) | One decision. `status` 1 = granted, 0 = revoked; `404` if none |
 
 "Self" means the token's ORCID iD must equal the one in the body or path, otherwise the API returns `403`. Grant and revoke also check that the ORCID iD exists in the registry (`400` if not).
-
-:::note[Coming soon]
-- The `GET` access rules are being enforced (tasks `AUTH-1` and `AUTH-2`).
-- The symmetric `clauseIdentifier` body for grant is task `BE-2`. Current builds expect `{ "orcidId", "clause": { "identifier" } }` for grant.
-:::
 
 ## Clauses
 
@@ -45,16 +40,12 @@ The API issues HS256 JWTs signed with `JWT_SECRET`, valid for 12 hours. Send the
 | Method | Path | Access | Description |
 |--------|------|--------|-------------|
 | `GET` | `/webhooks` | admin | List endpoints |
-| `POST` | `/webhooks` | admin | Create. Body: `{ "url", "events": [...], "clauses"?: [...] }`. The response includes the secret, shown only once. |
+| `POST` | `/webhooks` | admin | Create. Body: `{ "url", "events"?: [...], "clauses"?: [...], "description"?, "enabled"? }`. `events` defaults to the two consent events. The response includes the secret, shown only once. |
 | `PUT` | `/webhooks/:id` | admin | Update the URL, events, clauses or `enabled` |
-| `DELETE` | `/webhooks/:id` | admin | Remove |
+| `DELETE` | `/webhooks/:id` | admin | Remove the endpoint and its delivery log |
 | `POST` | `/webhooks/:id/rotate-secret` | admin | Issue a new secret |
 | `POST` | `/webhooks/:id/test` | admin | Send a `ping` event |
-| `GET` | `/webhooks/:id/deliveries` | admin | Delivery log |
-
-:::note[Coming soon]
-The webhook endpoints are tasks `HOOK-2` and `HOOK-6`.
-:::
+| `GET` | `/webhooks/:id/deliveries?limit=` | admin | Delivery log, newest first (default 100, max 500) |
 
 ## ORCID
 
@@ -79,5 +70,6 @@ The webhook endpoints are tasks `HOOK-2` and `HOOK-6`.
 
 | Path | Description |
 |------|-------------|
-| `/widget/widget.js` | The consent widget bundle, at the version pinned by this backend (task `WIDGET-4`) |
+| `/widget/widget.js` | The consent widget bundle, at the version pinned by this backend |
+| `/widget/manifest.json` | `{ name, version, apiCompat }` of the served widget |
 | `/docs` | Swagger UI |
