@@ -216,7 +216,7 @@ These would sit alongside `<ac-consent-gather>` for use cases beyond collecting 
 ### Remaining / follow-ups
 - [x] **REL-1 · P1** License set to **GPL-3.0-or-later**. Added `LICENSE` (GPL v3 text); `license` fields in all `package.json` files; `LICENSE` is shipped in both npm packages.
 - [ ] **REL-2 · P1** Publish the first `consent-lib-v0.1.0` release (needs the `NPM_TOKEN` secret and the `@biocomputingup` scope), then add `"@biocomputingup/apicuron-consent-wc": "0.1.0"` to `backend/package.json` (completes WIDGET-3/WIDGET-4). Until then, mount a local build with `WIDGET_DIR`. *Owner: maintainer (deferred).*
-- [ ] **DB-1 · P2** `SQLITE_BUSY` on concurrent writes. **Decision needed**, see the analysis below.
+- [x] **DB-1 · P2** `SQLITE_BUSY` on concurrent writes. **Resolved by switching to `better-sqlite3`** (option G below): one synchronous connection per process, WAL, 5 s busy timeout. Verified on the running server: 200 concurrent admin writes during a full read-model replay plus 200 writes from a second process gave 0 failures.
 - [x] **FE-5 · P3** `<ac-consent-gather>` loaded `/clauses` three times on initialisation. Loading is now deferred by a microtask and deduplicated per (apiUrl, clause); the server text is no longer overwritten by the config fallback. Verified in Chrome: one request.
 - [x] **BE-11 · P3** ESLint:
   - **Config:** added ignores (`dist`, `coverage`, `drizzle`); made `no-floating-promises` and `no-unsafe-argument` errors in application code; `no-unused-vars` with `_` prefixes. Tests relax only mock-related rules (`unbound-method`, `no-unsafe-*`, `no-explicit-any`, `require-await`). `npm run lint:check` is `--max-warnings=0`.
@@ -258,4 +258,14 @@ These would sit alongside `<ac-consent-gather>` for use cases beyond collecting 
 | E | Enable WAL | Persistent and cheap; better read/write concurrency in general | Doesn't solve writer-vs-writer (measured: still 200/200). Adds `-wal`/`-shm` files to back up together. |
 | F | Move the read model to PostgreSQL | No single-writer limitation; standard ops tooling | Another container for every partner; large migration (drizzle dialect, migrations, tests); contradicts the lightweight self-hosting goal. |
 
-**Recommendation:** **B**, plus **D** only in the `create-admin` CLI (the one cross-process writer). B fixes the cause with the smallest change and no new moving parts. Add the rule "no interactive transactions on the SQLite read model; use `batch`" to the `cmp-kurrent-cqrs` skill. C is the fallback if future features genuinely need read-modify-write transactions.
+**Original recommendation (superseded by G):** **B**, plus **D** only in the `create-admin` CLI (the one cross-process writer). B fixes the cause with the smallest change and no new moving parts. Add the rule "no interactive transactions on the SQLite read model; use `batch`" to the `cmp-kurrent-cqrs` skill. C is the fallback if future features genuinely need read-modify-write transactions.
+
+**Decision: G. Switch the driver to `better-sqlite3`** (raised by the maintainer after this analysis).
+
+| | Option | Pros | Cons |
+|---|--------|------|------|
+| G | `better-sqlite3` with WAL and a busy timeout | One connection for the process's lifetime, never handed off, so the busy timeout stays in force. Transactions are synchronous: they finish before any other JavaScript runs, so in-process writes can't collide. WAL plus the busy timeout covers the CLI writing alongside the server, so D isn't needed. | Transactions must be written without `await` (3 places converted). A native module (prebuilt for the Debian images). Drops libsql's remote (Turso) option, which nothing used. WAL adds `-wal`/`-shm` files, so backups must use `VACUUM INTO` or stop the backend (documented in *Deploy*). |
+
+**Measured with G:**
+- Synthetic: 200 synchronous transactions interleaved with 200 writes in the same process, plus 200 writes from a second process. **0 `SQLITE_BUSY`**.
+- Real server: 200 concurrent `POST /clauses` during a full projection replay, plus 200 inserts from a second process. All returned `201`, all 200 were projected, 0 busy errors.

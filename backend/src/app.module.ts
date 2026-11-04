@@ -10,10 +10,14 @@ import { ClauseManagerModule } from './clause-manager/clause-manager.module';
 import { ConsentManagerModule } from './consent-manager/consent-manager.module';
 import { DatabaseModule } from './database/database.module';
 import { OrcidModule } from './orcid/orcid.module';
-import { DEFAULT_KURRENTDB_CONNECTION_STRING } from './config/app-config';
+import {
+  DEFAULT_DB_FILE_PATH,
+  DEFAULT_KURRENTDB_CONNECTION_STRING,
+} from './config/app-config';
 import { KurrentPersistenceModule } from './kurrent/kurrent-persistence.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
 import { WidgetModule } from './widget/widget.module';
+import { DBConfigType } from './database/database.providers';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -38,10 +42,8 @@ import { WidgetModule } from './widget/widget.module';
     WidgetModule,
     DatabaseModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        connection: {
-          url: 'file:' + config.getOrThrow<string>('DB_FILE_PATH'),
-        },
+      useFactory: (config: ConfigService): DBConfigType => ({
+        filePath: DEFAULT_DB_FILE_PATH,
         migrationConfig: { migrationsFolder: 'drizzle' },
       }),
     }),

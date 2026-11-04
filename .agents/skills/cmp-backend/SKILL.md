@@ -12,7 +12,9 @@ Guidelines for the `backend` directory of the APICURON Consent Management Platfo
 
 ## 2. Technology Stack
 - **Framework:** NestJS 11 (global `ValidationPipe` with `whitelist` + `transform` in `configureApp`, `src/main.ts`)
-- **Read model:** SQLite via `@libsql/client` + Drizzle ORM (`drizzle-orm`, `drizzle-kit`)
+- **Read model:** SQLite via `better-sqlite3` + Drizzle ORM (`drizzle-orm`, `drizzle-kit`). One synchronous connection per process (`openDatabase` in `src/database/database.providers.ts`), with WAL, `foreign_keys=ON` and a 5 s busy timeout. Migrations run at startup.
+  - Transactions are **synchronous**: `db.transaction((tx) => { tx.insert(...).run(); tx.query.x.findFirst(...).sync(); })`. Never pass an `async` callback, and never `await` inside it. Drizzle rejects that at the type level, and an awaited transaction would let other writes interleave.
+  - Outside transactions, the usual `await db.select()...` style works unchanged.
 - **Event store:** KurrentDB via `@kurrent/kurrentdb-client` and the **local** library `@biocomputingup/nestjs-kurrent` (`/backend/libs/nestjs-kurrent`, mapped through tsconfig paths and Jest `moduleNameMapper`; it is not an npm dependency)
 
 ## 3. Modules (`src/`)
@@ -30,7 +32,7 @@ Guidelines for the `backend` directory of the APICURON Consent Management Platfo
 Root `.env.example` documents every variable. Key ones: `JWT_SECRET` (required, startup fails without it), `CORS_ORIGINS`, `DB_FILE_PATH`, `KURRENTDB_CONNECTION_STRING`, `ORCID_*`, `ORCID_SANDBOX` (explicit flag; inferring from `ORCID_API_URL` is deprecated), `WIDGET_DIR`.
 
 ## 5. Testing
-- Unit: `npm test` (Jest; DB tests use an in-memory libsql DB with the real migrations).
+- Unit: `npm test` (Jest; DB tests call `openDatabase({ filePath: ':memory:', ... })` with the real migrations).
 - E2E: `npm run test:e2e` boots `AppModule` against a real KurrentDB (`docker compose up -d kurrentdb`; uses `KURRENTDB_CONNECTION_STRING=kurrentdb://localhost:2113?tls=false` by default). Covers ACLs, webhook signing, and delivery across restarts.
 - Add specs for every new provider/controller.
 

@@ -79,9 +79,20 @@ Follow [Create the first admin](/partners/first-admin/).
 | Volume | Contents | Back up? |
 |--------|----------|----------|
 | `kurrentdb-data` | The event log, which is your **audit trail** | **Yes.** This is the source of truth. |
-| `backend-data` | SQLite read model | Optional. It is rebuilt from events if lost. |
+| `backend-data` | SQLite database: the clause and consent read model, plus **admin accounts, webhook endpoints and their secrets**, the delivery log and subscription checkpoints | **Yes.** Clauses and consent decisions are rebuilt from events, but admin accounts and webhooks are not. |
 
-Back up the KurrentDB volume regularly, and store the copies somewhere the CMP host can't modify. If the read model is ever corrupted, delete the SQLite file and restart the backend: the projector replays every event.
+Back up both volumes regularly, and store the copies somewhere the CMP host can't modify.
+
+The SQLite database runs in WAL mode, so recent writes may still sit in the `data.sqlite-wal` file next to it. Don't copy `data.sqlite` alone while the backend is running. Either stop the backend first and copy the whole `backend-data` volume, or take a consistent online snapshot:
+
+```bash
+docker compose -f docker-compose.prod.yml exec backend \
+  node -e "new (require('better-sqlite3'))('data/data.sqlite').exec(\"VACUUM INTO 'data/backup.sqlite'\")"
+docker compose -f docker-compose.prod.yml cp backend:/app/data/backup.sqlite ./cmp-backup-$(date +%F).sqlite
+docker compose -f docker-compose.prod.yml exec backend rm data/backup.sqlite
+```
+
+If the clause and consent tables are ever corrupted, the projector can rebuild them from KurrentDB. Restore the SQLite backup to keep admin accounts and webhooks. Deleting the file also deletes them, and the dashboard then asks for a new first admin.
 
 ## Upgrading
 
@@ -98,4 +109,4 @@ The backend pins the widget package version, so `/widget/widget.js` always match
 - [ ] `JWT_SECRET` is long and random. The backend refuses to start without it.
 - [ ] `CORS_ORIGINS` lists only your website and dashboard origins.
 - [ ] TLS is enabled on both public hostnames.
-- [ ] Backups of the KurrentDB volume are tested.
+- [ ] Backups of the KurrentDB and SQLite volumes are tested.

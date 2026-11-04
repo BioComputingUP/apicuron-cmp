@@ -1,16 +1,14 @@
-import { createClient } from '@libsql/client';
-import { drizzle } from 'drizzle-orm/libsql';
-import { migrate } from 'drizzle-orm/libsql/migrator';
-import * as schema from '../database/schema/schema';
+import { openDatabase } from '../database/database.providers';
 import { SqliteCheckpointStore } from './sqlite-checkpoint.store';
 
 describe('SqliteCheckpointStore', () => {
-  const client = createClient({ url: 'file::memory:?cache=shared' });
-  const db = drizzle({ client, relations: schema.relations });
+  const db = openDatabase({
+    filePath: ':memory:',
+    migrationConfig: { migrationsFolder: 'drizzle' },
+  });
   const store = new SqliteCheckpointStore(db);
 
-  beforeAll(() => migrate(db, { migrationsFolder: 'drizzle' }));
-  afterAll(() => client.close());
+  afterAll(() => db.$client.close());
 
   it('returns null for unknown handlers and upserts positions', async () => {
     expect(await store.getCheckpoint('A')).toBeNull();

@@ -55,6 +55,8 @@ pids
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
-# SQLite Database files
-data.sqlite
-data.sqlite-wal
+# SQLite database (WAL mode adds -wal and -shm files next to it)
+/data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

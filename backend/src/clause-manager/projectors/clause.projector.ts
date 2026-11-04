@@ -6,9 +6,8 @@ import {
 } from '@biocomputingup/nestjs-kurrent';
 import { Injectable, Logger } from '@nestjs/common';
 import { and, eq } from 'drizzle-orm';
-import { SQLiteAsyncTransaction } from 'drizzle-orm/sqlite-core';
 import { ConsentStatus } from '../../database/types';
-import type { DBClient, schema } from '../../database';
+import type { DBClient } from '../../database';
 import { InjectDBClient } from '../../database';
 import {
   clauses,
@@ -32,22 +31,51 @@ export class ClauseProjector implements IProjection {
     }
 
     this.logger.verbose(`Flushing clauses and consent decisions`);
-    await this.dbClient.transaction(async (tx) => {
-      await tx.delete(userConsentDecisions);
-      await tx.delete(clauses);
+    // better-sqlite3 transactions are synchronous: they run to completion
+    // before any other query of this process can start.
+    this.dbClient.transaction((tx) => {
+      tx.delete(userConsentDecisions).run();
+      tx.delete(clauses).run();
     });
+    return Promise.resolve();
   }
 
-  async userExists(
-    tx: SQLiteAsyncTransaction<'async', unknown, typeof schema.relations>,
-    orcid_id: string,
-  ): Promise<boolean> {
-    const response = await (tx ? tx : this.dbClient).query.users.findFirst({
-      where: {
-        orcid_id,
-      },
+  /** Records the user's latest decision on a clause, atomically. */
+  private recordDecision(
+    event: RecordedEventOf<ClauseEvents>,
+    data: { orcidId: string; timestamp: number; clause_id: string },
+    status: ConsentStatus,
+  ): void {
+    const { orcidId, timestamp, clause_id } = data;
+    const decision = {
+      status,
+      timestamp: new Date(timestamp),
+      revision: event.revision,
+    };
+    this.dbClient.transaction((tx) => {
+      tx.insert(users)
+        .values({ orcid_id: orcidId })
+        .onConflictDoNothing()
+        .run();
+      const existing = tx.query.userConsentDecisions
+        .findFirst({ where: { clause_id, user_orcidId: orcidId } })
+        .sync();
+      if (!existing) {
+        tx.insert(userConsentDecisions)
+          .values({ ...decision, clause_id, user_orcidId: orcidId })
+          .run();
+        return;
+      }
+      tx.update(userConsentDecisions)
+        .set(decision)
+        .where(
+          and(
+            eq(userConsentDecisions.clause_id, clause_id),
+            eq(userConsentDecisions.user_orcidId, orcidId),
+          ),
+        )
+        .run();
     });
-    return !!response;
   }
 
   async handle(event: RecordedEventOf<ClauseEvents>): Promise<void> {
@@ -86,85 +114,12 @@ export class ClauseProjector implements IProjection {
       this.logger.log(`Deleted clause ${identifier}`);
       return;
     }
-    if (ClauseEvents.UserGranted.type == event.type) {
-      const { orcidId, timestamp, clause_id } = event.data;
-      await this.dbClient.transaction(async (tx) => {
-        const userExists = await this.userExists(tx, orcidId);
-        if (!userExists) {
-          await tx.insert(users).values({
-            orcid_id: orcidId,
-          });
-        }
-        const result = await tx.query.userConsentDecisions.findFirst({
-          where: {
-            clause_id: clause_id,
-            user_orcidId: orcidId,
-          },
-        });
-        if (!result) {
-          await tx.insert(userConsentDecisions).values({
-            status: ConsentStatus.Granted,
-            timestamp: new Date(timestamp),
-            revision: event.revision,
-            clause_id: clause_id,
-            user_orcidId: orcidId,
-          });
-          return;
-        }
-        await tx
-          .update(userConsentDecisions)
-          .set({
-            status: ConsentStatus.Granted,
-            timestamp: new Date(timestamp),
-            revision: event.revision,
-          })
-          .where(
-            and(
-              eq(userConsentDecisions.clause_id, clause_id),
-              eq(userConsentDecisions.user_orcidId, orcidId),
-            ),
-          );
-      });
+    if (ClauseEvents.UserGranted.type === event.type) {
+      this.recordDecision(event, event.data, ConsentStatus.Granted);
+      return;
     }
-    if (ClauseEvents.UserRevoked.type == event.type) {
-      const { orcidId, timestamp, clause_id } = event.data;
-      await this.dbClient.transaction(async (tx) => {
-        const userExists = await this.userExists(tx, orcidId);
-        if (!userExists) {
-          await tx.insert(users).values({
-            orcid_id: orcidId,
-          });
-        }
-        const result = await tx.query.userConsentDecisions.findFirst({
-          where: {
-            clause_id: clause_id,
-            user_orcidId: orcidId,
-          },
-        });
-        if (!result) {
-          await tx.insert(userConsentDecisions).values({
-            status: ConsentStatus.Revoked,
-            timestamp: new Date(timestamp),
-            revision: event.revision,
-            clause_id: clause_id,
-            user_orcidId: orcidId,
-          });
-          return;
-        }
-        await tx
-          .update(userConsentDecisions)
-          .set({
-            status: ConsentStatus.Revoked,
-            timestamp: new Date(timestamp),
-            revision: event.revision,
-          })
-          .where(
-            and(
-              eq(userConsentDecisions.clause_id, clause_id),
-              eq(userConsentDecisions.user_orcidId, orcidId),
-            ),
-          );
-      });
+    if (ClauseEvents.UserRevoked.type === event.type) {
+      this.recordDecision(event, event.data, ConsentStatus.Revoked);
     }
   }
 }

@@ -1,8 +1,6 @@
 import type { RecordedEvent } from '@biocomputingup/nestjs-kurrent';
-import { createClient } from '@libsql/client';
-import { drizzle } from 'drizzle-orm/libsql';
-import { migrate } from 'drizzle-orm/libsql/migrator';
 import type { DBClient } from '../database';
+import { openDatabase } from '../database/database.providers';
 import * as schema from '../database/schema/schema';
 import { verifyWebhookSignature } from './webhook-signing';
 import {
@@ -22,28 +20,28 @@ const grant = (id: string, clause = 'share'): RecordedEvent =>
   }) as unknown as RecordedEvent;
 
 describe('WebhooksService', () => {
-  let client: ReturnType<typeof createClient>;
   let db: DBClient;
   let service: WebhooksService;
   let fetchSpy: jest.SpyInstance;
 
-  beforeAll(async () => {
-    client = createClient({ url: 'file::memory:?cache=shared' });
-    db = drizzle({ client, relations: schema.relations });
-    await migrate(db, { migrationsFolder: 'drizzle' });
+  beforeAll(() => {
+    db = openDatabase({
+      filePath: ':memory:',
+      migrationConfig: { migrationsFolder: 'drizzle' },
+    });
     service = new WebhooksService(db);
   });
 
-  beforeEach(async () => {
-    await client.execute('DELETE FROM webhook_deliveries');
-    await client.execute('DELETE FROM webhooks');
+  beforeEach(() => {
+    db.$client.exec('DELETE FROM webhook_deliveries');
+    db.$client.exec('DELETE FROM webhooks');
     fetchSpy = jest
       .spyOn(global, 'fetch')
       .mockResolvedValue(new Response(null, { status: 204 }));
   });
 
   afterEach(() => fetchSpy.mockRestore());
-  afterAll(() => client.close());
+  afterAll(() => db.$client.close());
 
   it('creates a webhook with consent events by default and returns the secret once', async () => {
     const created = await service.create(

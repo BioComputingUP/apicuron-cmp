@@ -29,8 +29,8 @@ Controller validates the ORCID user (JWT `sub` must equal `orcidId`, ORCID iD ex
 
 ### Checkpoints — important rules
 - Checkpoints are persisted in SQLite (`kurrent_checkpoints`). They are expressed as **revisions of the subscribed stream**: for `$ce-clause` (read with `resolveLinkTos`) that is `resolved.link.revision`, never `event.revision` (revision in the original stream) or `commitPosition` (global log position).
-- Projections are processed before reactors, sequentially: SQLite fails with `SQLITE_BUSY` on concurrent write transactions, and webhook receivers should see an up-to-date read model.
-- Deleting the SQLite file resets the read model and checkpoints → projections replay from the start; reactors start from "now" on first run (no notifications for history).
+- Projections are processed before reactors, sequentially, so webhook receivers see an up-to-date read model. Projection handlers that need several writes to be atomic use a synchronous `db.transaction` (see `cmp-backend`).
+- Deleting the SQLite file resets the read model and checkpoints → projections replay from the start; reactors start from "now" on first run (no notifications for history). It also deletes admin accounts and webhook endpoints, which are not event-sourced.
 - CLI runs set `KURRENT_ENABLE_SUBSCRIPTIONS=false` (no subscriptions, no dispatcher).
 
 ## 4. Tooling

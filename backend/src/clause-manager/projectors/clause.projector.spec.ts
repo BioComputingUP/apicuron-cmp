@@ -1,9 +1,6 @@
-import { createClient } from '@libsql/client';
-import { drizzle } from 'drizzle-orm/libsql';
-import { migrate } from 'drizzle-orm/libsql/migrator';
 import { RecordedEventOf } from '@biocomputingup/nestjs-kurrent';
 import { ConsentStatus } from '../../database/types';
-import * as schema from '../../database/schema/schema';
+import { openDatabase } from '../../database/database.providers';
 import { ClauseEvents } from '../models/clause.event';
 import { ClauseProjector } from './clause.projector';
 import type { DBClient } from '../../database';
@@ -35,31 +32,26 @@ function createRecordedEvent(
 }
 
 describe('ClauseProjector (Fuzz & Edge-Case Event Handling)', () => {
-  let client: ReturnType<typeof createClient>;
   let db: DBClient;
   let projector: ClauseProjector;
 
-  beforeAll(async () => {
-    client = createClient({ url: 'file::memory:?cache=shared' });
-    db = drizzle({
-      client,
-      relations: schema.relations,
+  beforeAll(() => {
+    // In-memory database, migrated from the drizzle folder
+    db = openDatabase({
+      filePath: ':memory:',
+      migrationConfig: { migrationsFolder: 'drizzle' },
     });
-
-    // Run migrations automatically from drizzle folder
-    await migrate(db, { migrationsFolder: 'drizzle' });
-
     projector = new ClauseProjector(db);
   });
 
-  beforeEach(async () => {
-    await client.execute(`DELETE FROM userConsentDecisions`);
-    await client.execute(`DELETE FROM clauses`);
-    await client.execute(`DELETE FROM users`);
+  beforeEach(() => {
+    db.$client.exec(`DELETE FROM userConsentDecisions`);
+    db.$client.exec(`DELETE FROM clauses`);
+    db.$client.exec(`DELETE FROM users`);
   });
 
   afterAll(() => {
-    client.close();
+    db.$client.close();
   });
 
   describe('Deterministic Edge Cases', () => {

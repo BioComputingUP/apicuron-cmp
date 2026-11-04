@@ -1,7 +1,14 @@
 import { ConfigService } from '@nestjs/config';
 
+/**
+ * SQLite file, relative to the backend working directory. Kept in its own
+ * folder because WAL mode adds `-wal` and `-shm` files next to it, and the
+ * three files must stay together (one Docker volume in production).
+ */
+export const DEFAULT_DB_FILE_PATH = 'data/data.sqlite';
+
 export const DEFAULT_KURRENTDB_CONNECTION_STRING =
-  'kurrentdb://kurrentdb:2113?tls=false&gossipTimeout=10&defaultDeadline=10000&keepAliveInterval=15000&keepAliveTimeout=15';
+  'kurrentdb://kurrentdb:2113?tls=false&gossipTimeout=10&defaultDeadline=10000&keepAliveInterval=15000&keepAliveTimeout=15000';
 
 /** Parses a boolean-ish env value ("true", "1", "yes"). */
 export function parseBool(value: unknown, fallback = false): boolean {
