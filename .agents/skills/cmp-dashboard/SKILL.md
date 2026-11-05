@@ -1,6 +1,6 @@
 ---
 name: cmp-dashboard
-description: Guidelines for the apicuron-cmp admin dashboard (Angular 22, standalone components, signals), its services, authentication and runtime configuration. Use this skill primarily when working in the `frontend/dashboard` directory.
+description: Guidelines for the apicuron-cmp admin dashboard (Angular 22, standalone components, signals), its services, authentication and runtime configuration. Use this skill primarily when working in the `server/dashboard` directory.
 ---
 
 # Dashboard Guidelines
@@ -9,7 +9,7 @@ description: Guidelines for the apicuron-cmp admin dashboard (Angular 22, standa
 > Leverage the `angular-developer` skill for framework best practices (standalone components, signals, `input()`/`output()`, new control flow).
 
 ## 0. Basics
-- Node 24 (`/frontend/dashboard/.nvmrc`). `npm start` (dev server :4200), `npm test` (Vitest), `npx ng build`.
+- Node 24 (`/server/dashboard/.nvmrc`). `npm start` (dev server :4200), `npm test` (Vitest), `npx ng build`.
 - Pages: `overview` (all decisions), `clauses` (create/edit/delete), `users` (decisions per ORCID iD), `webhooks` (endpoints, secrets, test pings, delivery log). Routes in `src/app/app.routes.ts`.
 
 ## 1. Smart / Dumb Component Pattern

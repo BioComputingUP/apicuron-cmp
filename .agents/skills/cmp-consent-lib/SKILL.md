@@ -1,6 +1,6 @@
 ---
 name: cmp-consent-lib
-description: Development guidelines for the apicuron-cmp Angular 14 consent widget library, its Web Component build and npm packaging. Use this skill ONLY when working in the `frontend/consent-lib` directory.
+description: Development guidelines for the apicuron-cmp Angular 14 consent widget library, its Web Component build and npm packaging. Use this skill ONLY when working in the `consent-lib` directory.
 ---
 
 # CMP Consent Widget (consent-lib)
@@ -9,7 +9,7 @@ description: Development guidelines for the apicuron-cmp Angular 14 consent widg
 > When working on Angular code in this library, also load the `angular-developer` skill (keep Angular 14 APIs: NgModules, `@Input`/`@Output`, no signals).
 
 ## 1. Node Version Requirement
-`lts/gallium` (Node.js 16), specified in `/frontend/consent-lib/.nvmrc`. Run `nvm use` in `/frontend/consent-lib`.
+`lts/gallium` (Node.js 16), specified in `/consent-lib/.nvmrc`. Run `nvm use` in `/consent-lib`.
 
 ## 2. Structure (`angular.json` projects)
 - `apicuron-consent`: the component library (`projects/apicuron-consent`), published as **`@biocomputingup/apicuron-consent`** (Angular ≥ 14.2).
@@ -32,7 +32,7 @@ description: Development guidelines for the apicuron-cmp Angular 14 consent widg
 - `npm run test:lib` — Karma (set `CHROME_BIN` if needed)
 
 ## 5. Releasing
-The library version in `projects/apicuron-consent/package.json` is the single source of truth. Push a tag `consent-lib-vX.Y.Z` → `.github/workflows/release-consent-lib.yml` tests, builds and publishes both packages with that version. Then bump the pinned `@biocomputingup/apicuron-consent-wc` dependency in `/backend/package.json`.
+The library version in `projects/apicuron-consent/package.json` is the single source of truth. Push a tag `consent-lib-vX.Y.Z` → `.github/workflows/release-consent-lib.yml` tests, builds and publishes both packages with that version. Then bump the pinned `@biocomputingup/apicuron-consent-wc` dependency in `/server/api/package.json`.
 
 ## 6. Development Flow
 Changes to the UI or consent logic must work both in the Angular library and the Web Component. Write tests for new components/services. The UI must let users explicitly grant or revoke consent.

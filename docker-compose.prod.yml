@@ -20,12 +20,12 @@ services:
       - DB_FILE_PATH=data/data.sqlite
       - KURRENTDB_CONNECTION_STRING=${KURRENTDB_CONNECTION_STRING:-kurrentdb://kurrentdb:2113?tls=false}
       # Until @biocomputingup/apicuron-consent-wc is published to npm, mount a
-      # locally built widget (see frontend/consent-lib: npm run build:wc) and
+      # locally built widget (see consent-lib: npm run build:wc) and
       # uncomment the volume below:
       # - WIDGET_DIR=/app/widget
     volumes:
       - backend-data:/app/data
-      # - ./frontend/consent-lib/packages/apicuron-consent-wc:/app/widget:ro
+      # - ./consent-lib/packages/apicuron-consent-wc:/app/widget:ro
     ports:
       - "127.0.0.1:${BACKEND_PORT:-3000}:3000"
     networks: [internal, public]
@@ -35,7 +35,7 @@ services:
 
   dashboard:
     build:
-      context: ./frontend/dashboard
+      context: ./server/dashboard
       target: prod
     restart: unless-stopped
     environment:

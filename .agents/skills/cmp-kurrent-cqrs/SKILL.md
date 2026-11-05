@@ -9,12 +9,12 @@ description: Event Sourcing and CQRS patterns with KurrentDB in the apicuron-cmp
 KurrentDB's append-only log is the **source of truth and audit trail** (GDPR demonstration of compliance). The application never updates or deletes events. SQLite only holds derived state and can be rebuilt.
 
 ## 2. Key directories
-- `/backend/src/clause-manager`: `ClauseModel` (`defineModel`, stream category `clause`, streams `clause-<identifier>`), events in `models/clause.event.ts`, `ClauseProjector`.
+- `/server/api/src/clause-manager`: `ClauseModel` (`defineModel`, stream category `clause`, streams `clause-<identifier>`), events in `models/clause.event.ts`, `ClauseProjector`.
   Events: `ClauseCreated`, `ClauseModified`, `ClauseDeleted`, `UserGrantedConsent`, `UserRevokedConsent` (consent events carry `clauseHash`, a fingerprint of the clause wording, see `models/clause-hash.ts`).
-- `/backend/src/consent-manager`: grant/revoke commands and consent queries.
-- `/backend/src/webhooks`: outbox reactor + dispatcher.
-- `/backend/src/kurrent`: `SqliteCheckpointStore` (registered globally under `CheckpointStoreToken`).
-- `/backend/libs/nestjs-kurrent`: the local library (models, repository, subscriptions, `@Projection`, `@Reactor`).
+- `/server/api/src/consent-manager`: grant/revoke commands and consent queries.
+- `/server/api/src/webhooks`: outbox reactor + dispatcher.
+- `/server/api/src/kurrent`: `SqliteCheckpointStore` (registered globally under `CheckpointStoreToken`).
+- `/server/api/libs/nestjs-kurrent`: the local library (models, repository, subscriptions, `@Projection`, `@Reactor`).
 
 ## 3. Workflows
 

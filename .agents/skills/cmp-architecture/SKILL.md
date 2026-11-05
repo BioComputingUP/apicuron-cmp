@@ -12,9 +12,9 @@ The APICURON Consent Management Platform (CMP) is **self-hosted by each partner*
 | Component | Path | Stack | Node (`.nvmrc`) | Skill |
 |-----------|------|-------|-----------------|-------|
 | Backend API | `/backend` | NestJS 11, CQRS, KurrentDB, Drizzle + SQLite | 22 (`lts/jod`) | `cmp-backend`, `cmp-kurrent-cqrs` |
-| Consent widget | `/frontend/consent-lib` | Angular 14 library + Angular Elements | 16 (`lts/gallium`) | `cmp-consent-lib` |
-| Admin dashboard | `/frontend/dashboard` | Angular 22 (standalone, signals) | 24 | `cmp-dashboard` |
-| User docs | `/frontend/docs` | Astro Starlight | 24 | – |
+| Consent widget | `/consent-lib` | Angular 14 library + Angular Elements | 16 (`lts/gallium`) | `cmp-consent-lib` |
+| Admin dashboard | `/server/dashboard` | Angular 22 (standalone, signals) | 24 | `cmp-dashboard` |
+| User docs | `/docs` | Astro Starlight | 24 | – |
 
 Run `nvm use` in each project folder before npm commands.
 
@@ -28,6 +28,6 @@ Run `nvm use` in each project folder before npm commands.
 ## 3. Workflow guidelines
 
 1. **API contracts:** keep the widget's `ConsentClientService` and the dashboard services in sync with the backend DTOs. Access rules (D2): `GET /consent` and `GET /consent/:clause_id` admin-only; `GET /consent/:clause_id/:orcid` ORCID self-access.
-2. **Local stack:** `docker compose up` (backend :3000, dashboard :4200, KurrentDB :2113). Build the widget once with `npm run build:wc` in `/frontend/consent-lib` so the backend can serve it.
-3. **Docs:** user-facing changes (endpoints, env vars, widget API) must be reflected in `/frontend/docs` (partner + admin flows). Contributor notes live in the root `README.md`.
+2. **Local stack:** `docker compose up` (backend :3000, dashboard :4200, KurrentDB :2113). Build the widget once with `npm run build:wc` in `/consent-lib` so the backend can serve it.
+3. **Docs:** user-facing changes (endpoints, env vars, widget API) must be reflected in `/docs` (partner + admin flows). Contributor notes live in the root `README.md`.
 4. **Production:** `docker-compose.prod.yml` (backend `prod` image, dashboard nginx image with runtime `config.json`, internal-only KurrentDB).

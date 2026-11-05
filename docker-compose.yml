@@ -10,10 +10,10 @@ services:
         - UID=${UID:-1000}
         - GID=${GID:-1000}
     volumes:
-      - ./backend/:/home/node/app
-      # Locally built widget (npm run build:wc in frontend/consent-lib),
+      - ./server/api/:/home/node/app
+      # Locally built widget (npm run build:wc in consent-lib),
       # served at http://localhost:3000/widget/widget.js
-      - ./frontend/consent-lib/packages/apicuron-consent-wc:/widget:ro
+      - ./consent-lib/packages/apicuron-consent-wc:/widget:ro
     ports:
       - "3000:3000"
     env_file:
@@ -27,14 +27,14 @@ services:
 
   dashboard:
     build:
-      context: ./frontend/dashboard
+      context: ./server/dashboard
       dockerfile: Dockerfile
       target: dev
       args:
         - UID=${UID:-1000}
         - GID=${GID:-1000}
     volumes:
-      - ./frontend/dashboard/:/home/node/app
+      - ./server/dashboard/:/home/node/app
     ports:
       - "${DASHBOARD_PORT:-4200}:4200"
     env_file:

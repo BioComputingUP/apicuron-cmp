@@ -6,7 +6,7 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/BioComputingUP/apicuron-cmp.git",
-    "directory": "frontend/consent-lib/packages/apicuron-consent-wc"
+    "directory": "consent-lib/packages/apicuron-consent-wc"
   },
   "keywords": [
     "apicuron",

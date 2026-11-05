@@ -8,14 +8,14 @@ description: Development guidelines for the apicuron-cmp NestJS 11 backend, incl
 Guidelines for the `backend` directory of the APICURON Consent Management Platform.
 
 ## 1. Node Version Requirement
-**Always** use `lts/jod` (Node.js 22), as specified in `/backend/.nvmrc`: `source ~/.nvm/nvm.sh && nvm use`.
+**Always** use `lts/jod` (Node.js 22), as specified in `/server/api/.nvmrc`: `source ~/.nvm/nvm.sh && nvm use`.
 
 ## 2. Technology Stack
 - **Framework:** NestJS 11 (global `ValidationPipe` with `whitelist` + `transform` in `configureApp`, `src/main.ts`)
 - **Read model:** SQLite via `better-sqlite3` + Drizzle ORM (`drizzle-orm`, `drizzle-kit`). One synchronous connection per process (`openDatabase` in `src/database/database.providers.ts`), with WAL, `foreign_keys=ON` and a 5 s busy timeout. Migrations run at startup.
   - Transactions are **synchronous**: `db.transaction((tx) => { tx.insert(...).run(); tx.query.x.findFirst(...).sync(); })`. Never pass an `async` callback, and never `await` inside it. Drizzle rejects that at the type level, and an awaited transaction would let other writes interleave.
   - Outside transactions, the usual `await db.select()...` style works unchanged.
-- **Event store:** KurrentDB via `@kurrent/kurrentdb-client` and the **local** library `@biocomputingup/nestjs-kurrent` (`/backend/libs/nestjs-kurrent`, mapped through tsconfig paths and Jest `moduleNameMapper`; it is not an npm dependency)
+- **Event store:** KurrentDB via `@kurrent/kurrentdb-client` and the **local** library `@biocomputingup/nestjs-kurrent` (`/server/api/libs/nestjs-kurrent`, mapped through tsconfig paths and Jest `moduleNameMapper`; it is not an npm dependency)
 
 ## 3. Modules (`src/`)
 - `auth`: JWT (HS256, 12h), `AuthGuard`, `@Authenticated()` (admin) and `@OrcidAuthenticated()` (ORCID user)

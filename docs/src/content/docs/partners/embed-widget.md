@@ -27,7 +27,7 @@ That's it. The widget calls the backend it was loaded from. `clause-identifier` 
 Also add your site's origin (e.g. `https://www.my-resource.org`) to the backend's `CORS_ORIGINS` setting.
 
 :::note[Before the first npm release]
-`@biocomputingup/apicuron-consent-wc` is not published to npm yet (task `WIDGET-3`). Until it is, the backend only serves the widget if you build it and point the backend at it: run `npm run build:wc` in `frontend/consent-lib`, then mount `frontend/consent-lib/packages/apicuron-consent-wc` and set `WIDGET_DIR` (the volume is pre-written, commented out, in `docker-compose.prod.yml`). Check with `curl https://cmp.example.org/widget/manifest.json`.
+`@biocomputingup/apicuron-consent-wc` is not published to npm yet (task `WIDGET-3`). Until it is, the backend only serves the widget if you build it and point the backend at it: run `npm run build:wc` in `consent-lib`, then mount `consent-lib/packages/apicuron-consent-wc` and set `WIDGET_DIR` (the volume is pre-written, commented out, in `docker-compose.prod.yml`). Check with `curl https://cmp.example.org/widget/manifest.json`.
 :::
 
 ## Options
@@ -75,7 +75,7 @@ npm install @biocomputingup/apicuron-consent
 Use the **same version** as your CMP backend. Your backend reports its widget version at `/widget/manifest.json`.
 
 :::note[Before the first npm release]
-`@biocomputingup/apicuron-consent` is not published yet (task `WIDGET-3`). Until then, build it with `npm run build:lib` in `frontend/consent-lib` and install `dist/apicuron-consent` from the file system.
+`@biocomputingup/apicuron-consent` is not published yet (task `WIDGET-3`). Until then, build it with `npm run build:lib` in `consent-lib` and install `dist/apicuron-consent` from the file system.
 :::
 
 ## Privacy notes

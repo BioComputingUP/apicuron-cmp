@@ -5,7 +5,7 @@ The system offers strong audit guarantees through its architecture
 
 ## Getting started
 
-User documentation lives in the Astro Starlight site in [`frontend/docs`](frontend/docs). Run it with `cd frontend/docs && nvm use && npm ci && npm run dev`. It has two reading paths:
+User documentation lives in the Astro Starlight site in [`docs`](docs). Run it with `cd docs && nvm use && npm ci && npm run dev`. It has two reading paths:
 
 - **Partner developers**: deploy, configure ORCID, embed the widget, receive webhooks, integrate with APICURON.
 - **Administrators**: dashboard, clauses, consent review, webhooks, audit trail.
@@ -93,10 +93,10 @@ Each project pins its Node version in `.nvmrc`. Run `nvm use` in each folder.
 
 | Project | Folder | Node | Framework |
 |---------|--------|------|-----------|
-| Backend | `backend/` | 22 (`lts/jod`) | NestJS 11, CQRS, Drizzle + SQLite, KurrentDB |
-| Consent widget | `frontend/consent-lib/` | 16 (`lts/gallium`) | Angular 14 library + Angular Elements |
-| Dashboard | `frontend/dashboard/` | 24 | Angular 22 |
-| Docs | `frontend/docs/` | 24 | Astro Starlight |
+| Backend | `server/api/` | 22 (`lts/jod`) | NestJS 11, CQRS, Drizzle + SQLite, KurrentDB |
+| Consent widget | `consent-lib/` | 16 (`lts/gallium`) | Angular 14 library + Angular Elements |
+| Dashboard | `server/dashboard/` | 24 | Angular 22 |
+| Docs | `docs/` | 24 | Astro Starlight |
 
 ### Running the stack locally
 
@@ -107,7 +107,7 @@ docker compose run --rm --no-deps dashboard npm ci
 docker compose up -d                                   # API :3000 (Swagger at /docs), dashboard :4200, KurrentDB UI :2113
 ```
 
-To run the backend on the host instead, start only `kurrentdb` (`docker compose up -d kurrentdb`) and set `KURRENTDB_CONNECTION_STRING=kurrentdb://localhost:2113?tls=false`. Build the widget once (`npm run build:wc` in `frontend/consent-lib`) so the backend can serve it at `/widget/widget.js` (the dev compose mounts it and sets `WIDGET_DIR`).
+To run the backend on the host instead, start only `kurrentdb` (`docker compose up -d kurrentdb`) and set `KURRENTDB_CONNECTION_STRING=kurrentdb://localhost:2113?tls=false`. Build the widget once (`npm run build:wc` in `consent-lib`) so the backend can serve it at `/widget/widget.js` (the dev compose mounts it and sets `WIDGET_DIR`).
 
 ### ORCID sandbox (development)
 
@@ -115,7 +115,7 @@ Register an app at <https://sandbox.orcid.org> with the redirect URI `http://loc
 
 ### Backend
 
-| Command (in `backend/`) | Purpose |
+| Command (in `server/api/`) | Purpose |
 |-------------------------|---------|
 | `npm run start:dev` | Watch mode |
 | `npm test` / `npm run test:e2e` | Jest unit tests / e2e against a real KurrentDB (`docker compose up -d kurrentdb`) |
@@ -124,11 +124,11 @@ Register an app at <https://sandbox.orcid.org> with the redirect URI `http://loc
 | `npm run create-admin` | Create an admin interactively (runs the compiled CLI: build or `start:dev` first) |
 | `npm run build` / `npm run start:prod` | Production build (`dist/src/main.js`) |
 
-The KurrentDB integration is the local library `backend/libs/nestjs-kurrent`, imported as `@biocomputingup/nestjs-kurrent`. To rebuild the SQLite read model, delete the file at `DB_FILE_PATH` and restart; the projector replays every event.
+The KurrentDB integration is the local library `server/api/libs/nestjs-kurrent`, imported as `@biocomputingup/nestjs-kurrent`. To rebuild the SQLite read model, delete the file at `DB_FILE_PATH` and restart; the projector replays every event.
 
 ### Consent widget
 
-| Command (in `frontend/consent-lib/`) | Purpose |
+| Command (in `consent-lib/`) | Purpose |
 |--------------------------------------|---------|
 | `npm run watch:app` | Library + Tailwind in watch mode + demo app |
 | `npm run build:lib` | Build the Angular library |
@@ -138,12 +138,12 @@ The KurrentDB integration is the local library `backend/libs/nestjs-kurrent`, im
 
 ### Dashboard
 
-In `frontend/dashboard/`: `npm start` serves on :4200, and `npm test` runs Vitest. The API URL defaults to `src/environments/environment.ts`; deployed containers load it at runtime from `/config.json` (`API_URL`).
+In `server/dashboard/`: `npm start` serves on :4200, and `npm test` runs Vitest. The API URL defaults to `src/environments/environment.ts`; deployed containers load it at runtime from `/config.json` (`API_URL`).
 
 ### Releases & production
 
 - Production: `docker compose -f docker-compose.prod.yml up -d --build` (see the docs site, *Deploy*).
-- Widget packages: push a tag `consent-lib-vX.Y.Z`; `.github/workflows/release-consent-lib.yml` publishes `@biocomputingup/apicuron-consent` and `@biocomputingup/apicuron-consent-wc` (needs the `NPM_TOKEN` secret). Then pin that version in `backend/package.json`.
+- Widget packages: push a tag `consent-lib-vX.Y.Z`; `.github/workflows/release-consent-lib.yml` publishes `@biocomputingup/apicuron-consent` and `@biocomputingup/apicuron-consent-wc` (needs the `NPM_TOKEN` secret). Then pin that version in `server/api/package.json`.
 - CI: `.github/workflows/ci.yml` runs the backend (unit + e2e with KurrentDB), consent-lib and dashboard tests.
 
 ## License
