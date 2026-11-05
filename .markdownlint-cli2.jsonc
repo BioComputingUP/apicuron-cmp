@@ -1,0 +1,22 @@
+{
+  // Prettier owns formatting; markdownlint checks structure.
+  "config": {
+    "default": true,
+    "line-length": false,
+    "no-inline-html": false,
+    "first-line-heading": false,
+    "no-duplicate-heading": { "siblings_only": true },
+    "table-column-style": false,
+  },
+  "globs": ["**/*.md"],
+  "ignores": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "docs/src/content/**",
+    ".agents/skills/angular-developer/**",
+    ".agents/skills/grill-me/**",
+    ".agents/skills/grilling/**",
+    ".claude/**",
+    "CHANGELOG.md",
+  ],
+}

@@ -28,3 +28,6 @@ Temporary Items
 
 # Env file used for backend configuration
 .env
+
+# Root tooling
+/node_modules/

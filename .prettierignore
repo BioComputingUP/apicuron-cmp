@@ -1,0 +1,22 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+.angular/
+.astro/
+out-tsc/
+package-lock.json
+
+# Generated files
+server/api/drizzle/
+server/api/data/
+consent-lib/projects/apicuron-consent/styles.css
+consent-lib/packages/apicuron-consent-wc/widget.js
+consent-lib/packages/apicuron-consent-wc/manifest.json
+
+# Skills vendored from other repositories (see skills-lock.json)
+.agents/skills/angular-developer/
+.agents/skills/grill-me/
+.agents/skills/grilling/
+.claude/
+CHANGELOG.md
