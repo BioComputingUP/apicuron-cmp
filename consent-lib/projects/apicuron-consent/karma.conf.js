@@ -35,6 +35,10 @@ module.exports = function (config) {
     logLevel: config.LOG_INFO,
     autoWatch: true,
     browsers: ['Chrome'],
+    // Headless Chromium inside the consent-lib Docker image (runs as root, so no sandbox).
+    customLaunchers: {
+      ChromeHeadlessCI: { base: 'ChromeHeadless', flags: ['--no-sandbox'] },
+    },
     singleRun: false,
     restartOnFileChange: true,
   });

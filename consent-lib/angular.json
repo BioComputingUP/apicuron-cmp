@@ -84,6 +84,12 @@
             "styles": ["src/styles.css"],
             "scripts": []
           }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"]
+          }
         }
       }
     },
@@ -114,6 +120,15 @@
             "main": "projects/apicuron-consent/src/test.ts",
             "tsConfig": "projects/apicuron-consent/tsconfig.spec.json",
             "karmaConfig": "projects/apicuron-consent/karma.conf.js"
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "projects/apicuron-consent/**/*.ts",
+              "projects/apicuron-consent/**/*.html"
+            ]
           }
         }
       }
@@ -204,6 +219,15 @@
             ],
             "styles": ["projects/apicuron-consent-wc/src/styles.css"],
             "scripts": []
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "projects/apicuron-consent-wc/**/*.ts",
+              "projects/apicuron-consent-wc/**/*.html"
+            ]
           }
         }
       }

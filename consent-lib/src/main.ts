@@ -6,7 +6,7 @@ import { AppComponent } from './app/app.component';
 import { RouterModule } from '@angular/router';
 
 export const appConfig: ApplicationConfig = {
-  providers: [RouterModule],
+  providers: [RouterModule]
 };
 
 if (environment.production) {

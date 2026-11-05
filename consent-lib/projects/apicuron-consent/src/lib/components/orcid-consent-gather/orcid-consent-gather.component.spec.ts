@@ -46,7 +46,7 @@ describe('OrcidConsentGatherComponent', () => {
       logout: jasmine.createSpy('logout').and.callFake(() => {
         currentUserSubject.next(null);
         isAuthenticatedSubject.next(false);
-      }),
+      })
     };
 
     mockConsentClientService = {
@@ -56,9 +56,9 @@ describe('OrcidConsentGatherComponent', () => {
             identifier: 'test-clause',
             name: 'Test Clause',
             description: 'Test Description',
-            isDeleted: false,
-          },
-        ]),
+            isDeleted: false
+          }
+        ])
       ),
       getUserClauseDecisionStatus: jasmine.createSpy('getUserClauseDecisionStatus').and.returnValue(
         of({
@@ -66,19 +66,19 @@ describe('OrcidConsentGatherComponent', () => {
           clause: {
             identifier: 'test-clause',
             name: 'Test Clause',
-            description: 'Test Description',
+            description: 'Test Description'
           },
-          status: 0, // 0 = Revoked
-        }),
+          status: 0 // 0 = Revoked
+        })
       ),
       grantConsent: jasmine.createSpy('grantConsent').and.returnValue(of({ success: true })),
-      revokeConsent: jasmine.createSpy('revokeConsent').and.returnValue(of({ success: true })),
+      revokeConsent: jasmine.createSpy('revokeConsent').and.returnValue(of({ success: true }))
     };
 
     mockConfigService = new ConfigService();
     mockConfigService.loadConfiguration({
       apiUrl: 'http://localhost:3000/',
-      clause_identifier: 'test-clause',
+      clause_identifier: 'test-clause'
     });
 
     await TestBed.configureTestingModule({
@@ -87,8 +87,8 @@ describe('OrcidConsentGatherComponent', () => {
       providers: [
         { provide: ConfigService, useValue: mockConfigService },
         { provide: OrcidAuthService, useValue: mockOrcidAuthService },
-        { provide: ConsentClientService, useValue: mockConsentClientService },
-      ],
+        { provide: ConsentClientService, useValue: mockConsentClientService }
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(OrcidConsentGatherComponent);
@@ -115,7 +115,7 @@ describe('OrcidConsentGatherComponent', () => {
     expect(mockConsentClientService.getUserClauseDecisionStatus).toHaveBeenCalledWith(
       'test-clause',
       '0000-0002-1825-0097',
-      'test-bearer-token',
+      'test-bearer-token'
     );
     expect(latestStatus).toBe('revoked');
     // Verify onConsentEvent was NOT emitted on passive state gathering
@@ -130,10 +130,10 @@ describe('OrcidConsentGatherComponent', () => {
         clause: {
           identifier: 'test-clause',
           name: 'Test Clause',
-          description: 'Test Description',
+          description: 'Test Description'
         },
-        status: 1, // 1 = Granted
-      }),
+        status: 1 // 1 = Granted
+      })
     );
 
     let latestStatus: string | undefined;
@@ -152,8 +152,8 @@ describe('OrcidConsentGatherComponent', () => {
       of({
         user: { orcid: '0000-0002-1825-0097' },
         clause: null,
-        status: null, // 404 Not Found
-      }),
+        status: null // 404 Not Found
+      })
     );
 
     let latestStatus: string | undefined;
@@ -206,14 +206,14 @@ describe('OrcidConsentGatherComponent', () => {
     expect(mockConsentClientService.grantConsent).toHaveBeenCalledWith(
       '0000-0002-1825-0097',
       'test-clause',
-      'test-bearer-token',
+      'test-bearer-token'
     );
     expect(latestStatus).toBe('granted');
     expect(grantSpy).toHaveBeenCalledWith(
       jasmine.objectContaining({
         orcid: '0000-0002-1825-0097',
-        status: 'granted',
-      }),
+        status: 'granted'
+      })
     );
     expect(nativeEventFired).toBe(true);
     sub.unsubscribe();
@@ -241,14 +241,14 @@ describe('OrcidConsentGatherComponent', () => {
     expect(mockConsentClientService.revokeConsent).toHaveBeenCalledWith(
       '0000-0002-1825-0097',
       'test-clause',
-      'test-bearer-token',
+      'test-bearer-token'
     );
     expect(latestStatus).toBe('revoked');
     expect(revokeSpy).toHaveBeenCalledWith(
       jasmine.objectContaining({
         orcid: '0000-0002-1825-0097',
-        status: 'revoked',
-      }),
+        status: 'revoked'
+      })
     );
     expect(nativeEventFired).toBe(true);
     sub.unsubscribe();
@@ -262,7 +262,7 @@ describe('OrcidConsentGatherComponent', () => {
     const slowBackend$ = of({
       user: { orcid: '0000-0002-1825-0097' },
       clause: { identifier: 'test-clause', name: 'Test', description: '' },
-      status: 0,
+      status: 0
     }).pipe(delay(1000));
     mockConsentClientService.getUserClauseDecisionStatus.and.returnValue(slowBackend$);
 

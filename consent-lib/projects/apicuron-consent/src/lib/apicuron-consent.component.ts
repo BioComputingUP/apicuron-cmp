@@ -10,14 +10,14 @@ export const AConsentProviders = [
   ConsentClientService,
   ApicuronConsentService,
   OrcidService,
-  OrcidAuthService,
+  OrcidAuthService
 ];
 
 @Component({
   selector: 'apicuron-consent',
   templateUrl: `./apicuron-consent.component.html`,
   styleUrls: ['../../styles.css'],
-  encapsulation: ViewEncapsulation.ShadowDom,
+  encapsulation: ViewEncapsulation.ShadowDom
 })
 /**
  * @deprecated Does not verify the user's ORCID identity, which the backend now
@@ -30,7 +30,7 @@ export class ApicuronConsentComponent implements OnInit {
   constructor(
     protected configService: ConfigService,
     protected orcidService: OrcidService,
-    public consentService: ApicuronConsentService,
+    public consentService: ApicuronConsentService
   ) {
     this.config$ = this.configService.config$;
   }
@@ -40,7 +40,7 @@ export class ApicuronConsentComponent implements OnInit {
   ngOnInit(): void {
     console.warn(
       '[apicuron-consent] <ac-apicuron-consent> is deprecated and will be removed: ' +
-        "it does not verify the user's ORCID identity. Use <ac-consent-gather> instead.",
+        "it does not verify the user's ORCID identity. Use <ac-consent-gather> instead."
     );
   }
 

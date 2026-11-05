@@ -11,17 +11,17 @@ export {
   type ConfigInput,
   type ComponentConf,
   ConfigService,
-  CMP_DEFAULT_API_URL,
+  CMP_DEFAULT_API_URL
 } from './lib/services/config.service';
 export {
   ConsentClientService,
   type ClauseDto,
   type ClauseResponseDto,
-  type UserDecidedOnClauseDto,
+  type UserDecidedOnClauseDto
 } from './lib/services/consent-client.service';
 export {
   OrcidAuthService,
   type OrcidUser,
-  type OrcidOauthConfig,
+  type OrcidOauthConfig
 } from './lib/services/orcid-auth.service';
 export { ApicuronConsentService } from './lib/apicuron-consent.service';

@@ -39,7 +39,7 @@ export type ComponentConf = {
   orcidSandbox: boolean;
   darkMode: boolean;
 };
-export type FormType<T extends Record<string, any>> = {
+export type FormType<T extends object> = {
   [K in keyof T]: FormControl<T[K]>;
 };
 export type Permission = {
@@ -60,40 +60,40 @@ export class ConfigService {
   configurationForm = new FormGroup<FormType<ComponentConf>>({
     apiUrl: new FormControl<string>('', { nonNullable: true, validators: [Validators.required] }),
     orcidInputPlaceholder: new FormControl<string>('Search by ORCID ID or Name', {
-      nonNullable: true,
+      nonNullable: true
     }),
     tosUrl: new FormControl<string>('', { nonNullable: true }),
     privacyPolicyUrl: new FormControl<string>('', { nonNullable: true }),
     searchHint: new FormControl<string>(
       'You can link your Account to your ORCID ID to get credited for your contributions.',
-      { nonNullable: true },
+      { nonNullable: true }
     ),
     orcidInputLabel: new FormControl<string>('Enter your ORCID ID', {
-      nonNullable: true,
+      nonNullable: true
     }),
     permission_name: new FormControl<string>('', {
-      nonNullable: true,
+      nonNullable: true
     }),
     permission_description: new FormControl<string>('', {
-      nonNullable: true,
+      nonNullable: true
     }),
     permission_identifier: new FormControl<string>('', {
-      nonNullable: true,
+      nonNullable: true
     }),
     clause_identifier: new FormControl<string>('', {
       nonNullable: true,
-      validators: [Validators.minLength(1)],
+      validators: [Validators.minLength(1)]
     }),
     clause_name: new FormControl<string>('', {
-      nonNullable: true,
+      nonNullable: true
     }),
     clause_description: new FormControl<string>('', {
-      nonNullable: true,
+      nonNullable: true
     }),
     orcidClientId: new FormControl<string>('', { nonNullable: true }),
     orcidRedirectUri: new FormControl<string>('', { nonNullable: true }),
     orcidSandbox: new FormControl<boolean>(false, { nonNullable: true }),
-    darkMode: new FormControl<boolean>(false, { nonNullable: true }),
+    darkMode: new FormControl<boolean>(false, { nonNullable: true })
   });
 
   constructor(@Optional() @Inject(CMP_DEFAULT_API_URL) defaultApiUrl?: string | null) {
@@ -120,7 +120,7 @@ export class ConfigService {
           throw new Error(`Config key ${String(key)} does not exist in configuration`);
         }
         return config[key];
-      }),
+      })
     );
   }
 
@@ -132,13 +132,13 @@ export class ConfigService {
         clause_name: name,
         permission_name: name,
         clause_description: description,
-        permission_description: description,
+        permission_description: description
       };
       this.configurationForm.patchValue({
         clause_name: name,
         permission_name: name,
         clause_description: description,
-        permission_description: description,
+        permission_description: description
       });
       this._config$.next(updated);
     }
@@ -147,7 +147,7 @@ export class ConfigService {
   /** Merges a partial configuration into the current one (or the defaults). */
   patchConfiguration(partial: Partial<ConfigInput>): ComponentConf {
     const current: ConfigInput = this._config$.value ?? {
-      apiUrl: this.configurationForm.controls.apiUrl.value,
+      apiUrl: this.configurationForm.controls.apiUrl.value
     };
     return this.loadConfiguration({ ...current, ...partial });
   }
@@ -173,7 +173,7 @@ export class ConfigService {
       orcidClientId: config.orcidClientId ?? defaultValue.orcidClientId,
       orcidRedirectUri: config.orcidRedirectUri ?? defaultValue.orcidRedirectUri,
       orcidSandbox: config.orcidSandbox ?? defaultValue.orcidSandbox,
-      darkMode: config.darkMode ?? defaultValue.darkMode,
+      darkMode: config.darkMode ?? defaultValue.darkMode
     };
 
     this.configurationForm.setValue(merged);

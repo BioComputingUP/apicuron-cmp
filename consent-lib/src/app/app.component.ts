@@ -14,12 +14,12 @@ import { GatherExampleComponent } from './examples/gather-example.component';
     ReactiveFormsModule,
     ApicuronConsentModule,
     BaseExampleComponent,
-    GatherExampleComponent,
+    GatherExampleComponent
   ],
   encapsulation: ViewEncapsulation.None,
   providers: [],
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.css'],
+  styleUrls: ['./app.component.css']
 })
 export class AppComponent {
   title = 'consent-widget';

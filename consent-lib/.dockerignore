@@ -1,0 +1,7 @@
+node_modules
+dist
+.angular
+coverage
+out-tsc
+packages/apicuron-consent-wc/widget.js
+packages/apicuron-consent-wc/manifest.json

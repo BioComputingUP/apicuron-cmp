@@ -8,7 +8,7 @@ import { FormControl } from '@angular/forms';
   selector: 'ac-consent-checkbox',
   templateUrl: './checkbox-consent-state.component.html',
   styleUrls: [],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CheckboxConsentStateComponent {
   privacyPolicyUrl$: Observable<string>;
@@ -20,7 +20,7 @@ export class CheckboxConsentStateComponent {
   controlForm: FormControl<boolean>;
   constructor(
     protected config: ConfigService,
-    protected consentService: ApicuronConsentService,
+    protected consentService: ApicuronConsentService
   ) {
     this.controlForm = this.consentService.consentGiven$;
     this.privacyPolicyUrl$ = this.config.get('privacyPolicyUrl');

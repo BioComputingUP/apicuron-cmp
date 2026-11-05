@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, firstValueFrom } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { ConfigService } from './config.service';
+import { errorMessage } from '../util/error-message';
 
 export interface OrcidUser {
   orcid: string;
@@ -49,11 +50,11 @@ export class OrcidAuthService {
 
   private messageListener: ((event: MessageEvent) => void) | null = null;
   private popupRef: Window | null = null;
-  private popupCheckInterval: any = null;
+  private popupCheckInterval: ReturnType<typeof setInterval> | null = null;
 
   constructor(
     private http: HttpClient,
-    private configService: ConfigService,
+    private configService: ConfigService
   ) {
     this.restoreSession();
   }
@@ -124,9 +125,9 @@ export class OrcidAuthService {
       // protection); the callback page echoes it back with the code.
       const state = randomState();
       const authUrl = `${authorizeUrl}?client_id=${encodeURIComponent(
-        clientId,
+        clientId
       )}&response_type=code&scope=/authenticate&redirect_uri=${encodeURIComponent(
-        callbackUrl,
+        callbackUrl
       )}&state=${state}`;
 
       const code = await this.openAuthPopup(authUrl, new URL(callbackUrl).origin, state);
@@ -136,7 +137,7 @@ export class OrcidAuthService {
 
       const user: OrcidUser = {
         orcid: exchangeResult.orcid,
-        name: exchangeResult.name,
+        name: exchangeResult.name
       };
 
       this.accessTokenSubject.next(exchangeResult.access_token);
@@ -145,15 +146,10 @@ export class OrcidAuthService {
       this.authLoadingSubject.next(false);
 
       return user;
-    } catch (error: any) {
+    } catch (error) {
       this.authLoadingSubject.next(false);
       // Prefer the backend's explanation over Angular's generic HTTP error text.
-      const serverMessage = error?.error?.message;
-      const message =
-        (typeof serverMessage === 'string' && serverMessage) ||
-        error?.message ||
-        'Authentication with ORCID failed';
-      this.authErrorSubject.next(message);
+      this.authErrorSubject.next(errorMessage(error, 'Authentication with ORCID failed'));
       throw error;
     }
   }
@@ -161,7 +157,7 @@ export class OrcidAuthService {
   private openAuthPopup(
     url: string,
     expectedOrigin: string,
-    expectedState: string,
+    expectedState: string
   ): Promise<string> {
     return new Promise((resolve, reject) => {
       this.cleanupPopup();
@@ -174,7 +170,7 @@ export class OrcidAuthService {
       this.popupRef = window.open(
         url,
         'orcid_oauth_popup',
-        `width=${width},height=${height},left=${left},top=${top},status=0,toolbar=0,menubar=0`,
+        `width=${width},height=${height},left=${left},top=${top},status=0,toolbar=0,menubar=0`
       );
 
       if (!this.popupRef || this.popupRef.closed) {
@@ -227,8 +223,8 @@ export class OrcidAuthService {
     return firstValueFrom(
       this.http.post<TokenExchangeResponse>(`${apiUrl}orcid/oauth/exchange`, {
         code,
-        redirectUri,
-      }),
+        redirectUri
+      })
     );
   }
 

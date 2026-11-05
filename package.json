@@ -12,7 +12,11 @@
     "format:check": "prettier --check .",
     "lint:md": "markdownlint-cli2",
     "lint:api": "npm --prefix server/api run lint:check",
-    "lint:dashboard": "npm --prefix server/dashboard run lint:check"
+    "lint:dashboard": "npm --prefix server/dashboard run lint:check",
+    "lint:lib": "npm --prefix consent-lib run lint:check",
+    "lint": "npm run lint:md && npm run lint:api && npm run lint:dashboard && npm run lint:lib",
+    "lib:check": "docker build --target check consent-lib",
+    "lib:build": "for t in lib wc demo; do docker build --target $t --build-arg GIT_SHA=$(git rev-parse --short HEAD) --output consent-lib/dist/out/$t consent-lib || exit 1; done"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",

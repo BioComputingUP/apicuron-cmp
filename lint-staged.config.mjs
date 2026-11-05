@@ -11,5 +11,7 @@ export default {
   '*': 'prettier --write --ignore-unknown',
   'server/api/{src,libs,test}/**/*.ts': eslintIn('server/api'),
   'server/dashboard/src/**/*.{ts,html}': eslintIn('server/dashboard'),
+  // ESLint 8 runs fine on the host Node; only builds and tests need Node 16.
+  'consent-lib/{src,projects}/**/*.{ts,html}': eslintIn('consent-lib'),
   '*.md': 'markdownlint-cli2',
 };

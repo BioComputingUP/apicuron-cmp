@@ -2,30 +2,10 @@ import { Injectable } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { OrcidProfile } from './model/orcid-profile.model';
 import { ComponentConf, ConfigService } from './services/config.service';
-import {
-  combineLatest,
-  EMPTY,
-  lastValueFrom,
-  map,
-  Observable,
-  of,
-  startWith,
-  switchMap,
-  take,
-  tap,
-} from 'rxjs';
+import { combineLatest, lastValueFrom, Observable, of, switchMap, take, tap } from 'rxjs';
 import { ConsentClientService, UserConsentState } from './services/consent-client.service';
 import { OrcidService } from './services/orcid.service';
 import { isValidOrcid } from './util/orcid-checksum';
-
-type ConsentPayload = {
-  orcidId: string;
-  permission: {
-    name: string;
-    description: string;
-    identifier: string;
-  };
-};
 
 export type ConsentValue = {
   orcidId: string;
@@ -39,7 +19,7 @@ export class ApicuronConsentService {
   constructor(
     protected consentClient: ConsentClientService,
     protected orcidService: OrcidService,
-    protected config: ConfigService,
+    protected config: ConfigService
   ) {
     this.config$ = this.config.config$;
   }
@@ -74,7 +54,7 @@ export class ApicuronConsentService {
         tap(([fetchedProfile, consentState]: [OrcidProfile, UserConsentState]) => {
           this.selectedProfile$.setValue(fetchedProfile);
           this.setConsentGiven(consentState.hasPermission);
-        }),
+        })
       )
       .subscribe();
   }
@@ -94,11 +74,11 @@ export class ApicuronConsentService {
         const reqObs$ = this.consentClient.grantConsent(selectedProfile.orcid_id, {
           name: conf.permission_name,
           description: conf.permission_description,
-          identifier: conf.permission_identifier,
+          identifier: conf.permission_identifier
         });
         return reqObs$;
       }),
-      take(1),
+      take(1)
     );
     return lastValueFrom(obs$);
   }

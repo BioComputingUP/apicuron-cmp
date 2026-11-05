@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ApicuronConsentModule, ApicuronConsentService, ConfigInput } from 'apicuron-consent';
-import { filter, map, ReplaySubject } from 'rxjs';
+import { map, ReplaySubject } from 'rxjs';
 
 const ExampleConfig: ConfigInput = {
   apiUrl: 'http://localhost:3000/',
@@ -13,7 +13,7 @@ const ExampleConfig: ConfigInput = {
   searchHint: 'You can link your Account to your ORCID ID to get credited for your contributions.',
   permission_name: 'Example Permission',
   permission_description: 'This is an example permission description.',
-  permission_identifier: 'example_permission_001',
+  permission_identifier: 'example_permission_001'
 };
 @Component({
   standalone: true,
@@ -88,18 +88,18 @@ const ExampleConfig: ConfigInput = {
         ></apicuron-consent>
       </div>
     </div>
-  </div>`,
+  </div>`
 })
-export class BaseExampleComponent implements AfterViewInit {
+export class BaseExampleComponent {
   constructor(protected consentService: ApicuronConsentService) {}
-  submitting: boolean = false;
+  submitting = false;
   async submitConsent() {
     this.submitting = true;
     await this.consentService.submitConsent();
     this.submitting = false;
   }
   exampleConfig = ExampleConfig;
-  isDisabled: boolean = false;
+  isDisabled = false;
   orcidId$ = new ReplaySubject<string>(1);
   setOrcidId(value: string) {
     this.orcidId$.next(value);
@@ -108,9 +108,7 @@ export class BaseExampleComponent implements AfterViewInit {
   consentValue$ = this.orcidId$.pipe(
     map((orcidId) => ({
       orcidId,
-      consent: true,
-    })),
+      consent: true
+    }))
   );
-
-  ngAfterViewInit(): void {}
 }

@@ -4,7 +4,7 @@ import {
   ApicuronConsentModule,
   ApicuronConsentComponent,
   OrcidConsentGatherComponent,
-  ApicuronConsentService,
+  ApicuronConsentService
 } from '../../apicuron-consent/src/public-api';
 import { createCustomElement } from '@angular/elements';
 import { CommonModule } from '@angular/common';
@@ -17,7 +17,7 @@ declare global {
 }
 
 @NgModule({
-  imports: [BrowserModule, CommonModule, ApicuronConsentModule],
+  imports: [BrowserModule, CommonModule, ApicuronConsentModule]
 })
 export class AppModule implements DoBootstrap {
   ngDoBootstrap(appRef: ApplicationRef): void {
@@ -26,8 +26,8 @@ export class AppModule implements DoBootstrap {
       customElements.define(
         WIDGET_SELECTOR,
         createCustomElement(ApicuronConsentComponent, {
-          injector: appRef.injector,
-        }),
+          injector: appRef.injector
+        })
       );
     }
 
@@ -35,8 +35,8 @@ export class AppModule implements DoBootstrap {
       customElements.define(
         GATHER_WIDGET_SELECTOR,
         createCustomElement(OrcidConsentGatherComponent, {
-          injector: appRef.injector,
-        }),
+          injector: appRef.injector
+        })
       );
     }
 

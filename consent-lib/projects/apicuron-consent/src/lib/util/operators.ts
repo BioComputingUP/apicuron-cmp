@@ -7,22 +7,22 @@ export interface LoadingState<T = unknown> {
   data?: T;
 }
 
-export function switchMapWithLoading<T>(
-  observableFunction: (value: any) => Observable<T>,
-): OperatorFunction<any, LoadingState<T>> {
-  return (source: Observable<any>): Observable<LoadingState<T>> =>
+export function switchMapWithLoading<S, T>(
+  observableFunction: (value: S) => Observable<T>
+): OperatorFunction<S, LoadingState<T>> {
+  return (source: Observable<S>): Observable<LoadingState<T>> =>
     source.pipe(
       switchMap((value) =>
         observableFunction(value).pipe(
           map((data) => ({ data, loading: false })),
           catchError((error) => of({ error, loading: false })),
-          startWith({ error: null, loading: true }),
-        ),
+          startWith({ error: null, loading: true })
+        )
       ),
       scan((state: LoadingState<T>, change: LoadingState<T>) => ({
         ...state,
-        ...change,
-      })),
+        ...change
+      }))
     );
 }
 
@@ -30,6 +30,6 @@ export function skipWhileTrue<T>(control$: Observable<boolean>): OperatorFunctio
   return (source$: Observable<T>): Observable<T> =>
     combineLatest([source$, control$]).pipe(
       filter(([_, condition]) => !condition),
-      map(([value, _]) => value),
+      map(([value, _]) => value)
     );
 }

@@ -8,7 +8,7 @@ import {
   filter,
   map,
   Observable,
-  tap,
+  tap
 } from 'rxjs';
 import { LoadingState, skipWhileTrue, switchMapWithLoading } from '../../util/operators';
 import { OrcidProfile } from '../../model/orcid-profile.model';
@@ -70,13 +70,13 @@ export class OrcidInputSearchService {
     return source.pipe(
       debounceTime(250),
       distinctUntilChanged(),
-      filter((val, idx) => val.length > 3),
+      filter((val) => val.length > 3),
       switchMapWithLoading((query: string) => this.findOrSearch(query)),
-      tap((state) => {
+      tap(() => {
         if (this.searchingMode$.getValue() !== 'searching') {
           this.openSearch();
         }
-      }),
+      })
     );
   }
 }

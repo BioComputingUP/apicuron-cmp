@@ -1,11 +1,5 @@
-import { AfterViewInit, Component, ViewChild } from '@angular/core';
-import {
-  ApicuronConsentComponent,
-  ApicuronConsentModule,
-  ApicuronConsentService,
-  ConfigInput,
-  provideAConsentConfig,
-} from 'apicuron-consent';
+import { Component } from '@angular/core';
+import { ApicuronConsentModule, ConfigInput, provideAConsentConfig } from 'apicuron-consent';
 
 const ExampleConfig: ConfigInput = {
   apiUrl: 'http://localhost:3000/',
@@ -16,7 +10,7 @@ const ExampleConfig: ConfigInput = {
   searchHint: 'You can link your Account to your ORCID ID to get credited for your contributions.',
   permission_name: 'Example Permission',
   permission_description: 'This is an example permission description.',
-  permission_identifier: 'example_permission_001',
+  permission_identifier: 'example_permission_001'
 };
 @Component({
   standalone: true,
@@ -56,13 +50,9 @@ const ExampleConfig: ConfigInput = {
       </div>
     </div>
   `,
-  styleUrls: [],
+  styleUrls: []
 })
-export class SubmitDataExampleComponent implements AfterViewInit {
-  constructor() {}
-
-  ngAfterViewInit(): void {}
-
+export class SubmitDataExampleComponent {
   testSubmit() {
     // if (this.consentService) {
     // }

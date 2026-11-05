@@ -13,7 +13,7 @@ describe('OrcidAuthService', () => {
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [OrcidAuthService, ConfigService],
+      providers: [OrcidAuthService, ConfigService]
     });
 
     service = TestBed.inject(OrcidAuthService);
@@ -22,7 +22,7 @@ describe('OrcidAuthService', () => {
 
     configService.loadConfiguration({
       apiUrl: 'http://localhost:3000/',
-      clause_identifier: 'test-clause',
+      clause_identifier: 'test-clause'
     });
   });
 
@@ -42,7 +42,7 @@ describe('OrcidAuthService', () => {
       clientId: 'APP-12345',
       isSandbox: true,
       authorizeUrl: 'https://sandbox.orcid.org/oauth/authorize',
-      callbackUrl: 'http://localhost:3000/orcid/oauth/callback',
+      callbackUrl: 'http://localhost:3000/orcid/oauth/callback'
     };
 
     service.fetchOauthConfig().subscribe((config) => {
@@ -59,7 +59,7 @@ describe('OrcidAuthService', () => {
     (service as any).accessTokenSubject.next('jwt-token-123');
     (service as any).currentUserSubject.next({
       orcid: '0000-0002-1825-0097',
-      name: 'Sofia Hernandez',
+      name: 'Sofia Hernandez'
     });
 
     expect(service.currentUser).not.toBeNull();
@@ -88,7 +88,7 @@ describe('OrcidAuthService', () => {
       deliver({
         data: { type: 'ORCID_AUTH_CODE', code: 'c0de', state: 'abc' },
         origin,
-        source: popup as any,
+        source: popup as any
       });
       await expectAsync(promise).toBeResolvedTo('c0de');
     });
@@ -98,22 +98,22 @@ describe('OrcidAuthService', () => {
       deliver({
         data: { type: 'ORCID_AUTH_CODE', code: 'evil', state: 'other' },
         origin,
-        source: popup as any,
+        source: popup as any
       });
       deliver({
         data: { type: 'ORCID_AUTH_CODE', code: 'evil', state: 'abc' },
         origin: 'https://evil.example',
-        source: popup as any,
+        source: popup as any
       });
       deliver({
         data: { type: 'ORCID_AUTH_CODE', code: 'evil', state: 'abc' },
         origin,
-        source: window,
+        source: window
       });
       deliver({
         data: { type: 'ORCID_AUTH_CODE', code: 'good', state: 'abc' },
         origin,
-        source: popup as any,
+        source: popup as any
       });
       await expectAsync(promise).toBeResolvedTo('good');
     });
@@ -123,7 +123,7 @@ describe('OrcidAuthService', () => {
       deliver({
         data: { type: 'ORCID_AUTH_CODE', error: 'access_denied', state: 'abc' },
         origin,
-        source: popup as any,
+        source: popup as any
       });
       await expectAsync(promise).toBeRejectedWithError(/access_denied/);
     });

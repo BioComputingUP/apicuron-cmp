@@ -13,7 +13,7 @@ import { AConsentProviders } from './apicuron-consent.component';
     OrcidInputComponent,
     CheckboxConsentStateComponent,
     ApicuronConsentComponent,
-    OrcidConsentGatherComponent,
+    OrcidConsentGatherComponent
   ],
   imports: [CommonModule, ReactiveFormsModule, FormsModule, HttpClientModule],
   providers: [...AConsentProviders],
@@ -21,7 +21,7 @@ import { AConsentProviders } from './apicuron-consent.component';
     ApicuronConsentComponent,
     OrcidConsentGatherComponent,
     OrcidInputComponent,
-    CheckboxConsentStateComponent,
-  ],
+    CheckboxConsentStateComponent
+  ]
 })
 export class ApicuronConsentModule {}

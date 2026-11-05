@@ -4,14 +4,14 @@ import 'zone.js/testing';
 import { getTestBed } from '@angular/core/testing';
 import {
   BrowserDynamicTestingModule,
-  platformBrowserDynamicTesting,
+  platformBrowserDynamicTesting
 } from '@angular/platform-browser-dynamic/testing';
 
 declare const require: {
   context(
     path: string,
     deep?: boolean,
-    filter?: RegExp,
+    filter?: RegExp
   ): {
     <T>(id: string): T;
     keys(): string[];

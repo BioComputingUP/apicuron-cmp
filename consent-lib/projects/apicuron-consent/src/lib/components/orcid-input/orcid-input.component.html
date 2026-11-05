@@ -56,7 +56,7 @@
         *ngIf="userSelected$ | async as userSelected"
         [ngClass]="{
           block: (searchMode$ | async) === 'selected',
-          hidden: (searchMode$ | async) !== 'selected',
+          hidden: (searchMode$ | async) !== 'selected'
         }"
         class="bg-white py-2.5 sm:py-3 flex flex-row items-center pr-1 sm:pr-2 grow"
       >
@@ -72,18 +72,20 @@
         name="orcid-id-input"
         type="text"
         role="combobox"
+        aria-autocomplete="list"
+        [attr.aria-controls]="listboxId"
+        [attr.aria-expanded]="(searchMode$ | async) === 'searching'"
         (input)="onInput($event)"
-        aria-expanded="false"
         [ngModel]="searchText"
         (ngModelChange)="searchText = $event; onInput($event)"
         #searchInput
         (keyup)="keyPress($event)"
         autocomplete="false"
-        [disabled]="(disabled$ | async) == true"
+        [disabled]="(disabled$ | async) === true"
         [placeholder]="placeholder$ | async"
         [ngClass]="{
-          block: (searchMode$ | async) != 'selected',
-          hidden: (searchMode$ | async) === 'selected',
+          block: (searchMode$ | async) !== 'selected',
+          hidden: (searchMode$ | async) === 'selected'
         }"
       />
       <div
@@ -93,7 +95,7 @@
         role="button"
       >
         <!-- Search icon, displayed when the idle, starts search -->
-        <button [ngClass]="{ hidden: (searchMode$ | async) != 'idle' }" (click)="openSearch()">
+        <button [ngClass]="{ hidden: (searchMode$ | async) !== 'idle' }" (click)="openSearch()">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
@@ -111,7 +113,7 @@
         </button>
         <!-- Cross icon, displayed when not idle (searching or selected) -->
         <button
-          [ngClass]="{ hidden: (searchMode$ | async) == 'idle' }"
+          [ngClass]="{ hidden: (searchMode$ | async) === 'idle' }"
           (click)="closeAndResetSearch()"
         >
           <svg
@@ -131,14 +133,15 @@
   <div
     class="absolute z-50 w-full max-h-72 p-1 bg-white border border-gray-200 rounded-lg overflow-hidden overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-gray-100 [&::-webkit-scrollbar-thumb]:bg-gray-300 flex-col"
     role="listbox"
+    [id]="listboxId"
     [ngClass]="{
-      hidden: (searchMode$ | async) != 'searching',
-      'flex min-h-12': (searchMode$ | async) === 'searching',
+      hidden: (searchMode$ | async) !== 'searching',
+      'flex min-h-12': (searchMode$ | async) === 'searching'
     }"
   >
     <ng-container *ngIf="suggestions$ | async as suggestions">
       <!-- Have suggestions -->
-      <ng-container *ngIf="suggestions.loading == true">
+      <ng-container *ngIf="suggestions.loading === true">
         <div class="w-full text-sm">
           <div class="flex justify-center items-center w-full py-1">
             <div
@@ -154,8 +157,11 @@
             *ngFor="let profileSuggestion of suggestions.data"
             class="cursor-pointer py-2 px-2 sm:px-4 w-full text-sm text-gray-800 hover:bg-gray-100 rounded-lg focus:outline-hidden focus:bg-gray-100 flex flex-row items-center"
             role="option"
+            aria-selected="false"
             tabindex="0"
             (click)="selectProfile(profileSuggestion)"
+            (keydown.enter)="selectProfile(profileSuggestion)"
+            (keydown.space)="$event.preventDefault(); selectProfile(profileSuggestion)"
           >
             <ng-container
               *ngTemplateOutlet="

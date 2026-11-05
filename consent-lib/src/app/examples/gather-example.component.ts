@@ -92,7 +92,7 @@ import { ApicuronConsentModule, ConfigInput, ConsentDecisionEvent } from 'apicur
                 [ngClass]="{
                   'text-green-400': log.type === 'GRANT',
                   'text-rose-400': log.type === 'REVOKE',
-                  'text-yellow-400': log.type === 'CHANGE',
+                  'text-yellow-400': log.type === 'CHANGE'
                 }"
               >
                 {{ log.type }}:
@@ -103,7 +103,7 @@ import { ApicuronConsentModule, ConfigInput, ConsentDecisionEvent } from 'apicur
         </div>
       </div>
     </div>
-  `,
+  `
 })
 export class GatherExampleComponent {
   clauseIdentifier = 'accept-email-share';
@@ -117,7 +117,7 @@ export class GatherExampleComponent {
     clause_identifier: this.clauseIdentifier,
     tosUrl: 'https://www.ebi.ac.uk/about/terms-of-use/',
     privacyPolicyUrl: 'https://apicuron.org/docs/developer-guide/privacy',
-    darkMode: this.isDarkMode,
+    darkMode: this.isDarkMode
   };
 
   updateConfig(): void {
@@ -126,7 +126,7 @@ export class GatherExampleComponent {
       clause_identifier: this.clauseIdentifier,
       tosUrl: 'https://www.ebi.ac.uk/about/terms-of-use/',
       privacyPolicyUrl: 'https://apicuron.org/docs/developer-guide/privacy',
-      darkMode: this.isDarkMode,
+      darkMode: this.isDarkMode
     };
   }
 
@@ -134,7 +134,7 @@ export class GatherExampleComponent {
     this.eventLogs.push({
       time: new Date().toLocaleTimeString(),
       type: event.status == 'granted' ? 'GRANT' : 'REVOKE',
-      detail: `Decision changed: status=${event.status} (ORCID: ${event.orcid})`,
+      detail: `Decision changed: status=${event.status} (ORCID: ${event.orcid})`
     });
   }
 }

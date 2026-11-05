@@ -11,7 +11,7 @@ describe('ApicuronConsentService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [ApicuronConsentService, ConsentClientService, OrcidService, ConfigService],
+      providers: [ApicuronConsentService, ConsentClientService, OrcidService, ConfigService]
     });
     service = TestBed.inject(ApicuronConsentService);
   });

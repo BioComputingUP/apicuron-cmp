@@ -13,7 +13,7 @@ export function isValidOrcid(orcid_id: string): boolean {
   //   Split the digits from the last checksum digit
   const [digits, checksum]: [number[], string] = [
     orcid_digits.slice(0, -1).map((x) => parseInt(x)),
-    orcid_digits.slice(-1)[0],
+    orcid_digits.slice(-1)[0]
   ];
   //   Convert checksum to number (X is 10)
   const checksumNumber: number = checksum === 'X' ? 10 : parseInt(checksum);

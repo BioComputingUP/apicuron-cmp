@@ -6,8 +6,8 @@ describe('ConfigService', () => {
     TestBed.configureTestingModule({
       providers: [
         ConfigService,
-        { provide: CMP_DEFAULT_API_URL, useValue: 'https://cmp.example.org/' },
-      ],
+        { provide: CMP_DEFAULT_API_URL, useValue: 'https://cmp.example.org/' }
+      ]
     });
     const service = TestBed.inject(ConfigService);
     const conf = service.patchConfiguration({ clause_identifier: 'share' });
@@ -19,8 +19,8 @@ describe('ConfigService', () => {
     TestBed.configureTestingModule({
       providers: [
         ConfigService,
-        { provide: CMP_DEFAULT_API_URL, useValue: 'https://cmp.example.org/' },
-      ],
+        { provide: CMP_DEFAULT_API_URL, useValue: 'https://cmp.example.org/' }
+      ]
     });
     const service = TestBed.inject(ConfigService);
     service.patchConfiguration({ clause_identifier: 'share' });

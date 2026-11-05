@@ -305,7 +305,7 @@
               'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800':
                 actionFeedback.type === 'success',
               'bg-red-50 text-red-800 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-800':
-                actionFeedback.type === 'error',
+                actionFeedback.type === 'error'
             }"
           >
             {{ actionFeedback.message }}
@@ -322,7 +322,7 @@
               [ngClass]="{
                 'bg-indigo-600 hover:bg-indigo-700 text-white': status !== 'granted',
                 'bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed':
-                  status === 'granted' || submitting || (disabled$ | async) === true,
+                  status === 'granted' || submitting || (disabled$ | async) === true
               }"
             >
               <svg
@@ -356,7 +356,7 @@
                 'border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-400 dark:hover:bg-rose-950/30':
                   status === 'granted',
                 'border-gray-200 dark:border-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed':
-                  status !== 'granted' || submitting || (disabled$ | async) === true,
+                  status !== 'granted' || submitting || (disabled$ | async) === true
               }"
             >
               <svg
