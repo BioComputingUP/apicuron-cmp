@@ -7,10 +7,9 @@ import { CreateAdminQuestionSet } from './commands/create-admin/create-admin.que
 import { CreateAdminCommand } from './commands/create-admin/create-admin';
 
 async function bootstrap() {
-  await CommandFactory.run(
-    AppModule.withProviders([CreateAdminQuestionSet, CreateAdminCommand]),
-    { logger: new Logger('AppCli') },
-  );
+  await CommandFactory.run(AppModule.withProviders([CreateAdminQuestionSet, CreateAdminCommand]), {
+    logger: new Logger('AppCli'),
+  });
 }
 
 bootstrap().catch((error: unknown) => {

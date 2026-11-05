@@ -53,23 +53,20 @@ export type Permission = {
  * The web component bundle provides the origin of its own <script src>, so a
  * widget served by the CMP backend talks to that backend automatically.
  */
-export const CMP_DEFAULT_API_URL = new InjectionToken<string>(
-  'CMP_DEFAULT_API_URL'
-);
+export const CMP_DEFAULT_API_URL = new InjectionToken<string>('CMP_DEFAULT_API_URL');
 
 @Injectable()
 export class ConfigService {
   configurationForm = new FormGroup<FormType<ComponentConf>>({
     apiUrl: new FormControl<string>('', { nonNullable: true, validators: [Validators.required] }),
-    orcidInputPlaceholder: new FormControl<string>(
-      'Search by ORCID ID or Name',
-      { nonNullable: true }
-    ),
+    orcidInputPlaceholder: new FormControl<string>('Search by ORCID ID or Name', {
+      nonNullable: true,
+    }),
     tosUrl: new FormControl<string>('', { nonNullable: true }),
     privacyPolicyUrl: new FormControl<string>('', { nonNullable: true }),
     searchHint: new FormControl<string>(
       'You can link your Account to your ORCID ID to get credited for your contributions.',
-      { nonNullable: true }
+      { nonNullable: true },
     ),
     orcidInputLabel: new FormControl<string>('Enter your ORCID ID', {
       nonNullable: true,
@@ -99,9 +96,7 @@ export class ConfigService {
     darkMode: new FormControl<boolean>(false, { nonNullable: true }),
   });
 
-  constructor(
-    @Optional() @Inject(CMP_DEFAULT_API_URL) defaultApiUrl?: string | null
-  ) {
+  constructor(@Optional() @Inject(CMP_DEFAULT_API_URL) defaultApiUrl?: string | null) {
     if (defaultApiUrl) {
       this.configurationForm.controls.apiUrl.setValue(defaultApiUrl);
     }
@@ -125,7 +120,7 @@ export class ConfigService {
           throw new Error(`Config key ${String(key)} does not exist in configuration`);
         }
         return config[key];
-      })
+      }),
     );
   }
 

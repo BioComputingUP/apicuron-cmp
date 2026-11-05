@@ -85,22 +85,46 @@ describe('OrcidAuthService', () => {
 
     it('resolves with the code from our popup, origin and state', async () => {
       const { promise, deliver } = open();
-      deliver({ data: { type: 'ORCID_AUTH_CODE', code: 'c0de', state: 'abc' }, origin, source: popup as any });
+      deliver({
+        data: { type: 'ORCID_AUTH_CODE', code: 'c0de', state: 'abc' },
+        origin,
+        source: popup as any,
+      });
       await expectAsync(promise).toBeResolvedTo('c0de');
     });
 
     it('ignores messages with a wrong state, origin or source', async () => {
       const { promise, deliver } = open();
-      deliver({ data: { type: 'ORCID_AUTH_CODE', code: 'evil', state: 'other' }, origin, source: popup as any });
-      deliver({ data: { type: 'ORCID_AUTH_CODE', code: 'evil', state: 'abc' }, origin: 'https://evil.example', source: popup as any });
-      deliver({ data: { type: 'ORCID_AUTH_CODE', code: 'evil', state: 'abc' }, origin, source: window });
-      deliver({ data: { type: 'ORCID_AUTH_CODE', code: 'good', state: 'abc' }, origin, source: popup as any });
+      deliver({
+        data: { type: 'ORCID_AUTH_CODE', code: 'evil', state: 'other' },
+        origin,
+        source: popup as any,
+      });
+      deliver({
+        data: { type: 'ORCID_AUTH_CODE', code: 'evil', state: 'abc' },
+        origin: 'https://evil.example',
+        source: popup as any,
+      });
+      deliver({
+        data: { type: 'ORCID_AUTH_CODE', code: 'evil', state: 'abc' },
+        origin,
+        source: window,
+      });
+      deliver({
+        data: { type: 'ORCID_AUTH_CODE', code: 'good', state: 'abc' },
+        origin,
+        source: popup as any,
+      });
       await expectAsync(promise).toBeResolvedTo('good');
     });
 
     it('rejects when ORCID reports an error', async () => {
       const { promise, deliver } = open();
-      deliver({ data: { type: 'ORCID_AUTH_CODE', error: 'access_denied', state: 'abc' }, origin, source: popup as any });
+      deliver({
+        data: { type: 'ORCID_AUTH_CODE', error: 'access_denied', state: 'abc' },
+        origin,
+        source: popup as any,
+      });
       await expectAsync(promise).toBeRejectedWithError(/access_denied/);
     });
   });

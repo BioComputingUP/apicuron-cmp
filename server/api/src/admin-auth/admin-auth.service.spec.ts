@@ -57,9 +57,7 @@ describe('AdminAuthService', () => {
   describe('setup', () => {
     it('should throw ConflictException if admin exists', async () => {
       dbMock.limit.mockResolvedValueOnce([{ id: 1 }]);
-      await expect(service.setup('admin', 'password')).rejects.toThrow(
-        ConflictException,
-      );
+      await expect(service.setup('admin', 'password')).rejects.toThrow(ConflictException);
     });
 
     it('should hash password and create admin', async () => {
@@ -77,27 +75,19 @@ describe('AdminAuthService', () => {
   describe('login', () => {
     it('should throw UnauthorizedException if admin not found', async () => {
       dbMock.limit.mockResolvedValueOnce([]);
-      await expect(service.login('admin', 'password')).rejects.toThrow(
-        UnauthorizedException,
-      );
+      await expect(service.login('admin', 'password')).rejects.toThrow(UnauthorizedException);
     });
 
     it('should throw UnauthorizedException if password incorrect', async () => {
-      dbMock.limit.mockResolvedValueOnce([
-        { id: 1, username: 'admin', password: 'hashed' },
-      ]);
+      dbMock.limit.mockResolvedValueOnce([{ id: 1, username: 'admin', password: 'hashed' }]);
       (bcrypt.compare as jest.Mock).mockResolvedValueOnce(false as never);
 
-      await expect(service.login('admin', 'wrong')).rejects.toThrow(
-        UnauthorizedException,
-      );
+      await expect(service.login('admin', 'wrong')).rejects.toThrow(UnauthorizedException);
       expect(bcrypt.compare).toHaveBeenCalledWith('wrong', 'hashed');
     });
 
     it('should return token if credentials are valid', async () => {
-      dbMock.limit.mockResolvedValueOnce([
-        { id: 1, username: 'admin', password: 'hashed' },
-      ]);
+      dbMock.limit.mockResolvedValueOnce([{ id: 1, username: 'admin', password: 'hashed' }]);
       (bcrypt.compare as jest.Mock).mockResolvedValueOnce(true as never);
       authServiceMock.generateToken.mockResolvedValueOnce('token');
 

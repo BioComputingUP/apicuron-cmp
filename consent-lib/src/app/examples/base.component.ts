@@ -1,11 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import {
-  ApicuronConsentModule,
-  ApicuronConsentService,
-  ConfigInput,
-} from 'apicuron-consent';
+import { ApicuronConsentModule, ApicuronConsentService, ConfigInput } from 'apicuron-consent';
 import { filter, map, ReplaySubject } from 'rxjs';
 
 const ExampleConfig: ConfigInput = {
@@ -14,20 +10,14 @@ const ExampleConfig: ConfigInput = {
     'https://raw.githubusercontent.com/intact-portal/intact-portal-documentation/master/assets/IntAct-and-Complex-Portal-websites-privacy-notice.pdf',
   tosUrl: 'https://www.ebi.ac.uk/about/terms-of-use/',
   orcidInputLabel: 'Enter your ORCID ID',
-  searchHint:
-    'You can link your Account to your ORCID ID to get credited for your contributions.',
+  searchHint: 'You can link your Account to your ORCID ID to get credited for your contributions.',
   permission_name: 'Example Permission',
   permission_description: 'This is an example permission description.',
   permission_identifier: 'example_permission_001',
 };
 @Component({
   standalone: true,
-  imports: [
-    ApicuronConsentModule,
-    CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-  ],
+  imports: [ApicuronConsentModule, CommonModule, FormsModule, ReactiveFormsModule],
   providers: [],
   styles: [],
   selector: 'app-example-base',
@@ -38,9 +28,7 @@ const ExampleConfig: ConfigInput = {
           <i class="fas fa-cube text-primary dark:text-primary-content"></i>
           Orcid Input Component
         </h2>
-        <div class="badge badge-primary dark:badge-outline">
-          Search & Select
-        </div>
+        <div class="badge badge-primary dark:badge-outline">Search & Select</div>
       </div>
 
       <div class="flex flex-wrap items-center gap-4 mb-4">
@@ -56,12 +44,7 @@ const ExampleConfig: ConfigInput = {
 
         <form class="flex flex-row gap-2">
           <label for="input-orcid-id">Default ORCID ID</label>
-          <input
-            type="text"
-            name="orcid-id"
-            id="input-orcid-id"
-            #orcidIdInput
-          />
+          <input type="text" name="orcid-id" id="input-orcid-id" #orcidIdInput />
           <input
             type="submit"
             value="Update"
@@ -126,7 +109,7 @@ export class BaseExampleComponent implements AfterViewInit {
     map((orcidId) => ({
       orcidId,
       consent: true,
-    }))
+    })),
   );
 
   ngAfterViewInit(): void {}

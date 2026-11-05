@@ -14,7 +14,10 @@ import { CommonModule } from '@angular/common';
 export class InitialSetupPageComponent {
   @ViewChild('setupForm') setupForm!: NgForm;
 
-  constructor(private authService: AuthService, private router: Router) {}
+  constructor(
+    private authService: AuthService,
+    private router: Router,
+  ) {}
 
   get passwordsMismatch(): boolean {
     if (!this.setupForm?.value) return false;
@@ -34,7 +37,7 @@ export class InitialSetupPageComponent {
         alert('Setup successful! Please log in.');
         this.router.navigate(['/login']);
       },
-      error: () => alert('Setup failed')
+      error: () => alert('Setup failed'),
     });
   }
 }

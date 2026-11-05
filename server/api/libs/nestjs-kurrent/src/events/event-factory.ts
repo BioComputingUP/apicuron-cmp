@@ -7,16 +7,9 @@ export interface EventDefinition<
   Metadata extends JSONType = JSONType,
 > {
   type: Type;
-  create: (
-    data: Data,
-    metadata?: Metadata,
-  ) => DomainEvent<Type, Data, Metadata>;
-  is: (
-    event: DomainEvent | RecordedEvent,
-  ) => event is DomainEvent<Type, Data, Metadata>;
-  isRecorded: (
-    event: DomainEvent | RecordedEvent,
-  ) => event is RecordedEvent<Type, Data, Metadata>;
+  create: (data: Data, metadata?: Metadata) => DomainEvent<Type, Data, Metadata>;
+  is: (event: DomainEvent | RecordedEvent) => event is DomainEvent<Type, Data, Metadata>;
+  isRecorded: (event: DomainEvent | RecordedEvent) => event is RecordedEvent<Type, Data, Metadata>;
 }
 
 /**
@@ -29,17 +22,13 @@ export function defineEvent<
 >(type: Type): EventDefinition<Type, Data, Metadata> {
   return {
     type,
-    create: (
-      data: Data,
-      metadata?: Metadata,
-    ): DomainEvent<Type, Data, Metadata> => ({
+    create: (data: Data, metadata?: Metadata): DomainEvent<Type, Data, Metadata> => ({
       type,
       data,
       metadata,
     }),
-    is: (
-      event: DomainEvent | RecordedEvent,
-    ): event is DomainEvent<Type, Data, Metadata> => event.type === type,
+    is: (event: DomainEvent | RecordedEvent): event is DomainEvent<Type, Data, Metadata> =>
+      event.type === type,
     isRecorded: (
       event: DomainEvent | RecordedEvent,
     ): event is RecordedEvent<Type, Data, Metadata> =>

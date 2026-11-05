@@ -28,9 +28,7 @@ async function bootstrap() {
 
   const origins = getAllowedOrigins(app.get(ConfigService));
   if (origins === '*') {
-    logger.warn(
-      'CORS_ORIGINS is not set: any origin may call the API. Set it in production.',
-    );
+    logger.warn('CORS_ORIGINS is not set: any origin may call the API. Set it in production.');
   }
 
   const port = process.env.PORT ?? 3000;

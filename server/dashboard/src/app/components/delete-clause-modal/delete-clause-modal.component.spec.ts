@@ -12,20 +12,20 @@ describe('DeleteClauseModalComponent', () => {
     identifier: 'slug',
     name: 'Name',
     description: 'Desc',
-    isDeleted: false
+    isDeleted: false,
   };
 
   beforeEach(async () => {
     dialogRefMock = {
-      close: vi.fn()
+      close: vi.fn(),
     };
 
     await TestBed.configureTestingModule({
       imports: [DeleteClauseModalComponent],
       providers: [
         { provide: DialogRef, useValue: dialogRefMock },
-        { provide: DIALOG_DATA, useValue: mockClause }
-      ]
+        { provide: DIALOG_DATA, useValue: mockClause },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DeleteClauseModalComponent);

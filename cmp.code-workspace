@@ -1,36 +1,36 @@
 {
-    "folders": [
-        {
-            "name": "api",
-            "path": "server/api",
-            "settings": {
-                "typescript.tsdk": "./node_modules/typescript/lib"
-            }
-        },
-        {
-            "name": "consent-lib",
-            "path": "consent-lib",
-            "settings": {
-                "typescript.tsdk": "./node_modules/typescript/lib"
-            }
-        },
-        {
-            "name": "dashboard",
-            "path": "server/dashboard",
-            "settings": {
-                "typescript.tsdk": "./node_modules/typescript/lib"
-            }
-        },
-        {
-            "name": "docs",
-            "path": "docs"
-        },
-        {
-            "name": "root",
-            "path": "."
-        }
-    ],
-    "settings": {
-        "typescript.tsdk": "server/api/node_modules/typescript/lib"
-    }
+  "folders": [
+    {
+      "name": "api",
+      "path": "server/api",
+      "settings": {
+        "typescript.tsdk": "./node_modules/typescript/lib",
+      },
+    },
+    {
+      "name": "consent-lib",
+      "path": "consent-lib",
+      "settings": {
+        "typescript.tsdk": "./node_modules/typescript/lib",
+      },
+    },
+    {
+      "name": "dashboard",
+      "path": "server/dashboard",
+      "settings": {
+        "typescript.tsdk": "./node_modules/typescript/lib",
+      },
+    },
+    {
+      "name": "docs",
+      "path": "docs",
+    },
+    {
+      "name": "root",
+      "path": ".",
+    },
+  ],
+  "settings": {
+    "typescript.tsdk": "server/api/node_modules/typescript/lib",
+  },
 }

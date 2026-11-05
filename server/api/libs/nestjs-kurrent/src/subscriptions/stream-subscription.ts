@@ -11,23 +11,14 @@ import { NestjsKurrentService } from '../nestjs-kurrent.service';
 import { ICheckpointStore } from '../projections/checkpoint-store';
 import { UpcasterChain } from '../upcasting/upcaster';
 import { toRecordedEvent, RecordedEvent } from '../events/domain-event';
-import {
-  IProjection,
-  ProjectionOptions,
-} from '../projections/projection.decorator';
+import { IProjection, ProjectionOptions } from '../projections/projection.decorator';
 import { IReactor, ReactorOptions } from '../reactors/reactor.decorator';
-import type {
-  DeadLetterHandler,
-  SubscriptionManagerOptions,
-} from './subscription.options';
+import type { DeadLetterHandler, SubscriptionManagerOptions } from './subscription.options';
 
 export class KurrentStreamSubscription {
   private readonly logger: Logger;
   private readonly destroy$ = new Subject<void>();
-  private readonly pendingCheckpoints = new Map<
-    string,
-    { position: bigint; count: number }
-  >();
+  private readonly pendingCheckpoints = new Map<string, { position: bigint; count: number }>();
 
   constructor(
     private readonly streamName: string,
@@ -53,15 +44,9 @@ export class KurrentStreamSubscription {
       .pipe(
         concatMap((subscription) =>
           from(subscription).pipe(
-            concatMap(
-              async (
-                resolved: ResolvedEvent<JSONEventType | BinaryEventType>,
-              ) => {
-                await this.processResolvedEvent(
-                  resolved as ResolvedEvent<JSONEventType>,
-                );
-              },
-            ),
+            concatMap(async (resolved: ResolvedEvent<JSONEventType | BinaryEventType>) => {
+              await this.processResolvedEvent(resolved as ResolvedEvent<JSONEventType>);
+            }),
           ),
         ),
         tap({ error: (err) => this.logger.error('SUBSCRIPTION ERROR', err) }),
@@ -70,10 +55,7 @@ export class KurrentStreamSubscription {
       )
       .subscribe({
         error: (err) => {
-          this.logger.error(
-            `Fatal error in subscription to stream '${this.streamName}':`,
-            err,
-          );
+          this.logger.error(`Fatal error in subscription to stream '${this.streamName}':`, err);
         },
       });
   }
@@ -91,10 +73,7 @@ export class KurrentStreamSubscription {
     this.pendingCheckpoints.clear();
   }
 
-  private async commitCheckpoint(
-    handlerName: string,
-    position: bigint,
-  ): Promise<void> {
+  private async commitCheckpoint(handlerName: string, position: bigint): Promise<void> {
     const batchSize = this.options?.checkpointBatchSize ?? 1;
     const pending = this.pendingCheckpoints.get(handlerName) ?? {
       position,
@@ -115,14 +94,11 @@ export class KurrentStreamSubscription {
 
   private async fetchStreamEndRevision(): Promise<bigint> {
     try {
-      const lastEvents = this.kurrentService.client.readStream(
-        this.streamName,
-        {
-          direction: 'backwards',
-          maxCount: 1,
-          fromRevision: 'end',
-        },
-      );
+      const lastEvents = this.kurrentService.client.readStream(this.streamName, {
+        direction: 'backwards',
+        maxCount: 1,
+        fromRevision: 'end',
+      });
 
       const lastEvent: ResolvedEvent<EventType>[] = [];
       for await (const event of lastEvents) {
@@ -140,9 +116,7 @@ export class KurrentStreamSubscription {
 
     for (const { options, instance } of this.projections) {
       try {
-        const checkpoint = await this.checkpointStore.getCheckpoint(
-          options.name,
-        );
+        const checkpoint = await this.checkpointStore.getCheckpoint(options.name);
 
         if (typeof instance.init === 'function') {
           await instance.init({ isInitialRun: checkpoint === null });
@@ -158,10 +132,7 @@ export class KurrentStreamSubscription {
         }
       } catch (err) {
         const error = err instanceof Error ? err : new Error(String(err));
-        this.logger.error(
-          `Failed to initialize projection '${options.name}':`,
-          error,
-        );
+        this.logger.error(`Failed to initialize projection '${options.name}':`, error);
         throw error;
       }
     }
@@ -176,8 +147,7 @@ export class KurrentStreamSubscription {
     for (const { options } of this.reactors) {
       try {
         let checkpoint = await this.checkpointStore.getCheckpoint(options.name);
-        const shouldStartFromNow =
-          options.startFrom === 'now' || checkpoint === null;
+        const shouldStartFromNow = options.startFrom === 'now' || checkpoint === null;
 
         if (shouldStartFromNow) {
           checkpoint = this.streamEndRevisionAtStartup;
@@ -194,10 +164,7 @@ export class KurrentStreamSubscription {
         }
       } catch (err) {
         const error = err instanceof Error ? err : new Error(String(err));
-        this.logger.error(
-          `Failed to initialize reactor '${options.name}':`,
-          error,
-        );
+        this.logger.error(`Failed to initialize reactor '${options.name}':`, error);
         throw error;
       }
     }
@@ -218,8 +185,7 @@ export class KurrentStreamSubscription {
     if (projMinRevision === START || reactMinRevision === START) {
       fromRevision = START;
     } else {
-      fromRevision =
-        projMinRevision < reactMinRevision ? projMinRevision : reactMinRevision;
+      fromRevision = projMinRevision < reactMinRevision ? projMinRevision : reactMinRevision;
     }
 
     this.logger.log(
@@ -232,9 +198,7 @@ export class KurrentStreamSubscription {
     });
   }
 
-  private async processResolvedEvent(
-    resolved: ResolvedEvent<JSONEventType>,
-  ): Promise<void> {
+  private async processResolvedEvent(resolved: ResolvedEvent<JSONEventType>): Promise<void> {
     const rawRecorded = toRecordedEvent(resolved);
     if (!rawRecorded) {
       return;
@@ -262,9 +226,7 @@ export class KurrentStreamSubscription {
     isReplaying: boolean,
   ): Promise<void> {
     for (const { instance, options } of this.projections) {
-      const lastCheckpoint = await this.checkpointStore.getCheckpoint(
-        options.name,
-      );
+      const lastCheckpoint = await this.checkpointStore.getCheckpoint(options.name);
       if (lastCheckpoint !== null && checkpointPosition <= lastCheckpoint) {
         continue;
       }
@@ -286,11 +248,7 @@ export class KurrentStreamSubscription {
 
         if (strategy === 'dead-letter') {
           if (this.deadLetterHandler) {
-            await this.deadLetterHandler.onDeadLetter(
-              recorded,
-              error,
-              options.name,
-            );
+            await this.deadLetterHandler.onDeadLetter(recorded, error, options.name);
           }
           await this.commitCheckpoint(options.name, checkpointPosition);
         } else if (strategy === 'skip') {
@@ -308,9 +266,7 @@ export class KurrentStreamSubscription {
     isReplaying: boolean,
   ): Promise<void> {
     for (const { instance, options } of this.reactors) {
-      const lastCheckpoint = await this.checkpointStore.getCheckpoint(
-        options.name,
-      );
+      const lastCheckpoint = await this.checkpointStore.getCheckpoint(options.name);
       if (lastCheckpoint !== null && checkpointPosition <= lastCheckpoint) {
         continue;
       }
@@ -332,11 +288,7 @@ export class KurrentStreamSubscription {
 
         if (strategy === 'dead-letter') {
           if (this.deadLetterHandler) {
-            await this.deadLetterHandler.onDeadLetter(
-              recorded,
-              error,
-              options.name,
-            );
+            await this.deadLetterHandler.onDeadLetter(recorded, error, options.name);
           }
           await this.commitCheckpoint(options.name, checkpointPosition);
         } else if (strategy === 'skip') {

@@ -72,7 +72,7 @@ describe('ConsentClientService', () => {
       });
 
     const req = httpMock.expectOne(
-      'http://localhost:3000/consent/data-sharing-clause/0000-0002-1825-0097'
+      'http://localhost:3000/consent/data-sharing-clause/0000-0002-1825-0097',
     );
     expect(req.request.method).toBe('GET');
     expect(req.request.headers.get('Authorization')).toBe('Bearer orcid-token');
@@ -99,7 +99,7 @@ describe('ConsentClientService', () => {
       });
 
     const req = httpMock.expectOne(
-      'http://localhost:3000/consent/data-sharing-clause/0000-0002-1825-0097'
+      'http://localhost:3000/consent/data-sharing-clause/0000-0002-1825-0097',
     );
     expect(req.request.method).toBe('GET');
     req.flush(mockDecision);
@@ -116,7 +116,7 @@ describe('ConsentClientService', () => {
       });
 
     const req = httpMock.expectOne(
-      'http://localhost:3000/consent/data-sharing-clause/0000-0002-1825-0097'
+      'http://localhost:3000/consent/data-sharing-clause/0000-0002-1825-0097',
     );
     req.flush('Not Found', { status: 404, statusText: 'Not Found' });
   });
@@ -128,12 +128,10 @@ describe('ConsentClientService', () => {
       description: 'Desc',
     };
 
-    service
-      .grantConsent('0000-0002-1825-0097', clause, 'jwt-bearer-token')
-      .subscribe((res) => {
-        expect(res.success).toBe(true);
-        done();
-      });
+    service.grantConsent('0000-0002-1825-0097', clause, 'jwt-bearer-token').subscribe((res) => {
+      expect(res.success).toBe(true);
+      done();
+    });
 
     const req = httpMock.expectOne('http://localhost:3000/consent/grant');
     expect(req.request.method).toBe('POST');

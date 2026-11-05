@@ -1,10 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ClauseManagerController } from './clause-manager.controller';
 import { ClauseModel } from './models/clause.model';
-import {
-  DBClient,
-  DatabaseConnectionToken,
-} from '../database/database.providers';
+import { DBClient, DatabaseConnectionToken } from '../database/database.providers';
 import { InternalServerErrorException } from '@nestjs/common';
 import { GetClausesQueryDto } from './dtos/clause.dto';
 import { AuthService } from '../auth/auth.service';
@@ -107,9 +104,7 @@ describe('ClauseManagerController', () => {
     it('should throw InternalServerErrorException on error', async () => {
       mockQuery.where.mockRejectedValueOnce(new Error('DB Error'));
       const dto = new GetClausesQueryDto();
-      await expect(controller.getClauses(dto)).rejects.toThrow(
-        InternalServerErrorException,
-      );
+      await expect(controller.getClauses(dto)).rejects.toThrow(InternalServerErrorException);
     });
   });
 });

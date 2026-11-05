@@ -21,10 +21,9 @@ describe('LoginCardComponent', () => {
       imports: [LoginCardComponent, FormsModule, HttpClientTestingModule],
       providers: [
         { provide: AuthService, useValue: authServiceMock },
-        { provide: Router, useValue: routerMock }
-      ]
-    })
-    .compileComponents();
+        { provide: Router, useValue: routerMock },
+      ],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(LoginCardComponent);
     component = fixture.componentInstance;
@@ -37,9 +36,12 @@ describe('LoginCardComponent', () => {
 
   it('should navigate to dashboard on successful login', () => {
     authServiceMock.login.mockReturnValue(of({ access_token: 'fake-token' }));
-    
-    component.onSubmit({ invalid: false, value: { username: 'test', password: 'password' } } as any);
-    
+
+    component.onSubmit({
+      invalid: false,
+      value: { username: 'test', password: 'password' },
+    } as any);
+
     expect(authServiceMock.login).toHaveBeenCalledWith({ username: 'test', password: 'password' });
     expect(routerMock.navigate).toHaveBeenCalledWith(['/dashboard']);
     expect(component.isLoading()).toBe(false);
@@ -48,9 +50,12 @@ describe('LoginCardComponent', () => {
   it('should handle login error', () => {
     vi.spyOn(window, 'alert').mockImplementation(() => {});
     authServiceMock.login.mockReturnValue(throwError(() => new Error('Login failed')));
-    
-    component.onSubmit({ invalid: false, value: { username: 'test', password: 'password' } } as any);
-    
+
+    component.onSubmit({
+      invalid: false,
+      value: { username: 'test', password: 'password' },
+    } as any);
+
     expect(authServiceMock.login).toHaveBeenCalled();
     expect(window.alert).toHaveBeenCalledWith('Login failed');
     expect(component.isLoading()).toBe(false);

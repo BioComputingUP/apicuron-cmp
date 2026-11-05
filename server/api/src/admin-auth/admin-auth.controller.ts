@@ -1,10 +1,5 @@
 import { Body, Controller, Post, Get } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiCreatedResponse,
-  ApiOkResponse,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger';
 import { AdminAuthService } from './admin-auth.service';
 import {
   LoginDto,

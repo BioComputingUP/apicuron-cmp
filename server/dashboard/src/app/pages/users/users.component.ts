@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { DatePipe, NgClass } from '@angular/common';
 import { ConsentService } from '../../services/consent.service';
 
@@ -12,7 +19,9 @@ import { ConsentService } from '../../services/consent.service';
     <div class="px-4 py-6 sm:px-0">
       <div class="flex justify-between items-center mb-6">
         <h2 class="text-2xl font-semibold text-gray-900">Users</h2>
-        <span class="text-sm text-gray-500">{{ consent.users().length }} contributors with decisions</span>
+        <span class="text-sm text-gray-500"
+          >{{ consent.users().length }} contributors with decisions</span
+        >
       </div>
 
       <input
@@ -27,15 +36,25 @@ import { ConsentService } from '../../services/consent.service';
       @if (consent.loading()) {
         <p class="text-gray-500 text-sm">Loading…</p>
       } @else if (consent.error()) {
-        <div class="p-3 bg-red-50 text-red-700 rounded border border-red-200 text-sm">{{ consent.error() }}</div>
+        <div class="p-3 bg-red-50 text-red-700 rounded border border-red-200 text-sm">
+          {{ consent.error() }}
+        </div>
       } @else {
         <div class="space-y-4">
           @for (user of filtered(); track user.orcid) {
             <div class="bg-white shadow rounded-lg border border-gray-200">
               <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center">
-                <a class="font-mono font-medium text-blue-700 hover:underline" [href]="'https://orcid.org/' + user.orcid" target="_blank" rel="noopener">{{ user.orcid }}</a>
+                <a
+                  class="font-mono font-medium text-blue-700 hover:underline"
+                  [href]="'https://orcid.org/' + user.orcid"
+                  target="_blank"
+                  rel="noopener"
+                  >{{ user.orcid }}</a
+                >
                 @if (user.lastActivity) {
-                  <span class="text-xs text-gray-500">Last activity {{ user.lastActivity | date: 'medium' }}</span>
+                  <span class="text-xs text-gray-500"
+                    >Last activity {{ user.lastActivity | date: 'medium' }}</span
+                  >
                 }
               </div>
               <ul class="divide-y divide-gray-100">
@@ -43,22 +62,35 @@ import { ConsentService } from '../../services/consent.service';
                   <li class="px-4 py-2 flex justify-between items-center text-sm">
                     <span>
                       <span class="font-medium text-gray-900">{{ d.clauseName }}</span>
-                      <span class="ml-2 font-mono text-xs text-gray-500">{{ d.clauseIdentifier }}</span>
+                      <span class="ml-2 font-mono text-xs text-gray-500">{{
+                        d.clauseIdentifier
+                      }}</span>
                     </span>
                     <span class="flex items-center gap-3">
                       <span class="text-xs text-gray-500">{{ d.date | date: 'medium' }}</span>
                       <span
                         class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full"
-                        [ngClass]="d.status === 'Granted' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
-                        >{{ d.status }}</span>
+                        [ngClass]="
+                          d.status === 'Granted'
+                            ? 'bg-green-100 text-green-800'
+                            : 'bg-red-100 text-red-800'
+                        "
+                        >{{ d.status }}</span
+                      >
                     </span>
                   </li>
                 }
               </ul>
             </div>
           } @empty {
-            <div class="text-center py-12 text-gray-500 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
-              @if (query()) { No contributor matches “{{ query() }}”. } @else { No consent decisions yet. }
+            <div
+              class="text-center py-12 text-gray-500 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300"
+            >
+              @if (query()) {
+                No contributor matches “{{ query() }}”.
+              } @else {
+                No consent decisions yet.
+              }
             </div>
           }
         </div>

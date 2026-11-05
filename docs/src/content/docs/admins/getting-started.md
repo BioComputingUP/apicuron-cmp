@@ -13,12 +13,12 @@ Open the dashboard URL your technical team gave you, e.g. `https://cmp-admin.exa
 
 ## The dashboard at a glance
 
-| Page | Use it to |
-|------|-----------|
+| Page         | Use it to                                                                           |
+| ------------ | ----------------------------------------------------------------------------------- |
 | **Overview** | See every contributor's decisions. See [Review consent](/admins/consent-overview/). |
-| **Clauses** | Create, edit and delete consent clauses. See [Manage clauses](/admins/clauses/). |
-| **Users** | Look up one contributor by ORCID iD. |
-| **Webhooks** | Connect APICURON and other systems. See [Manage webhooks](/admins/webhooks/). |
+| **Clauses**  | Create, edit and delete consent clauses. See [Manage clauses](/admins/clauses/).    |
+| **Users**    | Look up one contributor by ORCID iD.                                                |
+| **Webhooks** | Connect APICURON and other systems. See [Manage webhooks](/admins/webhooks/).       |
 
 ## Your responsibilities
 

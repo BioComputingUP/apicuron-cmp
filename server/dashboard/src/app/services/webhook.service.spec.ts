@@ -20,7 +20,9 @@ describe('WebhookService', () => {
   };
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
     service = TestBed.inject(WebhookService);
     http = TestBed.inject(HttpTestingController);
   });

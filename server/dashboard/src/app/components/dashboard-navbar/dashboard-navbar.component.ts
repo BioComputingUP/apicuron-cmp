@@ -3,7 +3,7 @@ import { Component, Output, EventEmitter } from '@angular/core';
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  templateUrl: './dashboard-navbar.component.html'
+  templateUrl: './dashboard-navbar.component.html',
 })
 export class DashboardNavbarComponent {
   @Output() logout = new EventEmitter<void>();

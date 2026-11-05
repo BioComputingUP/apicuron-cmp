@@ -25,7 +25,7 @@ export class LoginCardComponent {
       error: () => {
         alert('Login failed');
         this.isLoading.set(false);
-      }
+      },
     });
   }
 }

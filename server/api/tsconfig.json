@@ -22,12 +22,8 @@
     "strictBindCallApply": false,
     "noFallthroughCasesInSwitch": false,
     "paths": {
-      "@biocomputingup/nestjs-kurrent": [
-        "libs/nestjs-kurrent/src"
-      ],
-      "@biocomputingup/nestjs-kurrent/*": [
-        "libs/nestjs-kurrent/src/*"
-      ]
+      "@biocomputingup/nestjs-kurrent": ["libs/nestjs-kurrent/src"],
+      "@biocomputingup/nestjs-kurrent/*": ["libs/nestjs-kurrent/src/*"]
     }
   }
 }

@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnInit,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe, NgClass } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { WebhookService } from '../../services/webhook.service';
@@ -97,7 +91,9 @@ export class WebhooksComponent implements OnInit {
       this.showForm.set(false);
     } catch (err: any) {
       const message = err?.error?.message;
-      this.formError.set(Array.isArray(message) ? message.join(', ') : message || 'Failed to create webhook');
+      this.formError.set(
+        Array.isArray(message) ? message.join(', ') : message || 'Failed to create webhook',
+      );
     } finally {
       this.saving.set(false);
     }
@@ -108,7 +104,9 @@ export class WebhooksComponent implements OnInit {
   }
 
   async rotate(hook: Webhook) {
-    if (!confirm(`Rotate the secret for ${hook.url}? The current secret stops working immediately.`)) {
+    if (
+      !confirm(`Rotate the secret for ${hook.url}? The current secret stops working immediately.`)
+    ) {
       return;
     }
     const rotated = await this.webhookService.rotateSecret(hook.id);

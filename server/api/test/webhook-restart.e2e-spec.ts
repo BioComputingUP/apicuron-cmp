@@ -8,8 +8,7 @@ import { setupE2eEnv } from './e2e-env';
 
 setupE2eEnv();
 /* eslint-disable @typescript-eslint/no-require-imports */
-const { AppModule } =
-  require('../src/app.module') as typeof import('../src/app.module');
+const { AppModule } = require('../src/app.module') as typeof import('../src/app.module');
 const { configureApp } = require('../src/main') as typeof import('../src/main');
 /* eslint-enable @typescript-eslint/no-require-imports */
 
@@ -55,9 +54,7 @@ describe('Webhook delivery across restarts (e2e, real KurrentDB)', () => {
     // 1st run: set up admin, clause and webhook.
     let app = await boot();
     const http = () => request(app.getHttpServer());
-    await http()
-      .post('/admin-auth/setup')
-      .send({ username: 'admin', password: 'secret123' });
+    await http().post('/admin-auth/setup').send({ username: 'admin', password: 'secret123' });
     const login = await http()
       .post('/admin-auth/login')
       .send({ username: 'admin', password: 'secret123' });
@@ -78,9 +75,7 @@ describe('Webhook delivery across restarts (e2e, real KurrentDB)', () => {
     await app.close();
 
     // Backend is down: a consent event is appended directly to the stream.
-    const client = KurrentDBClient.connectionString(
-      process.env.KURRENTDB_CONNECTION_STRING!,
-    );
+    const client = KurrentDBClient.connectionString(process.env.KURRENTDB_CONNECTION_STRING!);
     const appended = jsonEvent({
       type: 'UserGrantedConsent',
       data: { orcidId: ORCID, clause_id: clause, timestamp: Date.now() },
@@ -91,10 +86,7 @@ describe('Webhook delivery across restarts (e2e, real KurrentDB)', () => {
     // 2nd run on the same SQLite file: the event must be delivered once.
     app = await boot();
     const deadline = Date.now() + 20_000;
-    while (
-      !received.some((r) => r.id === appended.id) &&
-      Date.now() < deadline
-    ) {
+    while (!received.some((r) => r.id === appended.id) && Date.now() < deadline) {
       await new Promise((r) => setTimeout(r, 250));
     }
     await new Promise((r) => setTimeout(r, 2500)); // allow possible duplicates

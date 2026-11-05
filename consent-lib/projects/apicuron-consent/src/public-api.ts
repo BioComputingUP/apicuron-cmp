@@ -25,4 +25,3 @@ export {
   type OrcidOauthConfig,
 } from './lib/services/orcid-auth.service';
 export { ApicuronConsentService } from './lib/apicuron-consent.service';
-

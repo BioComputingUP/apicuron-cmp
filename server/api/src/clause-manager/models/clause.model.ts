@@ -26,13 +26,7 @@ export class ClauseModel extends defineModel({
     isDeleted: true,
   }),
   operations: {
-    create: (
-      state,
-      identifier: string,
-      name: string,
-      description: string,
-      adminId: number,
-    ) => {
+    create: (state, identifier: string, name: string, description: string, adminId: number) => {
       if (state.identifier) {
         throw new Error(ClauseErrors.AlreadyExists);
       }
@@ -44,12 +38,7 @@ export class ClauseModel extends defineModel({
         onTimestamp: Date.now(),
       });
     },
-    modify: (
-      state,
-      name: string | undefined,
-      description: string | undefined,
-      adminId: number,
-    ) => {
+    modify: (state, name: string | undefined, description: string | undefined, adminId: number) => {
       if (!state.identifier) throw new Error(ClauseErrors.DoesNotExist);
       if (state.isDeleted) throw new Error(ClauseErrors.IsDeleted);
       const result = ClauseEvents.Modified.create({
@@ -100,10 +89,7 @@ export class ClauseModel extends defineModel({
     },
   },
   reducers: {
-    ClauseCreated: (
-      state,
-      event: DomainEventOf<typeof ClauseEvents.Created>,
-    ) => {
+    ClauseCreated: (state, event: DomainEventOf<typeof ClauseEvents.Created>) => {
       return {
         ...state,
         identifier: event.data.identifier,
@@ -116,10 +102,7 @@ export class ClauseModel extends defineModel({
         lastModifiedOn: event.data.onTimestamp,
       };
     },
-    ClauseModified: (
-      state,
-      event: DomainEventOf<typeof ClauseEvents.Modified>,
-    ) => {
+    ClauseModified: (state, event: DomainEventOf<typeof ClauseEvents.Modified>) => {
       return {
         ...state,
         name: event.data.name ?? state.name,
@@ -128,10 +111,7 @@ export class ClauseModel extends defineModel({
         lastModifiedOn: event.data.onTimestamp,
       };
     },
-    ClauseDeleted: (
-      state,
-      event: DomainEventOf<typeof ClauseEvents.Deleted>,
-    ) => {
+    ClauseDeleted: (state, event: DomainEventOf<typeof ClauseEvents.Deleted>) => {
       return {
         ...state,
         isDeleted: true,

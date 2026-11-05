@@ -8,7 +8,10 @@ import { ConfigService } from './config.service';
 @Injectable()
 export class OrcidService {
   private apiUrl$: Observable<string>;
-  constructor(protected http: HttpClient, protected config: ConfigService) {
+  constructor(
+    protected http: HttpClient,
+    protected config: ConfigService,
+  ) {
     this.apiUrl$ = this.config.get('apiUrl');
   }
 
@@ -25,7 +28,7 @@ export class OrcidService {
           params: {
             query,
           },
-        })
+        }),
       ),
       shareReplay(1),
       map((response: any) => {
@@ -36,7 +39,7 @@ export class OrcidService {
       }),
       map((results: any[]): OrcidProfile[] => {
         return results.map((result) => new OrcidProfile().deserialize(result));
-      })
+      }),
     );
   }
 
@@ -64,7 +67,7 @@ export class OrcidService {
           };
 
           return new OrcidProfile().deserialize(profileObj);
-        })
+        }),
       );
   }
 
@@ -74,7 +77,7 @@ export class OrcidService {
         const profiles = ids.map((id) => this.getOrcidProfile(id));
 
         return combineLatest(profiles);
-      })
+      }),
     );
   }
 }

@@ -1,11 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import {
-  ApicuronConsentModule,
-  ConfigInput,
-  ConsentDecisionEvent,
-} from 'apicuron-consent';
+import { ApicuronConsentModule, ConfigInput, ConsentDecisionEvent } from 'apicuron-consent';
 
 @Component({
   standalone: true,
@@ -23,7 +19,8 @@ import {
         </div>
 
         <p class="text-xs text-gray-500 mb-4">
-          Connects via ORCID OAuth popup, fetches user decision from CMP backend, and reports explicit grant / revoke actions.
+          Connects via ORCID OAuth popup, fetches user decision from CMP backend, and reports
+          explicit grant / revoke actions.
         </p>
 
         <!-- Live Controls -->
@@ -60,7 +57,9 @@ import {
         </div>
 
         <!-- Rendered Component Under Test -->
-        <div class="bg-base-200 p-6 rounded-lg border-2 border-dashed border-base-300 flex items-center justify-center dark:bg-base-200 dark:border-base-100 mb-4">
+        <div
+          class="bg-base-200 p-6 rounded-lg border-2 border-dashed border-base-300 flex items-center justify-center dark:bg-base-200 dark:border-base-100 mb-4"
+        >
           <ac-consent-gather
             [config]="widgetConfig"
             (onConsentEvent)="onConsentEvent($event)"
@@ -74,24 +73,34 @@ import {
             <button
               *ngIf="eventLogs.length > 0"
               class="btn btn-ghost btn-xs text-xs"
-              (click)="eventLogs = []">
+              (click)="eventLogs = []"
+            >
               Clear Log
             </button>
           </div>
-          <div class="bg-gray-900 text-emerald-400 font-mono text-xs p-3 rounded-lg max-h-36 overflow-y-auto space-y-1">
+          <div
+            class="bg-gray-900 text-emerald-400 font-mono text-xs p-3 rounded-lg max-h-36 overflow-y-auto space-y-1"
+          >
             <div *ngIf="eventLogs.length === 0" class="text-gray-500 italic">
-              No events fired yet. Perform an action in the widget above to see frontend hooks in action.
+              No events fired yet. Perform an action in the widget above to see frontend hooks in
+              action.
             </div>
             <div *ngFor="let log of eventLogs">
               <span class="text-gray-400">[{{ log.time }}]</span>
-              <span class="font-bold ml-1" [ngClass]="{ 'text-green-400': log.type === 'GRANT', 'text-rose-400': log.type === 'REVOKE', 'text-yellow-400': log.type === 'CHANGE' }">
+              <span
+                class="font-bold ml-1"
+                [ngClass]="{
+                  'text-green-400': log.type === 'GRANT',
+                  'text-rose-400': log.type === 'REVOKE',
+                  'text-yellow-400': log.type === 'CHANGE',
+                }"
+              >
                 {{ log.type }}:
               </span>
               <span>{{ log.detail }}</span>
             </div>
           </div>
         </div>
-
       </div>
     </div>
   `,
@@ -120,7 +129,6 @@ export class GatherExampleComponent {
       darkMode: this.isDarkMode,
     };
   }
-
 
   onConsentEvent(event: ConsentDecisionEvent): void {
     this.eventLogs.push({

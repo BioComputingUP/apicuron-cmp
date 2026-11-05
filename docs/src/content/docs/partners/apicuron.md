@@ -22,10 +22,10 @@ description: Connect your CMP to APICURON so that only contributions from consen
 
 Ask your administrators to create a clause like this (see [Manage clauses](/admins/clauses/)):
 
-| Field | Example |
-|-------|---------|
-| Identifier | `share-with-apicuron` |
-| Name | Share my curation activity with APICURON |
+| Field       | Example                                                                                                                                       |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Identifier  | `share-with-apicuron`                                                                                                                         |
+| Name        | Share my curation activity with APICURON                                                                                                      |
 | Description | Explain what is shared (ORCID iD, curation actions, dates), why (attribution on apicuron.org), and that consent can be withdrawn at any time. |
 
 ## 2. Register APICURON's webhook

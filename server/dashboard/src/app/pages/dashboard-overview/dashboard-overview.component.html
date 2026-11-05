@@ -1,7 +1,14 @@
 <div class="px-4 py-6 sm:px-0">
-  <h1 class="text-3xl font-bold text-gray-900 mb-8">Hi <span class="capitalize">{{ username() }}</span></h1>
+  <h1 class="text-3xl font-bold text-gray-900 mb-8">
+    Hi <span class="capitalize">{{ username() }}</span>
+  </h1>
   @if (consent.error()) {
-    <div class="mb-4 p-3 bg-red-50 text-red-700 rounded border border-red-200 text-sm">{{ consent.error() }}</div>
+    <div class="mb-4 p-3 bg-red-50 text-red-700 rounded border border-red-200 text-sm">
+      {{ consent.error() }}
+    </div>
   }
-  <app-consent-decisions-table [decisions]="consent.rows()" [loading]="consent.loading()"></app-consent-decisions-table>
+  <app-consent-decisions-table
+    [decisions]="consent.rows()"
+    [loading]="consent.loading()"
+  ></app-consent-decisions-table>
 </div>

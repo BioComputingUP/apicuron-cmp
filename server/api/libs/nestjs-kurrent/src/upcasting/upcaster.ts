@@ -10,9 +10,7 @@ export interface Upcaster<
   NewData extends JSONType = JSONType,
 > {
   eventType: OldType;
-  upcast: (
-    event: RecordedEvent<OldType, OldData>,
-  ) => RecordedEvent<NewType, NewData>;
+  upcast: (event: RecordedEvent<OldType, OldData>) => RecordedEvent<NewType, NewData>;
 }
 
 export class UpcasterChain {

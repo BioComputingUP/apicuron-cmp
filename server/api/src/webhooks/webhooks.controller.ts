@@ -58,10 +58,7 @@ export class WebhooksController {
   @Put(':id')
   @ApiOperation({ summary: 'Update a webhook endpoint' })
   @ApiOkResponse({ type: WebhookDto })
-  update(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: UpdateWebhookDto,
-  ) {
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateWebhookDto) {
     return this.webhooks.update(id, dto);
   }
 

@@ -7,7 +7,7 @@ import { ConsentDecisionRow } from '../../models/consent.model';
   standalone: true,
   imports: [DatePipe, NgClass],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './consent-decisions-table.component.html'
+  templateUrl: './consent-decisions-table.component.html',
 })
 export class ConsentDecisionsTableComponent {
   loading = input<boolean>(false);

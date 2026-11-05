@@ -8,13 +8,11 @@ describe('create-admin validateAnswers', () => {
   };
   it('accepts valid answers', () => expect(validateAnswers(ok)).toBeNull());
   it('rejects mismatched passwords', () =>
-    expect(validateAnswers({ ...ok, passwordConfirmation: 'nope123' })).toMatch(
-      /do not match/,
-    ));
+    expect(validateAnswers({ ...ok, passwordConfirmation: 'nope123' })).toMatch(/do not match/));
   it('rejects short usernames and passwords', () => {
     expect(validateAnswers({ ...ok, username: 'ab' })).toMatch(/username/);
-    expect(
-      validateAnswers({ ...ok, password: '123', passwordConfirmation: '123' }),
-    ).toMatch(/password/);
+    expect(validateAnswers({ ...ok, password: '123', passwordConfirmation: '123' })).toMatch(
+      /password/,
+    );
   });
 });

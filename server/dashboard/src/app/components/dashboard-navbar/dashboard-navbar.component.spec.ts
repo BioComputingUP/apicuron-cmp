@@ -8,9 +8,8 @@ describe('NavbarComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DashboardNavbarComponent]
-    })
-    .compileComponents();
+      imports: [DashboardNavbarComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(DashboardNavbarComponent);
     component = fixture.componentInstance;

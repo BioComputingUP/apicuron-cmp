@@ -1,13 +1,6 @@
 import { Component, Input, OnInit, ViewEncapsulation } from '@angular/core';
-import {
-  ComponentConf,
-  ConfigInput,
-  ConfigService,
-} from './services/config.service';
-import {
-  ApicuronConsentService,
-  ConsentValue,
-} from './apicuron-consent.service';
+import { ComponentConf, ConfigInput, ConfigService } from './services/config.service';
+import { ApicuronConsentService, ConsentValue } from './apicuron-consent.service';
 import { OrcidService } from './services/orcid.service';
 import { OrcidAuthService } from './services/orcid-auth.service';
 import { ConsentClientService } from './services/consent-client.service';
@@ -37,7 +30,7 @@ export class ApicuronConsentComponent implements OnInit {
   constructor(
     protected configService: ConfigService,
     protected orcidService: OrcidService,
-    public consentService: ApicuronConsentService
+    public consentService: ApicuronConsentService,
   ) {
     this.config$ = this.configService.config$;
   }
@@ -47,7 +40,7 @@ export class ApicuronConsentComponent implements OnInit {
   ngOnInit(): void {
     console.warn(
       '[apicuron-consent] <ac-apicuron-consent> is deprecated and will be removed: ' +
-        'it does not verify the user\'s ORCID identity. Use <ac-consent-gather> instead.'
+        "it does not verify the user's ORCID identity. Use <ac-consent-gather> instead.",
     );
   }
 
@@ -65,9 +58,7 @@ export class ApicuronConsentComponent implements OnInit {
     this.consentService.setSelectedProfile(value);
   }
 
-  @Input('value-consent') set initialConsent(
-    value: 'true' | 'false' | undefined | null
-  ) {
+  @Input('value-consent') set initialConsent(value: 'true' | 'false' | undefined | null) {
     if (!value || value == null) {
       return;
     }
@@ -76,10 +67,10 @@ export class ApicuronConsentComponent implements OnInit {
   }
 
   @Input('disabled') set disabled(value: string | boolean | undefined | null) {
-    if(typeof value == 'string' && value == 'true'){
+    if (typeof value == 'string' && value == 'true') {
       this.disabled$.next(true);
     }
-    if(typeof value == 'boolean'){
+    if (typeof value == 'boolean') {
       this.disabled$.next(value);
     }
   }

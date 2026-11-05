@@ -2,11 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { AppConfigService } from './app-config.service';
-import {
-  ConsentDecisionRow,
-  ConsentResponse,
-  UserConsentSummary,
-} from '../models/consent.model';
+import { ConsentDecisionRow, ConsentResponse, UserConsentSummary } from '../models/consent.model';
 
 /** Maps the GET /consent payload to table rows (newest first). */
 export function toDecisionRows(response: ConsentResponse | null | undefined): ConsentDecisionRow[] {

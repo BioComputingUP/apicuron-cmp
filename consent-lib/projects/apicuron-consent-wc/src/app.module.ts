@@ -27,7 +27,7 @@ export class AppModule implements DoBootstrap {
         WIDGET_SELECTOR,
         createCustomElement(ApicuronConsentComponent, {
           injector: appRef.injector,
-        })
+        }),
       );
     }
 
@@ -36,13 +36,11 @@ export class AppModule implements DoBootstrap {
         GATHER_WIDGET_SELECTOR,
         createCustomElement(OrcidConsentGatherComponent, {
           injector: appRef.injector,
-        })
+        }),
       );
     }
 
-    const consentService: ApicuronConsentService = appRef.injector.get(
-      ApicuronConsentService
-    );
+    const consentService: ApicuronConsentService = appRef.injector.get(ApicuronConsentService);
     window.AConsentService = consentService;
   }
 }

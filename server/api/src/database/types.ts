@@ -10,10 +10,7 @@ export type ConsentStatus = (typeof ConsentStatus)[keyof typeof ConsentStatus];
 type ConsentStatusKey = keyof typeof ConsentStatus;
 
 const ConsentStatusInversed = Object.fromEntries(
-  (Object.keys(ConsentStatus) as ConsentStatusKey[]).map((key) => [
-    ConsentStatus[key],
-    key,
-  ]),
+  (Object.keys(ConsentStatus) as ConsentStatusKey[]).map((key) => [ConsentStatus[key], key]),
 ) as Record<ConsentStatus, ConsentStatusKey>;
 export function format(status: ConsentStatus): string {
   return ConsentStatusInversed[status];

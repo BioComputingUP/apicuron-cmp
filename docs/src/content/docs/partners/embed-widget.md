@@ -9,7 +9,7 @@ description: Add <ac-consent-gather> to your website so users can grant or revok
 
 1. The clause's **name and description**, loaded from your CMP, with links to your terms of service and privacy policy.
 2. **Connect with ORCID**, which opens an ORCID sign-in popup. No password is shared with your site.
-3. Their current status: *granted*, *revoked* or *not yet decided*.
+3. Their current status: _granted_, _revoked_ or _not yet decided_.
 4. **Grant consent** / **Revoke consent**, and **Disconnect** to sign out.
 
 ## Quick start
@@ -33,10 +33,7 @@ Also add your site's origin (e.g. `https://www.my-resource.org`) to the backend'
 ## Options
 
 ```html
-<ac-consent-gather
-  clause-identifier="share-with-apicuron"
-  dark-mode="true">
-</ac-consent-gather>
+<ac-consent-gather clause-identifier="share-with-apicuron" dark-mode="true"> </ac-consent-gather>
 
 <script>
   document.querySelector('ac-consent-gather').config = {

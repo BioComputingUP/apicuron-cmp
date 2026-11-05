@@ -1,21 +1,21 @@
 {
-   "languages": {
-      "TypeScript": {
-         "language_servers": ["vtsls"],
-      },
-      "HTML": {
-         "formatter": "language_server"
-      },
-   },
-   "lsp": {
-      "vtsls": {
-         "settings": {
-            "typescript": {
-               "tsserver": {
-                  "log": "verbose",
-               },
-            },
-         },
-      },
-   },
+  "languages": {
+    "TypeScript": {
+      "language_servers": ["vtsls"]
+    },
+    "HTML": {
+      "formatter": "language_server"
+    }
+  },
+  "lsp": {
+    "vtsls": {
+      "settings": {
+        "typescript": {
+          "tsserver": {
+            "log": "verbose"
+          }
+        }
+      }
+    }
+  }
 }

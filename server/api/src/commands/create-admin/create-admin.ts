@@ -43,10 +43,7 @@ export class CreateAdminCommand extends CommandRunner {
       }
 
       try {
-        const admin = await this.adminAuth.createAdmin(
-          answers.username.trim(),
-          answers.password,
-        );
+        const admin = await this.adminAuth.createAdmin(answers.username.trim(), answers.password);
         this.logger.log(`Admin '${admin.username}' created (id ${admin.id}).`);
         return;
       } catch (error: unknown) {
@@ -61,10 +58,7 @@ export class CreateAdminCommand extends CommandRunner {
 }
 
 export function validateAnswers(answers: CreateAdminAnswers): string | null {
-  if (
-    !answers.username ||
-    answers.username.trim().length < MIN_USERNAME_LENGTH
-  ) {
+  if (!answers.username || answers.username.trim().length < MIN_USERNAME_LENGTH) {
     return `The username must be at least ${MIN_USERNAME_LENGTH} characters.`;
   }
   if (!answers.password || answers.password.length < MIN_PASSWORD_LENGTH) {

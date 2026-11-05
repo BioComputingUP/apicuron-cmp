@@ -1,21 +1,9 @@
-import {
-  Inject,
-  Injectable,
-  UnauthorizedException,
-  ConflictException,
-} from '@nestjs/common';
+import { Inject, Injectable, UnauthorizedException, ConflictException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { eq } from 'drizzle-orm';
-import {
-  DatabaseConnectionToken,
-  type DBClient,
-} from '../database/database.providers';
+import { DatabaseConnectionToken, type DBClient } from '../database/database.providers';
 import { adminAccounts } from '../database/schema/schema';
-import {
-  SetupResponseDto,
-  LoginResponseDto,
-  NeedsSetupResponseDto,
-} from './dto/admin-auth.dto';
+import { SetupResponseDto, LoginResponseDto, NeedsSetupResponseDto } from './dto/admin-auth.dto';
 import { AuthService } from '../auth/auth.service';
 import { UserRole } from '../auth/auth.types';
 
@@ -31,10 +19,7 @@ export class AdminAuthService {
     return { needsSetup: existingAdmins.length === 0 };
   }
 
-  async setup(
-    username: string,
-    passwordPlain: string,
-  ): Promise<SetupResponseDto> {
+  async setup(username: string, passwordPlain: string): Promise<SetupResponseDto> {
     const existingAdmins = await this.needsSetup();
     if (!existingAdmins.needsSetup) {
       throw new ConflictException('Admin account already exists');
@@ -42,19 +27,14 @@ export class AdminAuthService {
 
     return this.createAdmin(username, passwordPlain);
   }
-  async createAdmin(
-    username: string,
-    passwordPlain: string,
-  ): Promise<SetupResponseDto> {
+  async createAdmin(username: string, passwordPlain: string): Promise<SetupResponseDto> {
     const conflictingUsername = await this.db
       .select()
       .from(adminAccounts)
       .where(eq(adminAccounts.username, username));
 
     if (conflictingUsername.length > 0) {
-      throw new ConflictException(
-        `Admin account with username ${username} used`,
-      );
+      throw new ConflictException(`Admin account with username ${username} used`);
     }
 
     const hashedPassword = await bcrypt.hash(passwordPlain, 10);
@@ -66,10 +46,7 @@ export class AdminAuthService {
     return { id: newAdmin.id, username: newAdmin.username };
   }
 
-  async login(
-    username: string,
-    passwordPlain: string,
-  ): Promise<LoginResponseDto> {
+  async login(username: string, passwordPlain: string): Promise<LoginResponseDto> {
     const [admin] = await this.db
       .select()
       .from(adminAccounts)

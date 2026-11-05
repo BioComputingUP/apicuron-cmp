@@ -15,18 +15,11 @@ export function defineModel<
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each reducer narrows the event to its own type
     (state: State, event: any) => State
   >,
->(config: {
-  name: string;
-  initialState: () => State;
-  operations: Operations;
-  reducers: Reducers;
-}) {
+>(config: { name: string; initialState: () => State; operations: Operations; reducers: Reducers }) {
   type Command = {
     [K in keyof Operations]: {
       type: K;
-      args: Parameters<Operations[K]> extends [unknown, ...infer Rest]
-        ? Rest
-        : [];
+      args: Parameters<Operations[K]> extends [unknown, ...infer Rest] ? Rest : [];
     };
   }[keyof Operations];
 
@@ -67,10 +60,7 @@ export function defineModel<
     };
   }
 
-  proto.getState = async function (
-    this: ModelService,
-    id: string,
-  ): Promise<State> {
+  proto.getState = async function (this: ModelService, id: string): Promise<State> {
     const streamId = `${config.name}-${id}`;
     const { events } = await this.repository.readStream(streamId);
     let state = config.initialState();
@@ -83,9 +73,7 @@ export function defineModel<
   type ServiceMethods = {
     [K in keyof Operations]: (
       id: string,
-      ...args: Parameters<Operations[K]> extends [unknown, ...infer Rest]
-        ? Rest
-        : []
+      ...args: Parameters<Operations[K]> extends [unknown, ...infer Rest] ? Rest : []
     ) => Promise<void>;
   } & { getState: (id: string) => Promise<State> };
 

@@ -7,7 +7,10 @@ export const WEBHOOK_EVENT_TYPES = [
 ] as const;
 export type WebhookEventType = (typeof WEBHOOK_EVENT_TYPES)[number];
 
-export const DEFAULT_WEBHOOK_EVENTS: WebhookEventType[] = ['UserGrantedConsent', 'UserRevokedConsent'];
+export const DEFAULT_WEBHOOK_EVENTS: WebhookEventType[] = [
+  'UserGrantedConsent',
+  'UserRevokedConsent',
+];
 
 export const WEBHOOK_EVENT_LABELS: Record<WebhookEventType, string> = {
   UserGrantedConsent: 'Consent granted',

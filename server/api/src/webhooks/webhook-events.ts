@@ -8,8 +8,7 @@ export const WebhookEventTypes = {
   ClauseModified: 'ClauseModified',
   ClauseDeleted: 'ClauseDeleted',
 } as const;
-export type WebhookEventType =
-  (typeof WebhookEventTypes)[keyof typeof WebhookEventTypes];
+export type WebhookEventType = (typeof WebhookEventTypes)[keyof typeof WebhookEventTypes];
 
 export const ALL_WEBHOOK_EVENT_TYPES = Object.values(WebhookEventTypes);
 export const DEFAULT_WEBHOOK_EVENT_TYPES: WebhookEventType[] = [
@@ -34,8 +33,7 @@ export type MappedWebhookEvent = {
 
 type AnyData = Record<string, unknown>;
 
-const asString = (v: unknown): string | undefined =>
-  typeof v === 'string' ? v : undefined;
+const asString = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined);
 
 function isoFrom(timestamp: unknown, fallback: Date): string {
   if (typeof timestamp === 'number' && Number.isFinite(timestamp)) {
@@ -48,9 +46,7 @@ function isoFrom(timestamp: unknown, fallback: Date): string {
  * Maps a domain event from the `clause` category to the public webhook payload.
  * Returns null for events that are not exposed through webhooks.
  */
-export function toWebhookEvent(
-  event: RecordedEvent,
-): MappedWebhookEvent | null {
+export function toWebhookEvent(event: RecordedEvent): MappedWebhookEvent | null {
   const data = (event.data ?? {}) as AnyData;
   const id = event.id ?? `${event.streamId}@${event.revision.toString()}`;
   const created = event.created ?? new Date();

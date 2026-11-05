@@ -11,12 +11,9 @@ export class OrcidProfile implements Deserializable {
   institution_name?: string[];
   profileUrl!: string;
 
-
   deserialize(input: any): this {
     if (!input['orcid-id'] || typeof input['orcid-id'] != 'string') {
-      throw new Error(
-        `Invalid 'orcid-id when trying to instantiate OrcidProfile from ${input}`
-      );
+      throw new Error(`Invalid 'orcid-id when trying to instantiate OrcidProfile from ${input}`);
     }
     if (input['institution-name'] && Array.isArray(input['institution-name'])) {
       this.institution_name = input['institution-name'];
@@ -27,8 +24,7 @@ export class OrcidProfile implements Deserializable {
     this.family_name = input['family-names'] ?? '';
     this.credit_name = input['credit-name'] ?? null;
 
-    this.displayedName =
-      this.credit_name ?? `${this.given_names} ${this.family_name}`;
+    this.displayedName = this.credit_name ?? `${this.given_names} ${this.family_name}`;
 
     this.profileUrl = `${orcid_main_url}${this.orcid_id}`;
 

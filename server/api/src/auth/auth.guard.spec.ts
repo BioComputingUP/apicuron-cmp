@@ -2,11 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { AuthGuard } from './auth.guard';
 import { AuthService } from './auth.service';
 import { Reflector } from '@nestjs/core';
-import {
-  ExecutionContext,
-  UnauthorizedException,
-  ForbiddenException,
-} from '@nestjs/common';
+import { ExecutionContext, UnauthorizedException, ForbiddenException } from '@nestjs/common';
 import { UserRole } from './auth.types';
 
 describe('AuthGuard', () => {
@@ -55,18 +51,14 @@ describe('AuthGuard', () => {
     const context = createMockContext();
     mockReflector.getAllAndOverride.mockReturnValue(undefined);
 
-    await expect(guard.canActivate(context)).rejects.toThrow(
-      UnauthorizedException,
-    );
+    await expect(guard.canActivate(context)).rejects.toThrow(UnauthorizedException);
   });
 
   it('should throw UnauthorizedException if token type is not Bearer', async () => {
     const context = createMockContext('Basic dGVzdDp0ZXN0');
     mockReflector.getAllAndOverride.mockReturnValue(undefined);
 
-    await expect(guard.canActivate(context)).rejects.toThrow(
-      UnauthorizedException,
-    );
+    await expect(guard.canActivate(context)).rejects.toThrow(UnauthorizedException);
   });
 
   it('should allow access if token is valid and no roles are required', async () => {
@@ -103,9 +95,7 @@ describe('AuthGuard', () => {
       role: UserRole.OrcidUser,
     });
 
-    await expect(guard.canActivate(context)).rejects.toThrow(
-      ForbiddenException,
-    );
+    await expect(guard.canActivate(context)).rejects.toThrow(ForbiddenException);
   });
 
   it('should throw UnauthorizedException if token verification fails', async () => {
@@ -113,8 +103,6 @@ describe('AuthGuard', () => {
     mockReflector.getAllAndOverride.mockReturnValue(undefined);
     mockAuthService.verifyToken.mockRejectedValue(new Error('Invalid token'));
 
-    await expect(guard.canActivate(context)).rejects.toThrow(
-      UnauthorizedException,
-    );
+    await expect(guard.canActivate(context)).rejects.toThrow(UnauthorizedException);
   });
 });

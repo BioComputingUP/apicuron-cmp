@@ -3,9 +3,7 @@
   "compileOnSave": false,
   "compilerOptions": {
     "paths": {
-      "apicuron-consent": [
-        "./projects/apicuron-consent/src/public-api"
-      ],
+      "apicuron-consent": ["./projects/apicuron-consent/src/public-api"]
     },
     "baseUrl": "./",
     "outDir": "./dist/out-tsc",
@@ -23,10 +21,7 @@
     "importHelpers": true,
     "target": "es2020",
     "module": "es2020",
-    "lib": [
-      "es2020",
-      "dom"
-    ]
+    "lib": ["es2020", "dom"]
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,

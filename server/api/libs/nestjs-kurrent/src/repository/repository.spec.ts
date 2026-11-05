@@ -2,10 +2,7 @@ import { EventSourcedRepository } from './event-sourced-repository';
 import { ConcurrencyException } from '../errors/concurrency-exception';
 import { EventSourcedAggregateRoot } from '../aggregate/event-sourced-aggregate-root';
 import { Decider } from '../decider/decider';
-import {
-  StreamNotFoundError,
-  WrongExpectedVersionError,
-} from '@kurrent/kurrentdb-client';
+import { StreamNotFoundError, WrongExpectedVersionError } from '@kurrent/kurrentdb-client';
 
 class DummyAggregate extends EventSourcedAggregateRoot {
   value = 0;
@@ -64,9 +61,7 @@ describe('EventSourcedRepository', () => {
   it('should handle StreamNotFoundError and return empty array with revision -1n', async () => {
     mockKurrentService.client.readStream.mockImplementation(() => {
       throw new StreamNotFoundError(
-        'Stream not found' as unknown as ConstructorParameters<
-          typeof StreamNotFoundError
-        >[0],
+        'Stream not found' as unknown as ConstructorParameters<typeof StreamNotFoundError>[0],
       );
     });
 
@@ -103,9 +98,7 @@ describe('EventSourcedRepository', () => {
 
     mockKurrentService.client.appendToStream.mockRejectedValue(err);
 
-    await expect(repository.saveAggregate(agg, 'dummy-1')).rejects.toThrow(
-      ConcurrencyException,
-    );
+    await expect(repository.saveAggregate(agg, 'dummy-1')).rejects.toThrow(ConcurrencyException);
   });
 
   it('should execute pure Decider workflow against stream', async () => {

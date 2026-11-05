@@ -1,9 +1,4 @@
-import {
-  Injectable,
-  Logger,
-  OnApplicationBootstrap,
-  OnModuleDestroy,
-} from '@nestjs/common';
+import { Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import { backgroundJobsEnabled } from '../config/app-config';
 import { WebhooksService } from './webhooks.service';
 
@@ -15,9 +10,7 @@ const BATCH_SIZE = 25;
  * disabled in CLI runs (KURRENT_ENABLE_SUBSCRIPTIONS=false).
  */
 @Injectable()
-export class WebhookDispatcherService
-  implements OnApplicationBootstrap, OnModuleDestroy
-{
+export class WebhookDispatcherService implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly logger = new Logger(WebhookDispatcherService.name);
   private timer: NodeJS.Timeout | null = null;
   private running = false;

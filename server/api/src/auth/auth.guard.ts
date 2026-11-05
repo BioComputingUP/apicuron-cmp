@@ -19,14 +19,12 @@ export class AuthGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const requiredRoles = this.reflector.getAllAndOverride<UserRole[]>(
-      ROLES_KEY,
-      [context.getHandler(), context.getClass()],
-    );
+    const requiredRoles = this.reflector.getAllAndOverride<UserRole[]>(ROLES_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
 
-    const request = context
-      .switchToHttp()
-      .getRequest<Request & { user?: JwtPayload }>();
+    const request = context.switchToHttp().getRequest<Request & { user?: JwtPayload }>();
     const token = this.extractTokenFromHeader(request);
     if (!token) {
       throw new UnauthorizedException('Authentication token missing');
@@ -45,9 +43,7 @@ export class AuthGuard implements CanActivate {
       if (error instanceof ForbiddenException) {
         throw error;
       }
-      throw new UnauthorizedException(
-        'Invalid or expired authentication token',
-      );
+      throw new UnauthorizedException('Invalid or expired authentication token');
     }
 
     return true;

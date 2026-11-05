@@ -8,8 +8,7 @@ import {
 describe('webhook signing', () => {
   it('signs `${timestamp}.${body}` with HMAC-SHA256', () => {
     const expected =
-      'sha256=' +
-      createHmac('sha256', 'secret').update('1700000000.{"a":1}').digest('hex');
+      'sha256=' + createHmac('sha256', 'secret').update('1700000000.{"a":1}').digest('hex');
     expect(signWebhookPayload('secret', 1700000000, '{"a":1}')).toBe(expected);
   });
 

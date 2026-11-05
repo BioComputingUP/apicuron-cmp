@@ -5,11 +5,11 @@ description: See who has granted or revoked consent, and when.
 
 The **Overview** page lists every contributor who has made a decision, identified by ORCID iD, with their status for each clause:
 
-| Status | Meaning |
-|--------|---------|
-| **Granted** | The contributor agreed. |
-| **Revoked** | The contributor withdrew their consent. |
-| *(not listed)* | The contributor never decided. Treat this as **no consent**. |
+| Status         | Meaning                                                      |
+| -------------- | ------------------------------------------------------------ |
+| **Granted**    | The contributor agreed.                                      |
+| **Revoked**    | The contributor withdrew their consent.                      |
+| _(not listed)_ | The contributor never decided. Treat this as **no consent**. |
 
 Only the **latest** decision is shown. To see the full history, for example to answer an auditor or a contributor's question, use the [audit trail](/admins/audit-trail/).
 

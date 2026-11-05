@@ -28,15 +28,8 @@ import {
   switchMap,
   takeUntil,
 } from 'rxjs/operators';
-import {
-  ComponentConf,
-  ConfigInput,
-  ConfigService,
-} from '../../services/config.service';
-import {
-  ClauseDto,
-  ConsentClientService,
-} from '../../services/consent-client.service';
+import { ComponentConf, ConfigInput, ConfigService } from '../../services/config.service';
+import { ClauseDto, ConsentClientService } from '../../services/consent-client.service';
 import { OrcidAuthService, OrcidUser } from '../../services/orcid-auth.service';
 import { isPlatformBrowser } from '@angular/common';
 
@@ -49,9 +42,7 @@ export interface ConsentDecisionEvent {
 
 export type ConsentStatus = 'loading' | 'granted' | 'revoked' | 'undecided';
 
-export type ConsentAction =
-  | { type: 'SET_STATUS'; status: ConsentStatus }
-  | { type: 'FETCH' };
+export type ConsentAction = { type: 'SET_STATUS'; status: ConsentStatus } | { type: 'FETCH' };
 
 @Component({
   selector: 'ac-consent-gather',
@@ -98,34 +89,22 @@ export class OrcidConsentGatherComponent implements OnInit, OnDestroy {
     this.authLoading$ = this.orcidAuth.authLoading$;
     this.authError$ = this.orcidAuth.authError$;
 
-    this.consentStatus$ = combineLatest([
-      this.currentUser$,
-      this.configService.config$,
-    ]).pipe(
+    this.consentStatus$ = combineLatest([this.currentUser$, this.configService.config$]).pipe(
       switchMap(([user, config]) => {
         const clauseId =
-          this.clauseData?.identifier ||
-          config.clause_identifier ||
-          config.permission_identifier;
+          this.clauseData?.identifier || config.clause_identifier || config.permission_identifier;
 
         if (!user || !clauseId) {
           return of('undecided' as ConsentStatus);
         }
 
-        return merge(
-          of({ type: 'FETCH' as const }),
-          this.actionSubject$,
-        ).pipe(
+        return merge(of({ type: 'FETCH' as const }), this.actionSubject$).pipe(
           switchMap((action) => {
             if (action.type === 'SET_STATUS') {
               return of(action.status);
             }
             return this.consentClient
-              .getUserClauseDecisionStatus(
-                clauseId,
-                user.orcid,
-                this.orcidAuth.accessToken ?? '',
-              )
+              .getUserClauseDecisionStatus(clauseId, user.orcid, this.orcidAuth.accessToken ?? '')
               .pipe(
                 map((decision): ConsentStatus => {
                   if (decision.status === 1) return 'granted';
@@ -178,9 +157,7 @@ export class OrcidConsentGatherComponent implements OnInit, OnDestroy {
     }
   }
 
-  @Input('dark-mode') set setDarkMode(
-    val: string | boolean | undefined | null,
-  ) {
+  @Input('dark-mode') set setDarkMode(val: string | boolean | undefined | null) {
     if (typeof val === 'string') {
       this.darkMode$.next(val === 'true');
     } else if (typeof val === 'boolean') {
@@ -304,11 +281,7 @@ export class OrcidConsentGatherComponent implements OnInit, OnDestroy {
 
     try {
       await firstValueFrom(
-        this.consentClient.grantConsent(
-          user.orcid,
-          this.clauseData.identifier,
-          token,
-        ),
+        this.consentClient.grantConsent(user.orcid, this.clauseData.identifier, token),
       );
 
       this.actionSubject$.next({ type: 'SET_STATUS', status: 'granted' });
@@ -329,8 +302,7 @@ export class OrcidConsentGatherComponent implements OnInit, OnDestroy {
     } catch (err: any) {
       this.actionFeedback = {
         type: 'error',
-        message:
-          err?.error?.message || err?.message || 'Failed to grant consent.',
+        message: err?.error?.message || err?.message || 'Failed to grant consent.',
       };
     } finally {
       this.submitting = false;
@@ -353,11 +325,7 @@ export class OrcidConsentGatherComponent implements OnInit, OnDestroy {
 
     try {
       await firstValueFrom(
-        this.consentClient.revokeConsent(
-          user.orcid,
-          this.clauseData.identifier,
-          token,
-        ),
+        this.consentClient.revokeConsent(user.orcid, this.clauseData.identifier, token),
       );
 
       this.actionSubject$.next({ type: 'SET_STATUS', status: 'revoked' });
@@ -378,8 +346,7 @@ export class OrcidConsentGatherComponent implements OnInit, OnDestroy {
     } catch (err: any) {
       this.actionFeedback = {
         type: 'error',
-        message:
-          err?.error?.message || err?.message || 'Failed to revoke consent.',
+        message: err?.error?.message || err?.message || 'Failed to revoke consent.',
       };
     } finally {
       this.submitting = false;

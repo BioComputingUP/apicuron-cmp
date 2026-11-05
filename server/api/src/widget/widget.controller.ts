@@ -23,8 +23,7 @@ export class WidgetController {
   @Get('manifest.json')
   manifest() {
     const manifest = this.widget.getManifest();
-    if (!manifest)
-      throw new NotFoundException('Consent widget is not installed');
+    if (!manifest) throw new NotFoundException('Consent widget is not installed');
     return manifest;
   }
 }

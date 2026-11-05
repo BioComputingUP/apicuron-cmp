@@ -15,10 +15,7 @@ export function wrapApiResponse<T>(type: new () => T, prop: string = 'data') {
   };
 }
 
-export function setupSwagger(
-  app: NestExpressApplication,
-  apiDocsPath: string = 'docs',
-) {
+export function setupSwagger(app: NestExpressApplication, apiDocsPath: string = 'docs') {
   const config = new DocumentBuilder()
     .setTitle('Consent Management Platform')
     .setDescription('The Consent Management Platform API description')

@@ -40,8 +40,7 @@ export class AppConfigService {
       const json = (await res.json()) as Partial<AppConfig>;
       this.config.update((current) => ({
         apiUrl: json.apiUrl ? stripSlash(json.apiUrl) : current.apiUrl,
-        safetyDelay:
-          typeof json.safetyDelay === 'number' ? json.safetyDelay : current.safetyDelay,
+        safetyDelay: typeof json.safetyDelay === 'number' ? json.safetyDelay : current.safetyDelay,
       }));
     } catch {
       // No runtime config (e.g. `ng serve`): keep the environment defaults.

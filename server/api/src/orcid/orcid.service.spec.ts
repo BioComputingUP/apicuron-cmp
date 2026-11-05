@@ -77,18 +77,13 @@ describe('OrcidService', () => {
         response: { data: { error: 'invalid_grant' } },
       });
 
-      await expect(service.exchangeCode('invalid-code')).rejects.toThrow(
-        UnauthorizedException,
-      );
+      await expect(service.exchangeCode('invalid-code')).rejects.toThrow(UnauthorizedException);
     });
   });
 
   describe('generateLocalToken', () => {
     it('should call authService.generateToken with role OrcidUser', async () => {
-      const token = await service.generateLocalToken(
-        '0000-0002-1825-0097',
-        'Sofia Hernandez',
-      );
+      const token = await service.generateLocalToken('0000-0002-1825-0097', 'Sofia Hernandez');
 
       expect(token).toBe('local-token');
       expect(mockAuthService.generateToken).toHaveBeenCalledWith({

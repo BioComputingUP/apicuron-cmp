@@ -1,22 +1,32 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>APICURON CMP – consent widget demo</title>
     <style>
-        body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
-        pre { background: #f4f4f5; padding: .75rem; border-radius: .5rem; overflow: auto; }
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 720px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      pre {
+        background: #f4f4f5;
+        padding: 0.75rem;
+        border-radius: 0.5rem;
+        overflow: auto;
+      }
     </style>
-</head>
+  </head>
 
-<body>
+  <body>
     <h1>Consent widget demo</h1>
     <p>
-        Requires the backend on <code>http://localhost:3000</code> (with <code>CORS_ORIGINS</code> including this page's
-        origin) and a clause called <code>demo-clause</code> created in the dashboard.
-        Build the bundle first with <code>npm run build:wc</code>, then run <code>npm run serve:demo</code>.
+      Requires the backend on <code>http://localhost:3000</code> (with
+      <code>CORS_ORIGINS</code> including this page's origin) and a clause called
+      <code>demo-clause</code> created in the dashboard. Build the bundle first with
+      <code>npm run build:wc</code>, then run <code>npm run serve:demo</code>.
     </p>
 
     <!--
@@ -24,25 +34,27 @@
         <script src="https://cmp.example.org/widget/widget.js" defer></script>
         <ac-consent-gather clause-identifier="share-with-apicuron"></ac-consent-gather>
     -->
-    <ac-consent-gather api-url="http://localhost:3000/" clause-identifier="demo-clause"></ac-consent-gather>
+    <ac-consent-gather
+      api-url="http://localhost:3000/"
+      clause-identifier="demo-clause"
+    ></ac-consent-gather>
 
     <h2>Events</h2>
     <pre id="events">(none yet)</pre>
 
     <script src="../../../packages/apicuron-consent-wc/widget.js"></script>
     <script>
-        const widget = document.querySelector('ac-consent-gather');
-        widget.config = {
-            apiUrl: 'http://localhost:3000/',
-            clause_identifier: 'demo-clause',
-            privacyPolicyUrl: 'https://example.org/privacy',
-            tosUrl: 'https://example.org/terms',
-        };
-        const log = document.getElementById('events');
-        document.addEventListener('consent-event', (e) => {
-            log.textContent = JSON.stringify(e.detail, null, 2);
-        });
+      const widget = document.querySelector('ac-consent-gather');
+      widget.config = {
+        apiUrl: 'http://localhost:3000/',
+        clause_identifier: 'demo-clause',
+        privacyPolicyUrl: 'https://example.org/privacy',
+        tosUrl: 'https://example.org/terms',
+      };
+      const log = document.getElementById('events');
+      document.addEventListener('consent-event', (e) => {
+        log.textContent = JSON.stringify(e.detail, null, 2);
+      });
     </script>
-</body>
-
+  </body>
 </html>

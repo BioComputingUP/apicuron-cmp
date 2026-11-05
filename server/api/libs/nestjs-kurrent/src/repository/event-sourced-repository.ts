@@ -152,8 +152,7 @@ export class EventSourcedRepository {
     decider: Decider<State, Command, Event>,
     command: Command,
   ): Promise<{ events: Event[]; revision: bigint }> {
-    const { events: recordedEvents, revision } =
-      await this.readStream(streamId);
+    const { events: recordedEvents, revision } = await this.readStream(streamId);
 
     // Evolve state
     let state = decider.initialState();
@@ -163,16 +162,13 @@ export class EventSourcedRepository {
 
     // Evaluate decision
     const decisionResult = decider.decide(command, state);
-    const newEvents = Array.isArray(decisionResult)
-      ? decisionResult
-      : [decisionResult];
+    const newEvents = Array.isArray(decisionResult) ? decisionResult : [decisionResult];
 
     if (newEvents.length === 0) {
       return { events: [], revision };
     }
 
-    const expectedState: AppendStreamState =
-      revision === -1n ? NO_STREAM : revision;
+    const expectedState: AppendStreamState = revision === -1n ? NO_STREAM : revision;
     const kurrentEvents = newEvents.map((e) => toKurrentJsonEvent(e));
 
     try {

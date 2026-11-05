@@ -15,35 +15,35 @@ The bundle registers the custom elements and includes its own styles, so no CSS 
 
 ### Attributes
 
-| Attribute | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `clause-identifier` | string | – | **Required.** The clause to collect consent for. |
-| `api-url` | URL | origin of the `widget.js` script | Base URL of the CMP backend (with trailing slash). Set it only when the script is hosted elsewhere. |
-| `dark-mode` | `"true"` / `"false"` | `"false"` | Dark colour scheme. |
-| `disabled` | boolean | `false` | Disables the action buttons. |
+| Attribute           | Type                 | Default                          | Description                                                                                         |
+| ------------------- | -------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `clause-identifier` | string               | –                                | **Required.** The clause to collect consent for.                                                    |
+| `api-url`           | URL                  | origin of the `widget.js` script | Base URL of the CMP backend (with trailing slash). Set it only when the script is hosted elsewhere. |
+| `dark-mode`         | `"true"` / `"false"` | `"false"`                        | Dark colour scheme.                                                                                 |
+| `disabled`          | boolean              | `false`                          | Disables the action buttons.                                                                        |
 
 ### `config` property
 
 To set several options at once from JavaScript, use `element.config = { … }`:
 
-| Key | Type | Description |
-|-----|------|-------------|
-| `apiUrl` | string | Same as `api-url`. |
-| `clause_identifier` | string | Same as `clause-identifier`. |
-| `clause_name` | string | Fallback title, used if the clause can't be loaded. |
-| `clause_description` | string | Fallback description. |
-| `tosUrl` | string | Link to your terms of service. |
-| `privacyPolicyUrl` | string | Link to your privacy policy. |
-| `darkMode` | boolean | Same as `dark-mode`. |
-| `orcidClientId` | string | Advanced: overrides the client id the backend provides. |
-| `orcidRedirectUri` | string | Advanced: overrides the callback URL the backend provides. |
+| Key                  | Type    | Description                                                |
+| -------------------- | ------- | ---------------------------------------------------------- |
+| `apiUrl`             | string  | Same as `api-url`.                                         |
+| `clause_identifier`  | string  | Same as `clause-identifier`.                               |
+| `clause_name`        | string  | Fallback title, used if the clause can't be loaded.        |
+| `clause_description` | string  | Fallback description.                                      |
+| `tosUrl`             | string  | Link to your terms of service.                             |
+| `privacyPolicyUrl`   | string  | Link to your privacy policy.                               |
+| `darkMode`           | boolean | Same as `dark-mode`.                                       |
+| `orcidClientId`      | string  | Advanced: overrides the client id the backend provides.    |
+| `orcidRedirectUri`   | string  | Advanced: overrides the callback URL the backend provides. |
 
 The `permission_identifier`, `permission_name` and `permission_description` keys are deprecated aliases of the `clause_*` keys.
 
 ### Events
 
-| Event | `detail` | Fired |
-|-------|----------|-------|
+| Event           | `detail`                                                                                       | Fired                                       |
+| --------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------- |
 | `consent-event` | `{ orcid: string, clauseIdentifier: string, status: 'granted' \| 'revoked', timestamp: Date }` | After the backend accepts a grant or revoke |
 
 The event bubbles and is `composed`, so it crosses the Shadow DOM boundary.
@@ -55,6 +55,7 @@ The widget stores the user's ORCID session in `sessionStorage` under `apicuron_c
 ## Versioning
 
 The widget is released together with the Angular library under one version:
+
 - `@biocomputingup/apicuron-consent` is the Angular 14+ library.
 - `@biocomputingup/apicuron-consent-wc` is the prebuilt `widget.js`.
 

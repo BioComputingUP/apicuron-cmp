@@ -10,14 +10,11 @@ export type NestjsKurrentModuleOptions = {
   enableSubscriptions?: boolean;
   subscriptionOptions?: SubscriptionManagerOptions;
 };
-export const {
-  ConfigurableModuleClass,
-  MODULE_OPTIONS_TOKEN,
-  ASYNC_OPTIONS_TYPE,
-} = new ConfigurableModuleBuilder<NestjsKurrentModuleOptions>()
-  .setClassMethodName('forRoot')
-  .setFactoryMethodName('forRootAsync')
-  .build();
+export const { ConfigurableModuleClass, MODULE_OPTIONS_TOKEN, ASYNC_OPTIONS_TYPE } =
+  new ConfigurableModuleBuilder<NestjsKurrentModuleOptions>()
+    .setClassMethodName('forRoot')
+    .setFactoryMethodName('forRootAsync')
+    .build();
 
 export const KurrentDBClientToken = Symbol('KurrentDBClientToken');
 export const KurrentDBClientProvider: FactoryProvider<KurrentDBClient> = {
@@ -28,22 +25,18 @@ export const KurrentDBClientProvider: FactoryProvider<KurrentDBClient> = {
   },
 };
 
-export const SubscriptionManagerOptionsProvider: FactoryProvider<SubscriptionManagerOptions> =
-  {
-    provide: SubscriptionManagerOptionsToken,
-    inject: [MODULE_OPTIONS_TOKEN],
-    useFactory: (options: NestjsKurrentModuleOptions) => {
-      const isExplicitlyDisabled = options.enableSubscriptions === false;
-      const isEnvDisabled =
-        process.env.KURRENT_ENABLE_SUBSCRIPTIONS === 'false' ||
-        process.env.ENABLE_SUBSCRIPTIONS === 'false';
+export const SubscriptionManagerOptionsProvider: FactoryProvider<SubscriptionManagerOptions> = {
+  provide: SubscriptionManagerOptionsToken,
+  inject: [MODULE_OPTIONS_TOKEN],
+  useFactory: (options: NestjsKurrentModuleOptions) => {
+    const isExplicitlyDisabled = options.enableSubscriptions === false;
+    const isEnvDisabled =
+      process.env.KURRENT_ENABLE_SUBSCRIPTIONS === 'false' ||
+      process.env.ENABLE_SUBSCRIPTIONS === 'false';
 
-      return {
-        ...options.subscriptionOptions,
-        enabled:
-          options.enableSubscriptions !== undefined
-            ? !isExplicitlyDisabled
-            : !isEnvDisabled,
-      };
-    },
-  };
+    return {
+      ...options.subscriptionOptions,
+      enabled: options.enableSubscriptions !== undefined ? !isExplicitlyDisabled : !isEnvDisabled,
+    };
+  },
+};

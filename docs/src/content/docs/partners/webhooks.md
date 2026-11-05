@@ -23,13 +23,13 @@ The response includes a **secret** (shown only once). Store it in your receiver'
 
 ## Event types
 
-| Event | Sent when | Default |
-|-------|-----------|---------|
-| `UserGrantedConsent` | A user grants consent | ✓ |
-| `UserRevokedConsent` | A user revokes consent | ✓ |
-| `ClauseCreated` | An admin creates a clause | opt-in |
-| `ClauseModified` | An admin edits a clause | opt-in |
-| `ClauseDeleted` | An admin deletes a clause | opt-in |
+| Event                | Sent when                 | Default |
+| -------------------- | ------------------------- | ------- |
+| `UserGrantedConsent` | A user grants consent     | ✓       |
+| `UserRevokedConsent` | A user revokes consent    | ✓       |
+| `ClauseCreated`      | An admin creates a clause | opt-in  |
+| `ClauseModified`     | An admin edits a clause   | opt-in  |
+| `ClauseDeleted`      | An admin deletes a clause | opt-in  |
 
 ## Request format
 
@@ -70,12 +70,15 @@ import express from 'express';
 const app = express();
 app.post('/hooks/consent', express.raw({ type: 'application/json' }), (req, res) => {
   const ts = req.header('X-CMP-Timestamp');
-  const expected = 'sha256=' + crypto
-    .createHmac('sha256', process.env.CMP_WEBHOOK_SECRET)
-    .update(`${ts}.${req.body}`)
-    .digest('hex');
+  const expected =
+    'sha256=' +
+    crypto
+      .createHmac('sha256', process.env.CMP_WEBHOOK_SECRET)
+      .update(`${ts}.${req.body}`)
+      .digest('hex');
   const given = req.header('X-CMP-Signature') ?? '';
-  const ok = given.length === expected.length &&
+  const ok =
+    given.length === expected.length &&
     crypto.timingSafeEqual(Buffer.from(given), Buffer.from(expected));
   if (!ok || Math.abs(Date.now() / 1000 - Number(ts)) > 300) return res.sendStatus(401);
 

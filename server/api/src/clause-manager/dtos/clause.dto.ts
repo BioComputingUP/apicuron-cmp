@@ -1,13 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import {
-  IsBoolean,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  Matches,
-  MaxLength,
-} from 'class-validator';
+import { IsBoolean, IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 import { ClauseIdentifierRegex } from '../../consent-manager/dto/grant-consent.dto';
 
 export class GetClausesQueryDto {
@@ -38,8 +31,7 @@ export class ClauseResponseDto {
 export class CreateClauseDto {
   @ApiProperty({
     example: 'share-with-apicuron',
-    description:
-      'Stable, URL-safe identifier (lowercase letters, digits, dashes)',
+    description: 'Stable, URL-safe identifier (lowercase letters, digits, dashes)',
     pattern: ClauseIdentifierRegex.source,
   })
   @IsString()

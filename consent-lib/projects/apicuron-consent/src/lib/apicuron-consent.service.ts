@@ -14,10 +14,7 @@ import {
   take,
   tap,
 } from 'rxjs';
-import {
-  ConsentClientService,
-  UserConsentState,
-} from './services/consent-client.service';
+import { ConsentClientService, UserConsentState } from './services/consent-client.service';
 import { OrcidService } from './services/orcid.service';
 import { isValidOrcid } from './util/orcid-checksum';
 
@@ -42,7 +39,7 @@ export class ApicuronConsentService {
   constructor(
     protected consentClient: ConsentClientService,
     protected orcidService: OrcidService,
-    protected config: ConfigService
+    protected config: ConfigService,
   ) {
     this.config$ = this.config.config$;
   }
@@ -74,15 +71,10 @@ export class ApicuronConsentService {
     combineLatest([fetchUser$, fetchPermission$])
       .pipe(
         take(1),
-        tap(
-          ([fetchedProfile, consentState]: [
-            OrcidProfile,
-            UserConsentState
-          ]) => {
-            this.selectedProfile$.setValue(fetchedProfile);
-            this.setConsentGiven(consentState.hasPermission);
-          }
-        )
+        tap(([fetchedProfile, consentState]: [OrcidProfile, UserConsentState]) => {
+          this.selectedProfile$.setValue(fetchedProfile);
+          this.setConsentGiven(consentState.hasPermission);
+        }),
       )
       .subscribe();
   }
@@ -99,17 +91,14 @@ export class ApicuronConsentService {
         if (!consentGiven || !selectedProfile) {
           return of(null);
         }
-        const reqObs$ = this.consentClient.grantConsent(
-          selectedProfile.orcid_id,
-          {
-            name: conf.permission_name,
-            description: conf.permission_description,
-            identifier: conf.permission_identifier,
-          }
-        );
+        const reqObs$ = this.consentClient.grantConsent(selectedProfile.orcid_id, {
+          name: conf.permission_name,
+          description: conf.permission_description,
+          identifier: conf.permission_identifier,
+        });
         return reqObs$;
       }),
-      take(1)
+      take(1),
     );
     return lastValueFrom(obs$);
   }

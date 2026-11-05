@@ -25,4 +25,3 @@ import { AConsentProviders } from './apicuron-consent.component';
   ],
 })
 export class ApicuronConsentModule {}
-

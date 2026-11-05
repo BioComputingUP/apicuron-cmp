@@ -1,9 +1,4 @@
-import {
-  ApiProperty,
-  ApiResponseProperty,
-  ApiSchema,
-  IntersectionType,
-} from '@nestjs/swagger';
+import { ApiProperty, ApiResponseProperty, ApiSchema, IntersectionType } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
 import { ClauseDto, ClauseIdentifierRegex } from './grant-consent.dto';
 import { IsOrcid, OrcidRegex } from 'src/util/orcid-checksum';
@@ -40,10 +35,7 @@ export class ClauseIdDto {
   clause_id: string;
 }
 
-export class ClauseUserIdDto extends IntersectionType(
-  UserIdentifierDto,
-  ClauseIdDto,
-) {}
+export class ClauseUserIdDto extends IntersectionType(UserIdentifierDto, ClauseIdDto) {}
 
 export class ClauseDecisionDto {
   @IsNotEmpty()

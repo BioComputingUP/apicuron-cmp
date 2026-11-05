@@ -1,11 +1,7 @@
 import type { RecordedEvent } from '@biocomputingup/nestjs-kurrent';
 import { toWebhookEvent } from './webhook-events';
 
-const recorded = (
-  type: string,
-  data: Record<string, unknown>,
-  id = 'evt-1',
-): RecordedEvent =>
+const recorded = (type: string, data: Record<string, unknown>, id = 'evt-1'): RecordedEvent =>
   ({
     id,
     type,

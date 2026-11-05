@@ -45,9 +45,7 @@ export class OrcidAuthService {
   private authErrorSubject = new BehaviorSubject<string | null>(null);
   public authError$ = this.authErrorSubject.asObservable();
 
-  public isAuthenticated$: Observable<boolean> = this.accessToken$.pipe(
-    map((token) => !!token)
-  );
+  public isAuthenticated$: Observable<boolean> = this.accessToken$.pipe(map((token) => !!token));
 
   private messageListener: ((event: MessageEvent) => void) | null = null;
   private popupRef: Window | null = null;
@@ -55,7 +53,7 @@ export class OrcidAuthService {
 
   constructor(
     private http: HttpClient,
-    private configService: ConfigService
+    private configService: ConfigService,
   ) {
     this.restoreSession();
   }
@@ -126,9 +124,9 @@ export class OrcidAuthService {
       // protection); the callback page echoes it back with the code.
       const state = randomState();
       const authUrl = `${authorizeUrl}?client_id=${encodeURIComponent(
-        clientId
+        clientId,
       )}&response_type=code&scope=/authenticate&redirect_uri=${encodeURIComponent(
-        callbackUrl
+        callbackUrl,
       )}&state=${state}`;
 
       const code = await this.openAuthPopup(authUrl, new URL(callbackUrl).origin, state);
@@ -163,7 +161,7 @@ export class OrcidAuthService {
   private openAuthPopup(
     url: string,
     expectedOrigin: string,
-    expectedState: string
+    expectedState: string,
   ): Promise<string> {
     return new Promise((resolve, reject) => {
       this.cleanupPopup();
@@ -176,7 +174,7 @@ export class OrcidAuthService {
       this.popupRef = window.open(
         url,
         'orcid_oauth_popup',
-        `width=${width},height=${height},left=${left},top=${top},status=0,toolbar=0,menubar=0`
+        `width=${width},height=${height},left=${left},top=${top},status=0,toolbar=0,menubar=0`,
       );
 
       if (!this.popupRef || this.popupRef.closed) {
@@ -230,7 +228,7 @@ export class OrcidAuthService {
       this.http.post<TokenExchangeResponse>(`${apiUrl}orcid/oauth/exchange`, {
         code,
         redirectUri,
-      })
+      }),
     );
   }
 

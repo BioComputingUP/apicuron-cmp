@@ -19,8 +19,7 @@ export const GetAllConsentsOperation = () =>
     ApiExtraModels(UserClauseDecisionsDto),
     ApiOperation({
       summary: 'Get clauses decision status for all users recorded',
-      description:
-        'Retrieves a list of all users and the clauses they have made a decision on.',
+      description: 'Retrieves a list of all users and the clauses they have made a decision on.',
       responses: {
         '200': {
           description: 'List of users and their clause decisions.',
@@ -58,8 +57,7 @@ export const GetUserClauseDecisionOperation = () =>
         'Retrieves whether a user has consented to a specific clause based on their ORCID ID and the clause identifier.',
       responses: {
         '200': {
-          description:
-            'User found and their consent status for the specified clause.',
+          description: 'User found and their consent status for the specified clause.',
           content: {
             'application/json': {
               schema: {

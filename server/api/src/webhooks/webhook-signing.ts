@@ -14,15 +14,8 @@ export function generateWebhookSecret(): string {
  * Signature = "sha256=" + hex(HMAC-SHA256(secret, `${timestamp}.${body}`)).
  * Including the timestamp lets receivers reject replayed requests.
  */
-export function signWebhookPayload(
-  secret: string,
-  timestamp: number,
-  body: string,
-): string {
-  return (
-    'sha256=' +
-    createHmac('sha256', secret).update(`${timestamp}.${body}`).digest('hex')
-  );
+export function signWebhookPayload(secret: string, timestamp: number, body: string): string {
+  return 'sha256=' + createHmac('sha256', secret).update(`${timestamp}.${body}`).digest('hex');
 }
 
 /** Reference verification, mirrored in the documentation examples. */

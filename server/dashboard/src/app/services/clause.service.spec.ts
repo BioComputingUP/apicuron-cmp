@@ -11,7 +11,7 @@ describe('ClauseService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [ClauseService]
+      providers: [ClauseService],
     });
     service = TestBed.inject(ClauseService);
     httpMock = TestBed.inject(HttpTestingController);
@@ -30,7 +30,7 @@ describe('ClauseService', () => {
 
   it('should load clauses and update state', async () => {
     const mockClauses: Clause[] = [
-      { identifier: 'c1', name: 'Clause 1', description: 'Desc 1', isDeleted: false }
+      { identifier: 'c1', name: 'Clause 1', description: 'Desc 1', isDeleted: false },
     ];
 
     const loadPromise = service.loadClauses();

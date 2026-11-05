@@ -9,11 +9,7 @@ import { and, eq } from 'drizzle-orm';
 import { ConsentStatus } from '../../database/types';
 import type { DBClient } from '../../database';
 import { InjectDBClient } from '../../database';
-import {
-  clauses,
-  userConsentDecisions,
-  users,
-} from '../../database/schema/schema';
+import { clauses, userConsentDecisions, users } from '../../database/schema/schema';
 import { ClauseEvents } from '../models/clause.event';
 
 @Injectable()
@@ -53,10 +49,7 @@ export class ClauseProjector implements IProjection {
       revision: event.revision,
     };
     this.dbClient.transaction((tx) => {
-      tx.insert(users)
-        .values({ orcid_id: orcidId })
-        .onConflictDoNothing()
-        .run();
+      tx.insert(users).values({ orcid_id: orcidId }).onConflictDoNothing().run();
       const existing = tx.query.userConsentDecisions
         .findFirst({ where: { clause_id, user_orcidId: orcidId } })
         .sync();

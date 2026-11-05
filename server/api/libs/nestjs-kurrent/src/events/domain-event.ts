@@ -46,9 +46,7 @@ export function toKurrentJsonEvent<
   Type extends string = string,
   Data extends JSONType = JSONType,
   Metadata extends JSONType = JSONType,
->(
-  event: DomainEvent<Type, Data, Metadata>,
-): EventData<JSONEventType<Type, Data, Metadata>> {
+>(event: DomainEvent<Type, Data, Metadata>): EventData<JSONEventType<Type, Data, Metadata>> {
   const metadata: Record<string, unknown> = {
     timestamp: new Date().toISOString(),
   };
@@ -90,10 +88,7 @@ export function toRecordedEvent<
   if (event.created) {
     if (event.created instanceof Date) {
       createdDate = event.created;
-    } else if (
-      typeof event.created === 'number' ||
-      typeof event.created === 'string'
-    ) {
+    } else if (typeof event.created === 'number' || typeof event.created === 'string') {
       createdDate = new Date(event.created);
     } else if (typeof event.created === 'bigint') {
       createdDate = new Date(Number(event.created / 10000n));
@@ -119,8 +114,6 @@ export function toRecordedEvent<
  * @param event A DomainEvent (to be appended "new") or RecordedEvent (already recorded, "!new")
  * @returns if the event is a recordedEvent
  */
-export function isRecordedEvent(
-  event: DomainEvent | RecordedEvent,
-): event is RecordedEvent {
+export function isRecordedEvent(event: DomainEvent | RecordedEvent): event is RecordedEvent {
   return 'revision' in event;
 }

@@ -37,10 +37,7 @@ export function getAllowedOrigins(config: ConfigService): string[] | '*' {
  * compatibility, when the flag is unset it is inferred from a sandbox
  * `ORCID_API_URL` (deprecated: set ORCID_SANDBOX explicitly).
  */
-export function isOrcidSandbox(
-  config: ConfigService,
-  onDeprecatedInference?: () => void,
-): boolean {
+export function isOrcidSandbox(config: ConfigService, onDeprecatedInference?: () => void): boolean {
   const flag = config.get<string>('ORCID_SANDBOX');
   if (flag !== undefined && flag !== null && flag !== '') {
     return parseBool(flag, false);

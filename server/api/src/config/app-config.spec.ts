@@ -14,11 +14,10 @@ describe('app-config', () => {
 
   it('parses CORS_ORIGINS', () => {
     expect(getAllowedOrigins(config({}))).toBe('*');
-    expect(
-      getAllowedOrigins(
-        config({ CORS_ORIGINS: 'https://a.org/, https://b.org' }),
-      ),
-    ).toEqual(['https://a.org', 'https://b.org']);
+    expect(getAllowedOrigins(config({ CORS_ORIGINS: 'https://a.org/, https://b.org' }))).toEqual([
+      'https://a.org',
+      'https://b.org',
+    ]);
   });
 
   it('prefers ORCID_SANDBOX and only infers from ORCID_API_URL when unset', () => {
@@ -35,10 +34,7 @@ describe('app-config', () => {
     ).toBe(false);
     expect(warn).not.toHaveBeenCalled();
     expect(
-      isOrcidSandbox(
-        config({ ORCID_API_URL: 'https://pub.sandbox.orcid.org/v3.0/' }),
-        warn,
-      ),
+      isOrcidSandbox(config({ ORCID_API_URL: 'https://pub.sandbox.orcid.org/v3.0/' }), warn),
     ).toBe(true);
     expect(warn).toHaveBeenCalledTimes(1);
     expect(isOrcidSandbox(config({}))).toBe(false);

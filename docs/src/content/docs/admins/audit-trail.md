@@ -5,13 +5,13 @@ description: Use the event log to show when and how consent was given or withdra
 
 The GDPR requires you to be able to **demonstrate** that a person consented (Art. 7(1)). The CMP records every action as an **event** in an append-only log (KurrentDB). Events are never modified or deleted by the application.
 
-| Event | Recorded when |
-|-------|---------------|
-| `ClauseCreated` | An admin created a clause (with its exact wording) |
-| `ClauseModified` | An admin changed a clause's wording |
-| `ClauseDeleted` | An admin retired a clause |
+| Event                | Recorded when                                        |
+| -------------------- | ---------------------------------------------------- |
+| `ClauseCreated`      | An admin created a clause (with its exact wording)   |
+| `ClauseModified`     | An admin changed a clause's wording                  |
+| `ClauseDeleted`      | An admin retired a clause                            |
 | `UserGrantedConsent` | A contributor, signed in with ORCID, granted consent |
-| `UserRevokedConsent` | A contributor revoked consent |
+| `UserRevokedConsent` | A contributor revoked consent                        |
 
 Each event carries a timestamp. Admin actions also record which administrator performed them.
 

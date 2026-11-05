@@ -18,7 +18,10 @@ export class CheckboxConsentStateComponent {
   primaryColor$ = new BehaviorSubject<string>('rgb(77 25 77)');
 
   controlForm: FormControl<boolean>;
-  constructor(protected config: ConfigService, protected consentService: ApicuronConsentService) {
+  constructor(
+    protected config: ConfigService,
+    protected consentService: ApicuronConsentService,
+  ) {
     this.controlForm = this.consentService.consentGiven$;
     this.privacyPolicyUrl$ = this.config.get('privacyPolicyUrl');
     this.tosUrl$ = this.config.get('tosUrl');

@@ -7,8 +7,7 @@ import { setupE2eEnv } from './e2e-env';
 
 setupE2eEnv();
 /* eslint-disable @typescript-eslint/no-require-imports */
-const { AppModule } =
-  require('../src/app.module') as typeof import('../src/app.module');
+const { AppModule } = require('../src/app.module') as typeof import('../src/app.module');
 const { configureApp } = require('../src/main') as typeof import('../src/main');
 const { AuthService } =
   require('../src/auth/auth.service') as typeof import('../src/auth/auth.service');
@@ -23,10 +22,7 @@ const OTHER = '0000-0001-5109-3700';
 
 type Received = { headers: IncomingHttpHeaders; body: string };
 
-async function waitFor<T>(
-  fn: () => Promise<T | undefined>,
-  timeoutMs = 20_000,
-): Promise<T> {
+async function waitFor<T>(fn: () => Promise<T | undefined>, timeoutMs = 20_000): Promise<T> {
   const start = Date.now();
   for (;;) {
     const value = await fn();
@@ -78,9 +74,7 @@ describe('Consent + webhooks (e2e, real KurrentDB)', () => {
   const http = () => request(app.getHttpServer());
 
   it('sets up the first admin once', async () => {
-    await http()
-      .get('/admin-auth/needs-setup')
-      .expect(200, { needsSetup: true });
+    await http().get('/admin-auth/needs-setup').expect(200, { needsSetup: true });
     await http()
       .post('/admin-auth/setup')
       .send({ username: 'admin', password: 'secret123' })
@@ -172,17 +166,12 @@ describe('Consent + webhooks (e2e, real KurrentDB)', () => {
       .expect(403);
 
     await http().get('/consent').expect(401);
-    await http()
-      .get('/consent')
-      .set('Authorization', `Bearer ${userToken}`)
-      .expect(403);
+    await http().get('/consent').set('Authorization', `Bearer ${userToken}`).expect(403);
     const all = await http()
       .get(`/consent/${clause}`)
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(200);
-    expect(all.body.data).toEqual([
-      { orcid: ORCID, status: 1, timestamp: expect.any(String) },
-    ]);
+    expect(all.body.data).toEqual([{ orcid: ORCID, status: 1, timestamp: expect.any(String) }]);
 
     const everything = await http()
       .get('/consent')
@@ -206,9 +195,7 @@ describe('Consent + webhooks (e2e, real KurrentDB)', () => {
 
   it('delivers a signed webhook for the grant', async () => {
     const delivery = await waitFor(() =>
-      Promise.resolve(
-        received.find((r) => r.headers['x-cmp-event'] === 'UserGrantedConsent'),
-      ),
+      Promise.resolve(received.find((r) => r.headers['x-cmp-event'] === 'UserGrantedConsent')),
     );
     const secret = (global as { webhookSecret?: string }).webhookSecret!;
     expect(

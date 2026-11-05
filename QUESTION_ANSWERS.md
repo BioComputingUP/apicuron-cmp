@@ -15,8 +15,7 @@
 13. The audiences are (b) and (c). Create separate docs browsing flows for both of them
 14. Adjust for alignment
 
-
-# Follow up answers from Section 7
+## Follow up answers from Section 7
 
 REL-1 P1: Set License to GPL
 REL-2 P1: Okay, leave as-is. I'll deal with it later

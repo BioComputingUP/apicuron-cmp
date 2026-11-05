@@ -3,7 +3,7 @@ title: Overview
 description: What the APICURON CMP is, how it is hosted, and how its parts fit together.
 ---
 
-The **APICURON Consent Management Platform (CMP)** is a self-hosted service that a scientific resource (a *partner*) runs on its own infrastructure. It records whether the resource's contributors, identified by ORCID iD, have consented to sharing their personal data with APICURON. Whenever that consent changes, it notifies APICURON and the partner's own systems.
+The **APICURON Consent Management Platform (CMP)** is a self-hosted service that a scientific resource (a _partner_) runs on its own infrastructure. It records whether the resource's contributors, identified by ORCID iD, have consented to sharing their personal data with APICURON. Whenever that consent changes, it notifies APICURON and the partner's own systems.
 
 ## Why it exists
 
@@ -47,12 +47,12 @@ There is no central CMP operated by APICURON.
                  APICURON                     Your own services
 ```
 
-| Component | What it does |
-|-----------|--------------|
-| **Backend** | REST API, ORCID sign-in, event store writes, read model, webhook delivery. It also serves the widget script at `/widget/widget.js`. |
-| **KurrentDB** | Append-only event store and source of truth for the audit trail. |
-| **Dashboard** | Admin UI. |
-| **Widget** | `<ac-consent-gather>` web component, also available as an Angular 14 library. |
+| Component     | What it does                                                                                                                        |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **Backend**   | REST API, ORCID sign-in, event store writes, read model, webhook delivery. It also serves the widget script at `/widget/widget.js`. |
+| **KurrentDB** | Append-only event store and source of truth for the audit trail.                                                                    |
+| **Dashboard** | Admin UI.                                                                                                                           |
+| **Widget**    | `<ac-consent-gather>` web component, also available as an Angular 14 library.                                                       |
 
 ## Scope
 

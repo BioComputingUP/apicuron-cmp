@@ -1,8 +1,4 @@
-import {
-  IReactor,
-  Reactor,
-  type RecordedEvent,
-} from '@biocomputingup/nestjs-kurrent';
+import { IReactor, Reactor, type RecordedEvent } from '@biocomputingup/nestjs-kurrent';
 import { Injectable, Logger } from '@nestjs/common';
 import { WebhooksService } from './webhooks.service';
 
@@ -30,9 +26,7 @@ export class WebhookOutboxReactor implements IReactor {
   async react(event: RecordedEvent): Promise<void> {
     const queued = await this.webhooks.enqueueForEvent(event);
     if (queued > 0) {
-      this.logger.debug(
-        `Queued ${queued} webhook deliveries for ${event.type}`,
-      );
+      this.logger.debug(`Queued ${queued} webhook deliveries for ${event.type}`);
     }
   }
 }

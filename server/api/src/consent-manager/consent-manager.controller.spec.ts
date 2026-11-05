@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { UserRole, type JwtPayload } from '../auth/auth.types';
 import { ROLES_KEY } from '../auth/roles.decorator';
@@ -54,10 +50,7 @@ describe('ConsentManagerController', () => {
 
   describe('access rules (D2)', () => {
     const roles = (method: keyof ConsentManagerController) =>
-      new Reflector().get<string[]>(
-        ROLES_KEY,
-        controller[method] as () => void,
-      );
+      new Reflector().get<string[]>(ROLES_KEY, controller[method] as () => void);
 
     it('restricts bulk reads to admins', () => {
       expect(roles('getAllUsersConsents')).toEqual([UserRole.Admin]);
@@ -65,9 +58,7 @@ describe('ConsentManagerController', () => {
     });
 
     it('restricts single-decision reads and writes to ORCID users', () => {
-      expect(roles('getUserClauseDecisionStatus')).toEqual([
-        UserRole.OrcidUser,
-      ]);
+      expect(roles('getUserClauseDecisionStatus')).toEqual([UserRole.OrcidUser]);
       expect(roles('grantConsent')).toEqual([UserRole.OrcidUser]);
       expect(roles('revokeConsent')).toEqual([UserRole.OrcidUser]);
     });
@@ -77,16 +68,10 @@ describe('ConsentManagerController', () => {
     const body = { orcidId: ORCID, clauseIdentifier: 'share' };
 
     it('grants consent for the signed-in user', async () => {
-      await expect(controller.grantConsent(body, user(ORCID))).resolves.toEqual(
-        {
-          success: true,
-        },
-      );
-      expect(clauseModel.grantUserConsent).toHaveBeenCalledWith(
-        'share',
-        ORCID,
-        expect.any(Number),
-      );
+      await expect(controller.grantConsent(body, user(ORCID))).resolves.toEqual({
+        success: true,
+      });
+      expect(clauseModel.grantUserConsent).toHaveBeenCalledWith('share', ORCID, expect.any(Number));
     });
 
     it('revokes consent for the signed-in user', async () => {
@@ -99,32 +84,28 @@ describe('ConsentManagerController', () => {
     });
 
     it('forbids acting for another ORCID iD', async () => {
-      await expect(
-        controller.grantConsent(body, user(OTHER)),
-      ).rejects.toBeInstanceOf(ForbiddenException);
+      await expect(controller.grantConsent(body, user(OTHER))).rejects.toBeInstanceOf(
+        ForbiddenException,
+      );
       expect(clauseModel.grantUserConsent).not.toHaveBeenCalled();
     });
 
     it('rejects ORCID iDs unknown to the registry', async () => {
       orcidService.verifyOrcidId.mockResolvedValue(false);
-      await expect(
-        controller.revokeConsent(body, user(ORCID)),
-      ).rejects.toBeInstanceOf(BadRequestException);
+      await expect(controller.revokeConsent(body, user(ORCID))).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
     });
 
     it('maps domain errors to 4xx', async () => {
-      clauseModel.grantUserConsent.mockRejectedValue(
-        new Error(ClauseErrors.DoesNotExist),
+      clauseModel.grantUserConsent.mockRejectedValue(new Error(ClauseErrors.DoesNotExist));
+      await expect(controller.grantConsent(body, user(ORCID))).rejects.toBeInstanceOf(
+        NotFoundException,
       );
-      await expect(
-        controller.grantConsent(body, user(ORCID)),
-      ).rejects.toBeInstanceOf(NotFoundException);
-      clauseModel.grantUserConsent.mockRejectedValue(
-        new Error(ClauseErrors.IsDeleted),
+      clauseModel.grantUserConsent.mockRejectedValue(new Error(ClauseErrors.IsDeleted));
+      await expect(controller.grantConsent(body, user(ORCID))).rejects.toBeInstanceOf(
+        BadRequestException,
       );
-      await expect(
-        controller.grantConsent(body, user(ORCID)),
-      ).rejects.toBeInstanceOf(BadRequestException);
     });
   });
 
@@ -138,19 +119,13 @@ describe('ConsentManagerController', () => {
         timestamp: new Date(),
       });
       await expect(
-        controller.getUserClauseDecisionStatus(
-          { orcid: ORCID, clause_id: 'share' },
-          user(ORCID),
-        ),
+        controller.getUserClauseDecisionStatus({ orcid: ORCID, clause_id: 'share' }, user(ORCID)),
       ).resolves.toEqual({ user: { orcid: ORCID }, clause, status: 1 });
     });
 
     it('forbids reading someone else’s decision', async () => {
       await expect(
-        controller.getUserClauseDecisionStatus(
-          { orcid: OTHER, clause_id: 'share' },
-          user(ORCID),
-        ),
+        controller.getUserClauseDecisionStatus({ orcid: OTHER, clause_id: 'share' }, user(ORCID)),
       ).rejects.toBeInstanceOf(ForbiddenException);
       expect(db.query.userConsentDecisions.findFirst).not.toHaveBeenCalled();
     });
@@ -158,10 +133,7 @@ describe('ConsentManagerController', () => {
     it('returns 404 when no decision exists', async () => {
       db.query.userConsentDecisions.findFirst.mockResolvedValue(undefined);
       await expect(
-        controller.getUserClauseDecisionStatus(
-          { orcid: ORCID, clause_id: 'share' },
-          user(ORCID),
-        ),
+        controller.getUserClauseDecisionStatus({ orcid: ORCID, clause_id: 'share' }, user(ORCID)),
       ).rejects.toBeInstanceOf(NotFoundException);
     });
   });

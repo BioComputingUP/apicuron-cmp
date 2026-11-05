@@ -38,16 +38,12 @@ export class ClauseManagerController {
 
   @Get()
   @ApiOperation({ summary: 'Get all clauses' })
-  async getClauses(
-    @Query() queryDto: GetClausesQueryDto,
-  ): Promise<ClauseResponseDto[]> {
+  async getClauses(@Query() queryDto: GetClausesQueryDto): Promise<ClauseResponseDto[]> {
     try {
       const allClauses = await this.dbClient
         .select()
         .from(clauses)
-        .where(
-          queryDto.includeDeleted ? undefined : eq(clauses.is_deleted, false),
-        );
+        .where(queryDto.includeDeleted ? undefined : eq(clauses.is_deleted, false));
 
       return allClauses.map((clause) => ({
         identifier: clause.identifier,
@@ -57,9 +53,7 @@ export class ClauseManagerController {
       }));
     } catch (error: unknown) {
       assertError(error);
-      throw new InternalServerErrorException(
-        error?.message || 'Error fetching clauses',
-      );
+      throw new InternalServerErrorException(error?.message || 'Error fetching clauses');
     }
   }
 
@@ -93,12 +87,7 @@ export class ClauseManagerController {
       throw new BadRequestException('Provide a name and/or a description');
     }
     try {
-      await this.clauseService.modify(
-        identifier,
-        body.name,
-        body.description,
-        Number(admin.sub),
-      );
+      await this.clauseService.modify(identifier, body.name, body.description, Number(admin.sub));
       return { success: true, identifier };
     } catch (error: unknown) {
       throw toClauseHttpError(error, 'Error modifying clause');
@@ -108,10 +97,7 @@ export class ClauseManagerController {
   @Delete(':identifier')
   @Authenticated()
   @ApiOperation({ summary: 'Delete a clause' })
-  async deleteClause(
-    @Param('identifier') identifier: string,
-    @User() admin: JwtPayload,
-  ) {
+  async deleteClause(@Param('identifier') identifier: string, @User() admin: JwtPayload) {
     try {
       await this.clauseService.delete(identifier, Number(admin.sub));
       return { success: true, identifier };

@@ -338,20 +338,14 @@ describe('ClauseProjector (Fuzz & Edge-Case Event Handling)', () => {
 
     it('should generate and pass a dynamic random-seed fuzz stream', async () => {
       const dynamicSeed = Math.floor(Math.random() * 1000000);
-      const { events, expectedDecisions } = generateFuzzyStream(
-        dynamicSeed,
-        100,
-      );
+      const { events, expectedDecisions } = generateFuzzyStream(dynamicSeed, 100);
 
       try {
         for (const event of events) {
           await projector.handle(event);
         }
       } catch (error) {
-        console.error(
-          `Dynamic fuzz test failed! Reproduce with seed: ${dynamicSeed}`,
-          error,
-        );
+        console.error(`Dynamic fuzz test failed! Reproduce with seed: ${dynamicSeed}`, error);
         throw error;
       }
 

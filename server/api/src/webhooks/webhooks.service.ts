@@ -3,11 +3,7 @@ import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { and, asc, desc, eq, lte } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import { type DBClient, InjectDBClient } from '../database';
-import {
-  WebhookDeliveryStatus,
-  webhookDeliveries,
-  webhooks,
-} from '../database/schema/schema';
+import { WebhookDeliveryStatus, webhookDeliveries, webhooks } from '../database/schema/schema';
 import type {
   CreateWebhookDto,
   UpdateWebhookDto,
@@ -94,10 +90,7 @@ export class WebhooksService {
   // ---------------------------------------------------------------- admin CRUD
 
   async list(): Promise<WebhookDto[]> {
-    const rows = await this.db
-      .select()
-      .from(webhooks)
-      .orderBy(asc(webhooks.createdAt));
+    const rows = await this.db.select().from(webhooks).orderBy(asc(webhooks.createdAt));
     return rows.map(toDto);
   }
 
@@ -105,10 +98,7 @@ export class WebhooksService {
     return toDto(await this.getRow(id));
   }
 
-  async create(
-    dto: CreateWebhookDto,
-    adminId: string,
-  ): Promise<WebhookWithSecretDto> {
+  async create(dto: CreateWebhookDto, adminId: string): Promise<WebhookWithSecretDto> {
     const now = new Date();
     const [row] = await this.db
       .insert(webhooks)
@@ -138,11 +128,7 @@ export class WebhooksService {
     }
     if (dto.description !== undefined) set.description = dto.description;
     if (dto.enabled !== undefined) set.enabled = dto.enabled;
-    const [row] = await this.db
-      .update(webhooks)
-      .set(set)
-      .where(eq(webhooks.id, id))
-      .returning();
+    const [row] = await this.db.update(webhooks).set(set).where(eq(webhooks.id, id)).returning();
     return toDto(row);
   }
 
@@ -189,9 +175,7 @@ export class WebhooksService {
       eventId: payload.id,
       eventType: payload.type,
       payload: JSON.stringify(payload),
-      status: result.ok
-        ? WebhookDeliveryStatus.Succeeded
-        : WebhookDeliveryStatus.Failed,
+      status: result.ok ? WebhookDeliveryStatus.Succeeded : WebhookDeliveryStatus.Failed,
       attempts: 1,
       lastAttemptAt: new Date(),
       responseStatus: result.status,
@@ -216,8 +200,7 @@ export class WebhooksService {
       (hook) =>
         hook.events.includes(mapped.payload.type) &&
         (!hook.clauses?.length ||
-          (mapped.clauseIdentifier !== null &&
-            hook.clauses.includes(mapped.clauseIdentifier))),
+          (mapped.clauseIdentifier !== null && hook.clauses.includes(mapped.clauseIdentifier))),
     );
     if (targets.length === 0) return 0;
 
@@ -260,10 +243,7 @@ export class WebhooksService {
   }
 
   /** Attempts one delivery and records the outcome / schedules the retry. */
-  async attempt(
-    delivery: DeliveryRow,
-    webhook: WebhookRow,
-  ): Promise<SendResult> {
+  async attempt(delivery: DeliveryRow, webhook: WebhookRow): Promise<SendResult> {
     const payload = JSON.parse(delivery.payload) as WebhookPayload;
     const result = await this.send(webhook, delivery.id, payload);
     const attempts = delivery.attempts + 1;
@@ -312,11 +292,7 @@ export class WebhooksService {
           [EVENT_HEADER]: payload.type,
           [DELIVERY_HEADER]: deliveryId,
           [TIMESTAMP_HEADER]: String(timestamp),
-          [SIGNATURE_HEADER]: signWebhookPayload(
-            webhook.secret,
-            timestamp,
-            body,
-          ),
+          [SIGNATURE_HEADER]: signWebhookPayload(webhook.secret, timestamp, body),
         },
         body,
         redirect: 'manual',
@@ -340,11 +316,7 @@ export class WebhooksService {
   }
 
   private async getRow(id: string): Promise<WebhookRow> {
-    const [row] = await this.db
-      .select()
-      .from(webhooks)
-      .where(eq(webhooks.id, id))
-      .limit(1);
+    const [row] = await this.db.select().from(webhooks).where(eq(webhooks.id, id)).limit(1);
     if (!row) throw new NotFoundException(`Webhook ${id} not found`);
     return row;
   }

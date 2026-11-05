@@ -54,9 +54,7 @@ export class ConsentManagerController {
    */
   private async assertSelf(user: JwtPayload, orcidId: string) {
     if (user.sub !== orcidId) {
-      throw new ForbiddenException(
-        'You can only record decisions for your own ORCID iD',
-      );
+      throw new ForbiddenException('You can only record decisions for your own ORCID iD');
     }
     const verified = await this.orcidService.verifyOrcidId(orcidId);
     if (!verified) {
@@ -73,30 +71,18 @@ export class ConsentManagerController {
   })
   @Post('grant')
   @OrcidAuthenticated()
-  async grantConsent(
-    @Body() body: ConsentDecisionRequestDto,
-    @User() user: JwtPayload,
-  ) {
+  async grantConsent(@Body() body: ConsentDecisionRequestDto, @User() user: JwtPayload) {
     await this.assertSelf(user, body.orcidId);
     try {
-      await this.clauseModel.grantUserConsent(
-        body.clauseIdentifier,
-        body.orcidId,
-        Date.now(),
-      );
+      await this.clauseModel.grantUserConsent(body.clauseIdentifier, body.orcidId, Date.now());
     } catch (error: unknown) {
       this.logger.error(
         `Failed to grant consent for ${body.orcidId} on ${body.clauseIdentifier}`,
         error instanceof Error ? error.stack : String(error),
       );
-      throw toClauseHttpError(
-        error,
-        'An internal error occurred when granting consent',
-      );
+      throw toClauseHttpError(error, 'An internal error occurred when granting consent');
     }
-    this.logger.debug(
-      `Consent granted for ${body.orcidId} on ${body.clauseIdentifier}`,
-    );
+    this.logger.debug(`Consent granted for ${body.orcidId} on ${body.clauseIdentifier}`);
     return { success: true };
   }
 
@@ -107,30 +93,18 @@ export class ConsentManagerController {
   })
   @Post('revoke')
   @OrcidAuthenticated()
-  async revokeConsent(
-    @Body() body: ConsentDecisionRequestDto,
-    @User() user: JwtPayload,
-  ) {
+  async revokeConsent(@Body() body: ConsentDecisionRequestDto, @User() user: JwtPayload) {
     await this.assertSelf(user, body.orcidId);
     try {
-      await this.clauseModel.revokeUserConsent(
-        body.clauseIdentifier,
-        body.orcidId,
-        Date.now(),
-      );
+      await this.clauseModel.revokeUserConsent(body.clauseIdentifier, body.orcidId, Date.now());
     } catch (error: unknown) {
       this.logger.error(
         `Failed to revoke consent for ${body.orcidId} on ${body.clauseIdentifier}`,
         error instanceof Error ? error.stack : String(error),
       );
-      throw toClauseHttpError(
-        error,
-        'An internal error occurred when revoking consent',
-      );
+      throw toClauseHttpError(error, 'An internal error occurred when revoking consent');
     }
-    this.logger.debug(
-      `Consent revoked for ${body.orcidId} on ${body.clauseIdentifier}`,
-    );
+    this.logger.debug(`Consent revoked for ${body.orcidId} on ${body.clauseIdentifier}`);
     return { success: true };
   }
 
@@ -153,19 +127,17 @@ export class ConsentManagerController {
       .map((user) =>
         plainToInstance(UserClauseDecisionsDto, {
           user: { orcid: user.orcid_id },
-          decisions: user.userConsentDecisions.map(
-            (decision): ClauseDecisionDto => ({
-              // Only public fields: the read-model row also holds `version`
-              // (a BigInt), which JSON cannot serialize.
-              clause: {
-                identifier: decision.clause.identifier,
-                name: decision.clause.name,
-                description: decision.clause.description,
-              },
-              status: decision.status,
-              timestamp: decision.timestamp,
-            }),
-          ),
+          decisions: user.userConsentDecisions.map((decision): ClauseDecisionDto => ({
+            // Only public fields: the read-model row also holds `version`
+            // (a BigInt), which JSON cannot serialize.
+            clause: {
+              identifier: decision.clause.identifier,
+              name: decision.clause.name,
+              description: decision.clause.description,
+            },
+            status: decision.status,
+            timestamp: decision.timestamp,
+          })),
         } satisfies UserClauseDecisionsDto),
       );
 
@@ -183,13 +155,11 @@ export class ConsentManagerController {
     });
 
     return {
-      data: decisions.map(
-        (decision): ClauseUserDecisionDto => ({
-          orcid: decision.user_orcidId,
-          status: decision.status,
-          timestamp: decision.timestamp,
-        }),
-      ),
+      data: decisions.map((decision): ClauseUserDecisionDto => ({
+        orcid: decision.user_orcidId,
+        status: decision.status,
+        timestamp: decision.timestamp,
+      })),
     };
   }
 
@@ -207,9 +177,7 @@ export class ConsentManagerController {
   ): Promise<UserDecidedOnClauseDto> {
     const { orcid, clause_id } = userDto;
     if (user.sub !== orcid) {
-      throw new ForbiddenException(
-        'You can only read your own consent decisions',
-      );
+      throw new ForbiddenException('You can only read your own consent decisions');
     }
 
     const decision = await this.dbClient.query.userConsentDecisions.findFirst({

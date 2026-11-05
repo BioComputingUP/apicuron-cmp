@@ -23,6 +23,7 @@ npm link apicuron-consent
 ```
 
 After these steps you'll be able to run the application using
+
 ```bash
 npm run watch:app
 ```

@@ -27,7 +27,7 @@ services:
       - backend-data:/app/data
       # - ./consent-lib/packages/apicuron-consent-wc:/app/widget:ro
     ports:
-      - "127.0.0.1:${BACKEND_PORT:-3000}:3000"
+      - '127.0.0.1:${BACKEND_PORT:-3000}:3000'
     networks: [internal, public]
     depends_on:
       kurrentdb:
@@ -41,7 +41,7 @@ services:
     environment:
       - API_URL=${API_URL:?Set API_URL to the public URL of the backend}
     ports:
-      - "127.0.0.1:${DASHBOARD_PORT:-8080}:80"
+      - '127.0.0.1:${DASHBOARD_PORT:-8080}:80'
     networks: [public]
 
   kurrentdb:
@@ -60,7 +60,7 @@ services:
       - kurrentdb-logs:/var/log/kurrentdb
     networks: [internal]
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:2113/health/live || exit 1"]
+      test: ['CMD-SHELL', 'curl -fsS http://localhost:2113/health/live || exit 1']
       interval: 5s
       timeout: 5s
       retries: 24

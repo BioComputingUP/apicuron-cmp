@@ -1,13 +1,6 @@
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { ConfigService, Permission } from './config.service';
-import {
-  catchError,
-  combineLatest,
-  map,
-  Observable,
-  of,
-  switchMap,
-} from 'rxjs';
+import { catchError, combineLatest, map, Observable, of, switchMap } from 'rxjs';
 import { Injectable } from '@angular/core';
 
 export interface ClauseDto {
@@ -24,8 +17,7 @@ export const BackendConsentStatus = {
   Granted: 1,
   Revoked: 0,
 } as const;
-export type BackendConsentStatus =
-  (typeof BackendConsentStatus)[keyof typeof BackendConsentStatus];
+export type BackendConsentStatus = (typeof BackendConsentStatus)[keyof typeof BackendConsentStatus];
 
 export interface UserDecidedOnClauseDto {
   user: {
@@ -51,20 +43,23 @@ function bearer(token?: string): HttpHeaders | undefined {
 export class ConsentClientService {
   private apiUrl$: Observable<URL>;
 
-  constructor(protected http: HttpClient, protected config: ConfigService) {
+  constructor(
+    protected http: HttpClient,
+    protected config: ConfigService,
+  ) {
     this.apiUrl$ = this.config.get('apiUrl').pipe(
       map((urlStr) => {
         const href = urlStr.endsWith('/') ? urlStr : urlStr + '/';
         return new URL(href);
-      })
+      }),
     );
   }
 
   getClauses(): Observable<ClauseResponseDto[]> {
     return this.apiUrl$.pipe(
       switchMap((apiUrl) =>
-        this.http.get<ClauseResponseDto[]>(new URL('clauses', apiUrl.href).href)
-      )
+        this.http.get<ClauseResponseDto[]>(new URL('clauses', apiUrl.href).href),
+      ),
     );
   }
 
@@ -75,7 +70,7 @@ export class ConsentClientService {
   getUserClauseDecisionStatus(
     clauseId: string,
     orcid: string,
-    token: string
+    token: string,
   ): Observable<UserDecidedOnClauseDto> {
     return this.apiUrl$.pipe(
       switchMap((apiUrl) => {
@@ -90,34 +85,33 @@ export class ConsentClientService {
               });
             }
             throw error;
-          })
+          }),
         );
-      })
+      }),
     );
   }
 
   grantConsent(
     orcidId: string,
     clause: string | ClauseDto | Permission,
-    token?: string
+    token?: string,
   ): Observable<{ success: boolean }> {
-    const clauseIdentifier =
-      typeof clause === 'string' ? clause : clause.identifier;
+    const clauseIdentifier = typeof clause === 'string' ? clause : clause.identifier;
     return this.apiUrl$.pipe(
       switchMap((apiUrl) =>
         this.http.post<{ success: boolean }>(
           new URL('consent/grant', apiUrl.href).href,
           { orcidId, clauseIdentifier },
-          { headers: bearer(token) }
-        )
-      )
+          { headers: bearer(token) },
+        ),
+      ),
     );
   }
 
   revokeConsent(
     orcidId: string,
     clauseIdentifier: string,
-    token?: string
+    token?: string,
   ): Observable<{ success: boolean }> {
     const headers = bearer(token);
     return this.apiUrl$.pipe(
@@ -128,9 +122,9 @@ export class ConsentClientService {
             orcidId,
             clauseIdentifier,
           },
-          { headers }
-        )
-      )
+          { headers },
+        ),
+      ),
     );
   }
 
@@ -146,19 +140,16 @@ export class ConsentClientService {
       })),
       switchMap(({ permission, apiUrl }) => {
         return this.fetchUserConsentState(orcidId, permission, apiUrl);
-      })
+      }),
     );
   }
 
   fetchUserConsentState(
     orcidId: string,
     permission: Permission,
-    apiUrl: URL
+    apiUrl: URL,
   ): Observable<UserConsentState> {
-    const url = new URL(
-      `consent/${permission.identifier}/${orcidId}`,
-      apiUrl.href
-    );
+    const url = new URL(`consent/${permission.identifier}/${orcidId}`, apiUrl.href);
     return this.http.get<UserDecidedOnClauseDto>(url.href).pipe(
       catchError((error) => {
         if (error instanceof HttpErrorResponse && error.status === 404) {
@@ -188,8 +179,8 @@ export class ConsentClientService {
           'status' in consentState
             ? consentState.status === 1
             : 'hasPermission' in consentState
-            ? consentState.hasPermission
-            : false;
+              ? consentState.hasPermission
+              : false;
         return {
           user: {
             orcidId: orcidId,
@@ -197,8 +188,7 @@ export class ConsentClientService {
           permission: permission,
           hasPermission: !!hasPermission,
         };
-      })
+      }),
     );
   }
 }
-

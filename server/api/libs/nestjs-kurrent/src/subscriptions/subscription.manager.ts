@@ -13,40 +13,25 @@ import {
   ProjectionOptions,
   IProjection,
 } from '../projections/projection.decorator';
-import {
-  REACTOR_METADATA,
-  ReactorOptions,
-  IReactor,
-} from '../reactors/reactor.decorator';
+import { REACTOR_METADATA, ReactorOptions, IReactor } from '../reactors/reactor.decorator';
 import {
   ICheckpointStore,
   InMemoryCheckpointStore,
   CheckpointStoreToken,
 } from '../projections/checkpoint-store';
 import { UpcasterChain, UpcasterChainToken } from '../upcasting/upcaster';
-import {
-  DeadLetterHandlerToken,
-  SubscriptionManagerOptionsToken,
-} from './subscription.options';
-import type {
-  DeadLetterHandler,
-  SubscriptionManagerOptions,
-} from './subscription.options';
+import { DeadLetterHandlerToken, SubscriptionManagerOptionsToken } from './subscription.options';
+import type { DeadLetterHandler, SubscriptionManagerOptions } from './subscription.options';
 import { KurrentStreamSubscription } from './stream-subscription';
 
 @Injectable()
-export class KurrentSubscriptionManager
-  implements OnModuleInit, OnModuleDestroy
-{
+export class KurrentSubscriptionManager implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(KurrentSubscriptionManager.name);
   private readonly projections = new Map<
     string,
     { instance: IProjection; options: ProjectionOptions }[]
   >();
-  private readonly reactors = new Map<
-    string,
-    { instance: IReactor; options: ReactorOptions }[]
-  >();
+  private readonly reactors = new Map<string, { instance: IReactor; options: ReactorOptions }[]>();
   private readonly activeSubscriptions: KurrentStreamSubscription[] = [];
 
   constructor(
@@ -109,10 +94,8 @@ export class KurrentSubscriptionManager
         const ctor = wrapper.instance.constructor;
 
         // Check for Projection
-        const projectionOptions = Reflect.getMetadata(
-          PROJECTION_METADATA,
-          ctor,
-        ) as ProjectionOptions | undefined;
+        const projectionOptions = Reflect.getMetadata(PROJECTION_METADATA, ctor) as
+          ProjectionOptions | undefined;
         if (projectionOptions) {
           const list = this.projections.get(projectionOptions.stream) ?? [];
           list.push({
@@ -127,8 +110,7 @@ export class KurrentSubscriptionManager
 
         // Check for Reactor
         const reactorOptions = Reflect.getMetadata(REACTOR_METADATA, ctor) as
-          | ReactorOptions
-          | undefined;
+          ReactorOptions | undefined;
         if (reactorOptions) {
           const list = this.reactors.get(reactorOptions.stream) ?? [];
           list.push({
@@ -148,10 +130,7 @@ export class KurrentSubscriptionManager
    * Subscribes to KurrentDB streams for all discovered projections & reactors
    */
   private startSubscriptions(): void {
-    const streams = new Set([
-      ...this.projections.keys(),
-      ...this.reactors.keys(),
-    ]);
+    const streams = new Set([...this.projections.keys(), ...this.reactors.keys()]);
 
     for (const streamName of streams) {
       const subscription = new KurrentStreamSubscription(

@@ -19,10 +19,7 @@ export const ClauseErrors = {
  * Maps domain errors raised by the clause aggregate to HTTP errors, so clients
  * get 4xx responses for business-rule violations instead of a generic 500.
  */
-export function toClauseHttpError(
-  error: unknown,
-  fallbackMessage: string,
-): HttpException {
+export function toClauseHttpError(error: unknown, fallbackMessage: string): HttpException {
   if (error instanceof HttpException) return error;
   const message = error instanceof Error ? error.message : String(error);
   switch (message) {

@@ -10,11 +10,7 @@ import {
   Observable,
   tap,
 } from 'rxjs';
-import {
-  LoadingState,
-  skipWhileTrue,
-  switchMapWithLoading,
-} from '../../util/operators';
+import { LoadingState, skipWhileTrue, switchMapWithLoading } from '../../util/operators';
 import { OrcidProfile } from '../../model/orcid-profile.model';
 import { isValidOrcid } from '../../util/orcid-checksum';
 
@@ -40,9 +36,7 @@ export class OrcidInputSearchService {
     return this.searchingMode$.getValue();
   }
 
-  public searchQuery$ = this.searchQueryInput$
-    .asObservable()
-    .pipe(skipWhileTrue(this.disabled$));
+  public searchQuery$ = this.searchQueryInput$.asObservable().pipe(skipWhileTrue(this.disabled$));
 
   setDisabled(disabled: boolean) {
     this.inputDisabled$.next(disabled);
@@ -72,9 +66,7 @@ export class OrcidInputSearchService {
     }
   }
 
-  fetchSuggestions(
-    source: Observable<string>
-  ): Observable<LoadingState<OrcidProfile[]>> {
+  fetchSuggestions(source: Observable<string>): Observable<LoadingState<OrcidProfile[]>> {
     return source.pipe(
       debounceTime(250),
       distinctUntilChanged(),
@@ -84,7 +76,7 @@ export class OrcidInputSearchService {
         if (this.searchingMode$.getValue() !== 'searching') {
           this.openSearch();
         }
-      })
+      }),
     );
   }
 }

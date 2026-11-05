@@ -19,19 +19,19 @@ describe('ClausesComponent', () => {
       error: signal(null),
       loadClauses: vi.fn().mockResolvedValue(undefined),
       createClause: vi.fn().mockResolvedValue(undefined),
-      deleteClause: vi.fn().mockResolvedValue(undefined)
+      deleteClause: vi.fn().mockResolvedValue(undefined),
     };
 
     dialogMock = {
-      open: vi.fn().mockReturnValue({ closed: of(null) })
+      open: vi.fn().mockReturnValue({ closed: of(null) }),
     };
 
     await TestBed.configureTestingModule({
       imports: [ClausesComponent],
       providers: [
         { provide: ClauseService, useValue: clauseServiceMock },
-        { provide: Dialog, useValue: dialogMock }
-      ]
+        { provide: Dialog, useValue: dialogMock },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ClausesComponent);

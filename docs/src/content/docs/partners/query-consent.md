@@ -7,12 +7,12 @@ The CMP backend is the **authoritative source** for consent. Use [webhooks](/par
 
 ## Who can read what
 
-| Endpoint | Who | Returns |
-|----------|-----|---------|
-| `GET /consent` | **Admin** | Every user with all their decisions |
-| `GET /consent/:clause_id` | **Admin** | Every user with a decision on that clause: `{ orcid, status, timestamp }` |
-| `GET /consent/:clause_id/:orcid` | **The ORCID user themselves** | That user's decision on that clause |
-| `GET /clauses` | Anyone | Active clauses (`?includeDeleted=true` for all) |
+| Endpoint                         | Who                           | Returns                                                                   |
+| -------------------------------- | ----------------------------- | ------------------------------------------------------------------------- |
+| `GET /consent`                   | **Admin**                     | Every user with all their decisions                                       |
+| `GET /consent/:clause_id`        | **Admin**                     | Every user with a decision on that clause: `{ orcid, status, timestamp }` |
+| `GET /consent/:clause_id/:orcid` | **The ORCID user themselves** | That user's decision on that clause                                       |
+| `GET /clauses`                   | Anyone                        | Active clauses (`?includeDeleted=true` for all)                           |
 
 The single-user endpoint is how the widget shows users their own status. Nobody else, admins included, can call it with another person's ORCID iD; admins use the bulk endpoints instead.
 
@@ -39,11 +39,11 @@ Admin tokens are valid for 12 hours. For automated jobs, prefer webhooks, which 
 }
 ```
 
-| Result | Meaning | What to do |
-|--------|---------|------------|
-| `status: 1` | Granted | You may process the data for this clause's purpose. |
-| `status: 0` | Revoked | Stop processing, and exclude the data. |
-| HTTP `404` | Never decided | Treat as **no consent**. |
+| Result      | Meaning       | What to do                                          |
+| ----------- | ------------- | --------------------------------------------------- |
+| `status: 1` | Granted       | You may process the data for this clause's purpose. |
+| `status: 0` | Revoked       | Stop processing, and exclude the data.              |
+| HTTP `404`  | Never decided | Treat as **no consent**.                            |
 
 ## Freshness
 

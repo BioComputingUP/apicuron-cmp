@@ -36,27 +36,22 @@ export class OrcidService {
       (this.isSandbox ? SandboxUrls.publicApi : orcidUrls.publicApi);
     this.orcidUrl = new URL(orcidApiUrl);
     if (this.isSandbox) {
-      this.logger.warn(
-        'ORCID sandbox mode is enabled. Never use it in production.',
-      );
+      this.logger.warn('ORCID sandbox mode is enabled. Never use it in production.');
     }
     this.logger.debug(`Using ORCID API URL: ${this.orcidUrl.href}`);
   }
 
   async expandedSearch(solrQuery: string) {
-    const response = await this.httpService.axiosRef.get(
-      `${this.orcidUrl.href}expanded-search`,
-      {
-        params: {
-          q: solrQuery,
-          rows: 20,
-        },
-        headers: {
-          Accept: 'application/orcid+json',
-        },
-        validateStatus: () => true,
+    const response = await this.httpService.axiosRef.get(`${this.orcidUrl.href}expanded-search`, {
+      params: {
+        q: solrQuery,
+        rows: 20,
       },
-    );
+      headers: {
+        Accept: 'application/orcid+json',
+      },
+      validateStatus: () => true,
+    });
 
     return response;
   }
@@ -73,9 +68,7 @@ export class OrcidService {
       throw new Error('ORCID OAuth credentials are not configured');
     }
 
-    const tokenUrl = this.isSandbox
-      ? SandboxUrls.oauthToken
-      : orcidUrls.oauthToken;
+    const tokenUrl = this.isSandbox ? SandboxUrls.oauthToken : orcidUrls.oauthToken;
 
     const params = new URLSearchParams();
     params.append('client_id', clientId);
@@ -89,16 +82,12 @@ export class OrcidService {
     }
 
     try {
-      const response = await this.httpService.axiosRef.post(
-        tokenUrl,
-        params.toString(),
-        {
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            Accept: 'application/json',
-          },
+      const response = await this.httpService.axiosRef.post(tokenUrl, params.toString(), {
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          Accept: 'application/json',
         },
-      );
+      });
 
       const data = response.data as OrcidTokenResponse;
       if (!data || !data.orcid) {
@@ -112,13 +101,9 @@ export class OrcidService {
       };
     } catch (error: unknown) {
       const err = error as Error & { response?: { data?: unknown } };
-      const errorMsg = err.response?.data
-        ? JSON.stringify(err.response.data)
-        : err.message;
+      const errorMsg = err.response?.data ? JSON.stringify(err.response.data) : err.message;
       this.logger.error(`ORCID OAuth token exchange failed: ${errorMsg}`);
-      throw new UnauthorizedException(
-        `Failed to authenticate with ORCID: ${errorMsg}`,
-      );
+      throw new UnauthorizedException(`Failed to authenticate with ORCID: ${errorMsg}`);
     }
   }
 
@@ -135,25 +120,18 @@ export class OrcidService {
       return false;
     }
     try {
-      const baseRegistryUrl = this.isSandbox
-        ? SandboxUrls.baseRegistry
-        : orcidUrls.baseRegistry;
+      const baseRegistryUrl = this.isSandbox ? SandboxUrls.baseRegistry : orcidUrls.baseRegistry;
 
-      const response = await this.httpService.axiosRef.get(
-        `${baseRegistryUrl}${orcidId}`,
-        {
-          headers: {
-            Accept: 'application/json',
-          },
-          validateStatus: (status) => status === 200,
+      const response = await this.httpService.axiosRef.get(`${baseRegistryUrl}${orcidId}`, {
+        headers: {
+          Accept: 'application/json',
         },
-      );
+        validateStatus: (status) => status === 200,
+      });
       return !!response.data;
     } catch (error: unknown) {
       const err = error as Error;
-      this.logger.error(
-        `Error verifying ORCID ID ${orcidId} on ORCID: ${err.message}`,
-      );
+      this.logger.error(`Error verifying ORCID ID ${orcidId} on ORCID: ${err.message}`);
       return false;
     }
   }
@@ -165,9 +143,7 @@ export class OrcidService {
     callbackUrl: string;
   } {
     const clientId = this.config.get<string>('ORCID_CLIENT_ID') || '';
-    const authorizeUrl = this.isSandbox
-      ? SandboxUrls.oauthAuthorize
-      : orcidUrls.oauthAuthorize;
+    const authorizeUrl = this.isSandbox ? SandboxUrls.oauthAuthorize : orcidUrls.oauthAuthorize;
 
     let callbackUrl = this.config.get<string>('ORCID_REDIRECT_URI') || '';
     if (!callbackUrl && originOrBaseUrl) {

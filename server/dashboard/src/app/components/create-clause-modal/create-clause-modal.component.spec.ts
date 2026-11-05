@@ -11,14 +11,12 @@ describe('CreateClauseModalComponent', () => {
 
   beforeEach(async () => {
     dialogRefMock = {
-      close: vi.fn()
+      close: vi.fn(),
     };
 
     await TestBed.configureTestingModule({
       imports: [CreateClauseModalComponent, ReactiveFormsModule],
-      providers: [
-        { provide: DialogRef, useValue: dialogRefMock }
-      ]
+      providers: [{ provide: DialogRef, useValue: dialogRefMock }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CreateClauseModalComponent);
@@ -45,14 +43,14 @@ describe('CreateClauseModalComponent', () => {
     component.form.setValue({
       identifier: 'valid-slug',
       name: 'Valid Name',
-      description: 'Valid Desc'
+      description: 'Valid Desc',
     });
     expect(component.form.valid).toBe(true);
     component.onSubmit();
     expect(dialogRefMock.close).toHaveBeenCalledWith({
       identifier: 'valid-slug',
       name: 'Valid Name',
-      description: 'Valid Desc'
+      description: 'Valid Desc',
     });
   });
 });
@@ -65,7 +63,10 @@ describe('CreateClauseModalComponent (edit mode)', () => {
       imports: [CreateClauseModalComponent],
       providers: [
         { provide: DialogRef, useValue: { close } },
-        { provide: DIALOG_DATA, useValue: { identifier: 'share', name: 'Share', description: 'd', isDeleted: false } },
+        {
+          provide: DIALOG_DATA,
+          useValue: { identifier: 'share', name: 'Share', description: 'd', isDeleted: false },
+        },
       ],
     }).compileComponents();
     const fixture = TestBed.createComponent(CreateClauseModalComponent);

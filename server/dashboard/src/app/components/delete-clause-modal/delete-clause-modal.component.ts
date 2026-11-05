@@ -6,7 +6,7 @@ import { Clause } from '../../models/clause.model';
   selector: 'app-delete-clause-modal',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './delete-clause-modal.component.html'
+  templateUrl: './delete-clause-modal.component.html',
 })
 export class DeleteClauseModalComponent {
   dialogRef = inject(DialogRef);

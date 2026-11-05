@@ -9,7 +9,7 @@ A **webhook** tells another system, such as APICURON or one of your own services
 
 1. Open **Webhooks** and click **Add endpoint**.
 2. Enter the **URL** the receiving system gave you, e.g. APICURON's endpoint.
-3. Choose the **events**: *Consent granted* and *Consent revoked* are selected by default. Add clause events only if the receiver asks for them.
+3. Choose the **events**: _Consent granted_ and _Consent revoked_ are selected by default. Add clause events only if the receiver asks for them.
 4. Optionally limit the webhook to specific **clauses**, e.g. only `share-with-apicuron` for APICURON.
 5. Save. The dashboard shows the **signing secret once**. Copy it and send it to the receiving team over a secure channel (not plain email). They use it to verify that messages really come from your CMP.
 6. Click **Send test** to check that the receiver answers.

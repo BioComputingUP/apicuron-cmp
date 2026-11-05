@@ -20,12 +20,9 @@ describe('DashboardComponent', () => {
       imports: [DashboardComponent, DummyComponent],
       providers: [
         { provide: AuthService, useValue: authServiceMock },
-        provideRouter([
-          { path: 'login', component: DummyComponent }
-        ])
-      ]
-    })
-    .compileComponents();
+        provideRouter([{ path: 'login', component: DummyComponent }]),
+      ],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(DashboardComponent);
     component = fixture.componentInstance;
@@ -39,9 +36,9 @@ describe('DashboardComponent', () => {
   it('should call AuthService logout and navigate to login on logout', () => {
     const router = TestBed.inject(Router);
     const navigateSpy = vi.spyOn(router, 'navigate');
-    
+
     component.logout();
-    
+
     expect(authServiceMock.logout).toHaveBeenCalled();
     expect(navigateSpy).toHaveBeenCalledWith(['/login']);
   });

@@ -1,9 +1,5 @@
 import { AggregateRoot } from '@nestjs/cqrs';
-import {
-  DomainEvent,
-  isRecordedEvent,
-  RecordedEvent,
-} from '../events/domain-event';
+import { DomainEvent, isRecordedEvent, RecordedEvent } from '../events/domain-event';
 
 export abstract class EventSourcedAggregateRoot extends AggregateRoot {
   private _version: bigint = -1n;
@@ -25,10 +21,7 @@ export abstract class EventSourcedAggregateRoot extends AggregateRoot {
 
     // If base @nestjs/cqrs identified a POJO (constructor name === 'Object'),
     // extract its domain event .type property.
-    if (
-      name === 'Object' &&
-      typeof (event as Record<string, unknown>)?.type === 'string'
-    ) {
+    if (name === 'Object' && typeof (event as Record<string, unknown>)?.type === 'string') {
       return (event as { type: string }).type;
     }
 

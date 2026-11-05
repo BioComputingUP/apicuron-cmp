@@ -14,7 +14,7 @@ vi.mock('jwt-decode', () => {
         return { exp: Math.floor(Date.now() / 1000) + 3600 };
       }
       throw new Error('Invalid token');
-    })
+    }),
   };
 });
 
@@ -24,7 +24,7 @@ describe('AuthService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule]
+      imports: [HttpClientTestingModule],
     });
     service = TestBed.inject(AuthService);
     httpMock = TestBed.inject(HttpTestingController);
@@ -42,8 +42,8 @@ describe('AuthService', () => {
 
   it('should login and set token', () => {
     const mockResponse = { access_token: 'fake-token' };
-    
-    service.login({ username: 'test', password: 'password' }).subscribe(res => {
+
+    service.login({ username: 'test', password: 'password' }).subscribe((res) => {
       expect(res).toEqual(mockResponse);
       expect(localStorage.getItem('access_token')).toBe('fake-token');
     });
@@ -61,20 +61,20 @@ describe('AuthService', () => {
 
   it('should check if logged in', () => {
     // 1. No token
-    service.isLoggedIn().subscribe(loggedIn => {
+    service.isLoggedIn().subscribe((loggedIn) => {
       expect(loggedIn).toBe(false);
     });
 
     // 2. Expired token
     localStorage.setItem('access_token', 'expired-token');
-    service.isLoggedIn().subscribe(loggedIn => {
+    service.isLoggedIn().subscribe((loggedIn) => {
       expect(loggedIn).toBe(false);
       expect(localStorage.getItem('access_token')).toBeNull();
     });
 
     // 3. Valid token (calls backend and returns valid)
     localStorage.setItem('access_token', 'valid-token');
-    service.isLoggedIn().subscribe(loggedIn => {
+    service.isLoggedIn().subscribe((loggedIn) => {
       expect(loggedIn).toBe(true);
     });
     const req = httpMock.expectOne(`${environment.apiUrl}/admin-auth/validate`);
@@ -83,7 +83,7 @@ describe('AuthService', () => {
 
     // 4. Server rejects token (e.g. invalid signature/switched key)
     localStorage.setItem('access_token', 'valid-token');
-    service.isLoggedIn().subscribe(loggedIn => {
+    service.isLoggedIn().subscribe((loggedIn) => {
       expect(loggedIn).toBe(false);
       expect(localStorage.getItem('access_token')).toBeNull();
     });

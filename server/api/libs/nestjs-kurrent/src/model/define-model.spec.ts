@@ -34,29 +34,20 @@ describe('defineModel', () => {
 
     it('should evolve state correctly', () => {
       let state = TestModel.decider.initialState();
-      state = TestModel.decider.evolve(
-        state,
-        TestEvent.create({ value: 'updated' }),
-      );
+      state = TestModel.decider.evolve(state, TestEvent.create({ value: 'updated' }));
       expect(state).toEqual({ value: 'updated' });
     });
 
     it('should decide correctly and return events', () => {
       const state = TestModel.decider.initialState();
-      const events = TestModel.decider.decide(
-        { type: 'updateValue', args: ['updated'] },
-        state,
-      );
+      const events = TestModel.decider.decide({ type: 'updateValue', args: ['updated'] }, state);
       expect(events).toEqual(TestEvent.create({ value: 'updated' }));
     });
 
     it('should decide correctly and throw error from business logic', () => {
       const state = { value: 'same' };
       expect(() => {
-        TestModel.decider.decide(
-          { type: 'updateValue', args: ['same'] },
-          state,
-        );
+        TestModel.decider.decide({ type: 'updateValue', args: ['same'] }, state);
       }).toThrow('Value is already set');
     });
   });

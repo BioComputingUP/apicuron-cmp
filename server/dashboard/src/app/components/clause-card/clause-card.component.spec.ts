@@ -9,12 +9,12 @@ describe('ClauseCardComponent', () => {
     identifier: 'mock-id',
     name: 'Mock Clause',
     description: 'Mock Desc',
-    isDeleted: false
+    isDeleted: false,
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ClauseCardComponent]
+      imports: [ClauseCardComponent],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ClauseCardComponent);
@@ -28,7 +28,7 @@ describe('ClauseCardComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('mock-id');
 
     let emittedClause: Clause | undefined;
-    component.delete.subscribe(c => emittedClause = c);
+    component.delete.subscribe((c) => (emittedClause = c));
 
     component.onDelete();
     expect(emittedClause).toEqual(mockClause);

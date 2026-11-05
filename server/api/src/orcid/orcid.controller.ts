@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  Post,
-  Query,
-  Req,
-  Res,
-} from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query, Req, Res } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { OrcidService } from './orcid.service';
 import { type Request, type Response } from 'express';
@@ -87,10 +78,7 @@ export class OrcidController {
   })
   async exchangeCode(@Body() body: { code: string; redirectUri?: string }) {
     const result = await this.orcid.exchangeCode(body.code, body.redirectUri);
-    const localToken = await this.orcid.generateLocalToken(
-      result.orcid,
-      result.name,
-    );
+    const localToken = await this.orcid.generateLocalToken(result.orcid, result.name);
     return {
       access_token: localToken,
       orcid: result.orcid,

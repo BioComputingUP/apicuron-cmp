@@ -8,13 +8,23 @@ const response = {
     {
       user: { orcid: '0000-0002-1825-0097' },
       decisions: [
-        { clause: { identifier: 'share', name: 'Share' }, status: 1, timestamp: '2026-01-02T00:00:00Z' },
-        { clause: { identifier: 'other', name: 'Other' }, status: 0, timestamp: '2026-01-01T00:00:00Z' },
+        {
+          clause: { identifier: 'share', name: 'Share' },
+          status: 1,
+          timestamp: '2026-01-02T00:00:00Z',
+        },
+        {
+          clause: { identifier: 'other', name: 'Other' },
+          status: 0,
+          timestamp: '2026-01-01T00:00:00Z',
+        },
       ],
     },
     {
       user: { orcid: '0000-0001-5109-3700' },
-      decisions: [{ clause: { identifier: 'share' }, status: 0, timestamp: '2026-01-03T00:00:00Z' }],
+      decisions: [
+        { clause: { identifier: 'share' }, status: 0, timestamp: '2026-01-03T00:00:00Z' },
+      ],
     },
   ],
 };

@@ -2,7 +2,7 @@
 
 Angular 22 dashboard for CMP administrators: clauses, consent decisions, contributors and webhooks.
 
-- User documentation: [`docs`](../../docs) → *For administrators*.
+- User documentation: [`docs`](../../docs) → _For administrators_.
 - Contributor notes (Node version, scripts): root [`README.md`](../../README.md#development) and the `cmp-dashboard` skill in `.agents/skills`.
 
 ```bash

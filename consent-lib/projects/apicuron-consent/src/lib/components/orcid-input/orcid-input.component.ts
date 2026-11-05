@@ -15,10 +15,7 @@ import { OrcidProfile } from '../../model/orcid-profile.model';
 import { ComponentConf, ConfigService } from '../../services/config.service';
 import { ApicuronConsentService } from '../../apicuron-consent.service';
 import { FormControl } from '@angular/forms';
-import {
-  OrcidInputSearchService,
-  SearchMode,
-} from './orcid-input-search.service';
+import { OrcidInputSearchService, SearchMode } from './orcid-input-search.service';
 import { isValidOrcid } from '../../util/orcid-checksum';
 
 @Component({
@@ -48,11 +45,11 @@ export class OrcidInputComponent implements OnInit, OnDestroy {
     protected config: ConfigService,
     private el: ElementRef,
     protected consentService: ApicuronConsentService,
-    protected inputService: OrcidInputSearchService
+    protected inputService: OrcidInputSearchService,
   ) {
     this.selectedOrcidProfile = this.consentService.selectedProfile$;
     this.userSelected$ = this.selectedOrcidProfile.valueChanges.pipe(
-      startWith(this.selectedOrcidProfile.value)
+      startWith(this.selectedOrcidProfile.value),
     );
     this.config$ = this.config.config$;
     this.placeholder$ = this.config.get('orcidInputPlaceholder');
@@ -80,9 +77,7 @@ export class OrcidInputComponent implements OnInit, OnDestroy {
   @Input('value') set initOrcidProfile(profile: OrcidProfile | string) {
     if (typeof profile === 'string') {
       if (!isValidOrcid(profile)) {
-        throw new Error(
-          'Invalid ORCID string provided to orcid-input component'
-        );
+        throw new Error('Invalid ORCID string provided to orcid-input component');
       }
       this.consentService.setSelectedProfile(profile);
       return;
@@ -91,9 +86,7 @@ export class OrcidInputComponent implements OnInit, OnDestroy {
       const profileInstance = new OrcidProfile().deserialize({ ...profile });
       this.selectedOrcidProfile.setValue(profileInstance);
     } catch (e) {
-      throw new Error(
-        'Invalid ORCIDProfile object provided to orcid-input component'
-      );
+      throw new Error('Invalid ORCIDProfile object provided to orcid-input component');
     }
   }
 
@@ -117,7 +110,7 @@ export class OrcidInputComponent implements OnInit, OnDestroy {
         tap((profile) => {
           this.inputService.searchMode = profile == null ? 'idle' : 'selected';
         }),
-        takeUntil(this.destroy$)
+        takeUntil(this.destroy$),
       )
       .subscribe();
   }

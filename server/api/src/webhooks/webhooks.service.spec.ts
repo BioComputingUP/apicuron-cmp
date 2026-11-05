@@ -3,11 +3,7 @@ import type { DBClient } from '../database';
 import { openDatabase } from '../database/database.providers';
 import * as schema from '../database/schema/schema';
 import { verifyWebhookSignature } from './webhook-signing';
-import {
-  MAX_ATTEMPTS,
-  RETRY_SCHEDULE_MS,
-  WebhooksService,
-} from './webhooks.service';
+import { MAX_ATTEMPTS, RETRY_SCHEDULE_MS, WebhooksService } from './webhooks.service';
 
 const grant = (id: string, clause = 'share'): RecordedEvent =>
   ({
@@ -35,42 +31,25 @@ describe('WebhooksService', () => {
   beforeEach(() => {
     db.$client.exec('DELETE FROM webhook_deliveries');
     db.$client.exec('DELETE FROM webhooks');
-    fetchSpy = jest
-      .spyOn(global, 'fetch')
-      .mockResolvedValue(new Response(null, { status: 204 }));
+    fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue(new Response(null, { status: 204 }));
   });
 
   afterEach(() => fetchSpy.mockRestore());
   afterAll(() => db.$client.close());
 
   it('creates a webhook with consent events by default and returns the secret once', async () => {
-    const created = await service.create(
-      { url: 'https://example.org/hook' },
-      '1',
-    );
+    const created = await service.create({ url: 'https://example.org/hook' }, '1');
     expect(created.secret).toMatch(/^whsec_/);
-    expect(created.events).toEqual([
-      'UserGrantedConsent',
-      'UserRevokedConsent',
-    ]);
+    expect(created.events).toEqual(['UserGrantedConsent', 'UserRevokedConsent']);
     const [listed] = await service.list();
     expect(listed).not.toHaveProperty('secret');
   });
 
   it('enqueues idempotently and respects event + clause filters', async () => {
     await service.create({ url: 'https://a.example/hook' }, '1');
-    await service.create(
-      { url: 'https://b.example/hook', clauses: ['other'] },
-      '1',
-    );
-    await service.create(
-      { url: 'https://c.example/hook', events: ['ClauseCreated'] },
-      '1',
-    );
-    await service.create(
-      { url: 'https://d.example/hook', enabled: false },
-      '1',
-    );
+    await service.create({ url: 'https://b.example/hook', clauses: ['other'] }, '1');
+    await service.create({ url: 'https://c.example/hook', events: ['ClauseCreated'] }, '1');
+    await service.create({ url: 'https://d.example/hook', enabled: false }, '1');
 
     expect(await service.enqueueForEvent(grant('e1'))).toBe(1);
     await service.enqueueForEvent(grant('e1')); // replay
@@ -128,13 +107,13 @@ describe('WebhooksService', () => {
       expect(row.attempts).toBe(i);
       if (i < MAX_ATTEMPTS) {
         expect(row.status).toBe('pending');
-        expect(
-          row.nextAttemptAt!.getTime() - row.lastAttemptAt!.getTime(),
-        ).toBe(RETRY_SCHEDULE_MS[i - 1]);
+        expect(row.nextAttemptAt!.getTime() - row.lastAttemptAt!.getTime()).toBe(
+          RETRY_SCHEDULE_MS[i - 1],
+        );
         // not due before the backoff elapses
-        expect(
-          await service.findDue(new Date(row.lastAttemptAt!.getTime() + 1), 10),
-        ).toHaveLength(0);
+        expect(await service.findDue(new Date(row.lastAttemptAt!.getTime() + 1), 10)).toHaveLength(
+          0,
+        );
         now = new Date(row.nextAttemptAt!.getTime() + 1);
       } else {
         expect(row.status).toBe('failed');

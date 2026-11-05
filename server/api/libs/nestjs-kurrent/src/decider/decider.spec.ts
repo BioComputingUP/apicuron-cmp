@@ -11,17 +11,10 @@ type GrantConsentCommand = {
   orcidId: string;
   permission: string;
 };
-type ConsentGrantedEvent = DomainEvent<
-  'ConsentGranted',
-  { orcidId: string; permission: string }
->;
+type ConsentGrantedEvent = DomainEvent<'ConsentGranted', { orcidId: string; permission: string }>;
 
 describe('Pure Decider Pattern', () => {
-  const decider: Decider<
-    ConsentState,
-    GrantConsentCommand,
-    ConsentGrantedEvent
-  > = {
+  const decider: Decider<ConsentState, GrantConsentCommand, ConsentGrantedEvent> = {
     initialState: () => ({ orcidId: '', permissions: [] }),
     evolve: (state, event) => {
       if (event.type === 'ConsentGranted') {
@@ -82,10 +75,7 @@ describe('Pure Decider Pattern', () => {
       data: { orcidId: '0000-0001', permission: 'read' },
     });
 
-    const nextState = decider.evolve(
-      initialState,
-      result as ConsentGrantedEvent,
-    );
+    const nextState = decider.evolve(initialState, result as ConsentGrantedEvent);
 
     // Command again with same permission should return empty array
     const idempotentResult = decider.decide(

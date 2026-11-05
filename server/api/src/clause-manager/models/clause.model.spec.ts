@@ -1,9 +1,5 @@
 import { clauseContentHash } from './clause-hash';
-import {
-  Decider,
-  DomainEvent,
-  RecordedEvent,
-} from '@biocomputingup/nestjs-kurrent';
+import { Decider, DomainEvent, RecordedEvent } from '@biocomputingup/nestjs-kurrent';
 import { ClauseEvents } from './clause.event';
 import { ClauseModel } from './clause.model';
 
@@ -107,10 +103,7 @@ describe('ClauseModel', () => {
       );
 
       expect(() => {
-        decider.decide(
-          { type: 'grantUserConsent', args: ['invalid-orcid', 1234567890] },
-          state,
-        );
+        decider.decide({ type: 'grantUserConsent', args: ['invalid-orcid', 1234567890] }, state);
       }).toThrow('Invalid ORCID ID');
     });
 
@@ -159,10 +152,7 @@ describe('ClauseModel', () => {
       );
 
       expect(() => {
-        decider.decide(
-          { type: 'revokeUserConsent', args: ['invalid-orcid', 1234567890] },
-          state,
-        );
+        decider.decide({ type: 'revokeUserConsent', args: ['invalid-orcid', 1234567890] }, state);
       }).toThrow('Invalid ORCID ID');
     });
   });

@@ -22,14 +22,14 @@ The APICURON Consent Management Platform is designed to be an infrastructure com
 
 In accordance with the regulation mentioned above, this section will outline the specifications that need to be aligned to offer proper, reasonable mechanisms enabling compliance.
 
-1. Storage System  
-   1. Includes auditing features to be used for demonstrating compliance  
-2. A user interface for providing and withdrawing consent  
-   1. Integrates a mechanism to present the privacy policy documents to users.  
-   2. Collects informed, explicit, and unambiguous consent.  
-3. An application programming interface  
-   1. Gives secure access to consent-related data  
-   2. Offers means to react to consent withdrawals (e.g, webhooks) actively  
+1. Storage System
+   1. Includes auditing features to be used for demonstrating compliance
+2. A user interface for providing and withdrawing consent
+   1. Integrates a mechanism to present the privacy policy documents to users.
+   2. Collects informed, explicit, and unambiguous consent.
+3. An application programming interface
+   1. Gives secure access to consent-related data
+   2. Offers means to react to consent withdrawals (e.g, webhooks) actively
 4. Portability  
    This system needs to be easily portable and deployable on various infrastructure environments (on-prem, cloud, etc).
 
@@ -38,10 +38,10 @@ The specification mentioned above does help apply GDPR principles and comply wit
 
 \- Complete Compliance: Here are some examples of articles where the specification above is not fit to assist in compliance.
 
-* Article 15 Right of access by the data subject  
+- Article 15 Right of access by the data subject  
   The specification includes a system that only stores consent and does not fall within other personal data that may be stored on different infrastructure components.
 
-* Article 17 Right to erasure  
+- Article 17 Right to erasure  
   The specification describes only a system to store consent data, which does not fall within the right to erasure, as it is a necessary processing of data to demonstrate compliance with the regulation. Any other personal data outside the scope of the specification is subject to this regulation.
 
 ### Architecture: Components & Tools
@@ -70,7 +70,7 @@ Although the Event Sourcing pattern was initially developed to improve scalabili
 
 Tools used: **KurrentDB**![][image1]Figure depicting Event Sourcing pattern architecture, source: [azure](https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing)
 
-###   Workflows
+### Workflows
 
 After identifying the elements of the system, this section will elaborate on the interactions of these elements within and outside the system. Of course, these interactions independently describe very little. Therefore, this section will describe these interactions through workflows with overlapping logical components and implementations that all serve different purposes based on the workflow.
 
@@ -78,8 +78,8 @@ After identifying the elements of the system, this section will elaborate on the
 
 Using the web component, users can offer or withdraw consent. The web component would make API calls to the consent management web server, which performs multiple actions in parallel.
 
-* Update the event log in the database with the new event  
-* Publish a new state in the API, which means that every subscriber on the web API can get an event about the updated consent of the user, which includes APICURON & partner resources.
+- Update the event log in the database with the new event
+- Publish a new state in the API, which means that every subscriber on the web API can get an event about the updated consent of the user, which includes APICURON & partner resources.
 
 #### Query Consent Data
 
@@ -91,12 +91,12 @@ The system architecture mandates that the Web Server function as the authoritati
 
 Each project pins its Node version in `.nvmrc`. Run `nvm use` in each folder.
 
-| Project | Folder | Node | Framework |
-|---------|--------|------|-----------|
-| Backend | `server/api/` | 22 (`lts/jod`) | NestJS 11, CQRS, Drizzle + SQLite, KurrentDB |
-| Consent widget | `consent-lib/` | 16 (`lts/gallium`) | Angular 14 library + Angular Elements |
-| Dashboard | `server/dashboard/` | 24 | Angular 22 |
-| Docs | `docs/` | 24 | Astro Starlight |
+| Project        | Folder              | Node               | Framework                                    |
+| -------------- | ------------------- | ------------------ | -------------------------------------------- |
+| Backend        | `server/api/`       | 22 (`lts/jod`)     | NestJS 11, CQRS, Drizzle + SQLite, KurrentDB |
+| Consent widget | `consent-lib/`      | 16 (`lts/gallium`) | Angular 14 library + Angular Elements        |
+| Dashboard      | `server/dashboard/` | 24                 | Angular 22                                   |
+| Docs           | `docs/`             | 24                 | Astro Starlight                              |
 
 ### Running the stack locally
 
@@ -115,26 +115,26 @@ Register an app at <https://sandbox.orcid.org> with the redirect URI `http://loc
 
 ### Backend
 
-| Command (in `server/api/`) | Purpose |
-|-------------------------|---------|
-| `npm run start:dev` | Watch mode |
-| `npm test` / `npm run test:e2e` | Jest unit tests / e2e against a real KurrentDB (`docker compose up -d kurrentdb`) |
-| `npm run lint` / `npm run format` | ESLint / Prettier |
-| `npm run db:generate` | Generate a migration from `src/database/schema` into `drizzle/` (applied automatically on startup) |
-| `npm run create-admin` | Create an admin interactively (runs the compiled CLI: build or `start:dev` first) |
-| `npm run build` / `npm run start:prod` | Production build (`dist/src/main.js`) |
+| Command (in `server/api/`)             | Purpose                                                                                            |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `npm run start:dev`                    | Watch mode                                                                                         |
+| `npm test` / `npm run test:e2e`        | Jest unit tests / e2e against a real KurrentDB (`docker compose up -d kurrentdb`)                  |
+| `npm run lint` / `npm run format`      | ESLint / Prettier                                                                                  |
+| `npm run db:generate`                  | Generate a migration from `src/database/schema` into `drizzle/` (applied automatically on startup) |
+| `npm run create-admin`                 | Create an admin interactively (runs the compiled CLI: build or `start:dev` first)                  |
+| `npm run build` / `npm run start:prod` | Production build (`dist/src/main.js`)                                                              |
 
 The KurrentDB integration is the local library `server/api/libs/nestjs-kurrent`, imported as `@biocomputingup/nestjs-kurrent`. To rebuild the SQLite read model, delete the file at `DB_FILE_PATH` and restart; the projector replays every event.
 
 ### Consent widget
 
-| Command (in `consent-lib/`) | Purpose |
-|--------------------------------------|---------|
-| `npm run watch:app` | Library + Tailwind in watch mode + demo app |
-| `npm run build:lib` | Build the Angular library |
-| `npm run build:wc` | Build the production web component into `packages/apicuron-consent-wc/` (`build:wc:dev` for a dev build) |
-| `npm run serve:demo` | Serve the demo page using the built widget |
-| `npm run test:lib` | Karma tests |
+| Command (in `consent-lib/`) | Purpose                                                                                                  |
+| --------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `npm run watch:app`         | Library + Tailwind in watch mode + demo app                                                              |
+| `npm run build:lib`         | Build the Angular library                                                                                |
+| `npm run build:wc`          | Build the production web component into `packages/apicuron-consent-wc/` (`build:wc:dev` for a dev build) |
+| `npm run serve:demo`        | Serve the demo page using the built widget                                                               |
+| `npm run test:lib`          | Karma tests                                                                                              |
 
 ### Dashboard
 
@@ -142,7 +142,7 @@ In `server/dashboard/`: `npm start` serves on :4200, and `npm test` runs Vitest.
 
 ### Releases & production
 
-- Production: `docker compose -f docker-compose.prod.yml up -d --build` (see the docs site, *Deploy*).
+- Production: `docker compose -f docker-compose.prod.yml up -d --build` (see the docs site, _Deploy_).
 - Widget packages: push a tag `consent-lib-vX.Y.Z`; `.github/workflows/release-consent-lib.yml` publishes `@biocomputingup/apicuron-consent` and `@biocomputingup/apicuron-consent-wc` (needs the `NPM_TOKEN` secret). Then pin that version in `server/api/package.json`.
 - CI: `.github/workflows/ci.yml` runs the backend (unit + e2e with KurrentDB), consent-lib and dashboard tests.
 

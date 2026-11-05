@@ -54,9 +54,7 @@ describe('OrcidController', () => {
       } as unknown as Request;
 
       const result = controller.getOauthConfig(mockReq);
-      expect(mockOrcidService.getPublicOauthConfig).toHaveBeenCalledWith(
-        'http://localhost:3000',
-      );
+      expect(mockOrcidService.getPublicOauthConfig).toHaveBeenCalledWith('http://localhost:3000');
       expect(result.clientId).toBe('test-client');
     });
   });
@@ -70,9 +68,7 @@ describe('OrcidController', () => {
 
       controller.oauthCallback(mockRes);
       expect(mockRes.type).toHaveBeenCalledWith('html');
-      expect(mockRes.send).toHaveBeenCalledWith(
-        expect.stringContaining('ORCID_AUTH_CODE'),
-      );
+      expect(mockRes.send).toHaveBeenCalledWith(expect.stringContaining('ORCID_AUTH_CODE'));
     });
 
     it('should only target the allowed origins, never "*"', () => {

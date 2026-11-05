@@ -55,9 +55,7 @@ export class WidgetService implements OnModuleInit {
     const candidates: string[] = [];
     if (configured) candidates.push(resolve(configured));
     try {
-      candidates.push(
-        dirname(require.resolve(`${WIDGET_PACKAGE}/package.json`)),
-      );
+      candidates.push(dirname(require.resolve(`${WIDGET_PACKAGE}/package.json`)));
     } catch {
       // package not installed
     }
@@ -69,9 +67,7 @@ export class WidgetService implements OnModuleInit {
       const path = join(dir, file);
       if (!existsSync(path)) continue;
       try {
-        const json = JSON.parse(
-          readFileSync(path, 'utf8'),
-        ) as Partial<WidgetManifest>;
+        const json = JSON.parse(readFileSync(path, 'utf8')) as Partial<WidgetManifest>;
         if (json.version) {
           return {
             name: json.name ?? WIDGET_PACKAGE,

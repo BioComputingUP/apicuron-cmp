@@ -13,8 +13,7 @@ const ExampleConfig: ConfigInput = {
     'https://raw.githubusercontent.com/intact-portal/intact-portal-documentation/master/assets/IntAct-and-Complex-Portal-websites-privacy-notice.pdf',
   tosUrl: 'https://www.ebi.ac.uk/about/terms-of-use/',
   orcidInputLabel: 'Enter your ORCID ID (Example of Data Submission)',
-  searchHint:
-    'You can link your Account to your ORCID ID to get credited for your contributions.',
+  searchHint: 'You can link your Account to your ORCID ID to get credited for your contributions.',
   permission_name: 'Example Permission',
   permission_description: 'This is an example permission description.',
   permission_identifier: 'example_permission_001',
@@ -32,15 +31,10 @@ const ExampleConfig: ConfigInput = {
             <i class="fas fa-spinner text-accent dark:text-accent-content"></i>
             Submit Data Call
           </h2>
-          <div class="badge badge-accent dark:badge-outline">
-            Submit Data function call
-          </div>
+          <div class="badge badge-accent dark:badge-outline">Submit Data function call</div>
         </div>
         <div class="flex flex-wrap gap-2 mb-4">
-          <button
-            class="btn btn-xs btn-accent dark:btn-outline"
-            (click)="testSubmit()"
-          >
+          <button class="btn btn-xs btn-accent dark:btn-outline" (click)="testSubmit()">
             Send Data
           </button>
           <!-- <button class="btn btn-xs btn-outline dark:btn-accent">

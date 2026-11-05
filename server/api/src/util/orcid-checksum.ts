@@ -1,8 +1,5 @@
 import { BadRequestException, PipeTransform } from '@nestjs/common';
-import {
-  registerDecorator,
-  ValidatorConstraintInterface,
-} from 'class-validator';
+import { registerDecorator, ValidatorConstraintInterface } from 'class-validator';
 
 export const OrcidRegex = /^(\d{4}-){3}\d{3}(\d|X)$/;
 

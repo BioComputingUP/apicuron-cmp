@@ -7,5 +7,4 @@ import { LoginCardComponent } from '../../components/login-card/login-card.compo
   imports: [LoginCardComponent],
   templateUrl: './login-page.component.html',
 })
-export class LoginPageComponent {
-}
+export class LoginPageComponent {}

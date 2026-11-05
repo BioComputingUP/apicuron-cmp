@@ -51,7 +51,9 @@ Strictly separates **unrecorded domain events to be appended** from **recorded e
 ### 2. Pure Decider Pattern & `@nestjs/cqrs` Command Evaluation (`libs/nestjs-kurrent/src/decider/`)
 
 #### Pure Decider Interface
+
 Following Emmet's pure Decider pattern, the Decider is completely decoupled from command handlers, repositories, and framework infrastructure:
+
 ```ts
 export interface Decider<State, Command, Event extends DomainEvent, Recorded = RecordedEvent> {
   initialState: () => State;
@@ -61,7 +63,9 @@ export interface Decider<State, Command, Event extends DomainEvent, Recorded = R
 ```
 
 #### Evaluation of `@nestjs/cqrs` `ICommand`
+
 Before implementing `CommandHandler` integrations, we will evaluate whether `@nestjs/cqrs` `ICommand` is sufficient for Decider commands:
+
 - `@nestjs/cqrs` commands are typed objects or class instances implementing `ICommand`.
 - In the Decider pattern, commands are pure data objects (payloads).
 - **Conclusion**: `@nestjs/cqrs` `ICommand` is fully compatible with Decider commands. We will ensure type utility helpers `CommandOf<Decider>` and `EventOf<Decider>` are provided so NestJS `ICommandHandler` can seamlessly accept `@nestjs/cqrs` command payloads and pass them directly to `decider.decide(command, state)`.
@@ -73,19 +77,20 @@ Before implementing `CommandHandler` integrations, we will evaluate whether `@ne
 > [!IMPORTANT]
 > AggregateRoot management is a **core mandatory feature** of `libs/nestjs-kurrent`.
 
-#### Responsibility Delineation (Library vs. User):
+#### Responsibility Delineation (Library vs. User)
 
-| Responsibility Area | Library Implementation (`libs/nestjs-kurrent`) | Application/User Implementation (`src/consent-manager`) |
-| :--- | :--- | :--- |
-| **`EventSourcedAggregateRoot`** | Base abstract class extending `@nestjs/cqrs` `AggregateRoot`. Provides `version` tracking, `apply(event, isNew)` event routing, `getUncommittedEvents()`, and `commit()`. | Extends `EventSourcedAggregateRoot`. Defines domain state properties, state mutating event appliers (e.g. `applyConsentGranted`), and domain command methods (e.g. `grantConsent`). |
-| **`EventSourcedRepository`** | Provides `loadAggregate(AggregateClass, streamId)` (reads stream events, instantiates aggregate, replays events) and `saveAggregate(aggregate, streamId)` (appends uncommitted events with expected revision to KurrentDB and calls `aggregate.commit()`). | Injected into command handlers via NestJS DI. Invoked by command handlers to load aggregate instances and persist state changes after command execution. |
-| **`CommandHandler`** | Provides optional base class `DeciderCommandHandler` or repository helpers for NestJS command handlers. | Implements `@nestjs/cqrs` `@CommandHandler(Command)`. Retrieves input command, calls `repository.loadAggregate`, executes aggregate domain method (or Decider), and calls `repository.saveAggregate`. |
+| Responsibility Area             | Library Implementation (`libs/nestjs-kurrent`)                                                                                                                                                                                                             | Application/User Implementation (`src/consent-manager`)                                                                                                                                               |
+| :------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`EventSourcedAggregateRoot`** | Base abstract class extending `@nestjs/cqrs` `AggregateRoot`. Provides `version` tracking, `apply(event, isNew)` event routing, `getUncommittedEvents()`, and `commit()`.                                                                                  | Extends `EventSourcedAggregateRoot`. Defines domain state properties, state mutating event appliers (e.g. `applyConsentGranted`), and domain command methods (e.g. `grantConsent`).                   |
+| **`EventSourcedRepository`**    | Provides `loadAggregate(AggregateClass, streamId)` (reads stream events, instantiates aggregate, replays events) and `saveAggregate(aggregate, streamId)` (appends uncommitted events with expected revision to KurrentDB and calls `aggregate.commit()`). | Injected into command handlers via NestJS DI. Invoked by command handlers to load aggregate instances and persist state changes after command execution.                                              |
+| **`CommandHandler`**            | Provides optional base class `DeciderCommandHandler` or repository helpers for NestJS command handlers.                                                                                                                                                    | Implements `@nestjs/cqrs` `@CommandHandler(Command)`. Retrieves input command, calls `repository.loadAggregate`, executes aggregate domain method (or Decider), and calls `repository.saveAggregate`. |
 
 ---
 
 ### 4. Event Sourced Repository (`libs/nestjs-kurrent/src/repository/`)
 
 Provides unified repository support for both **Deciders** and **AggregateRoots**:
+
 - `loadStream(streamId)`: Reads stream events from KurrentDB forwards from `START`.
 - `loadAggregate<T extends EventSourcedAggregateRoot>(cls, streamId)`: Rehydrates an aggregate root instance.
 - `saveAggregate(aggregate, streamId)`: Appends uncommitted events with expected revision and commits aggregate state.
@@ -136,36 +141,47 @@ Provides unified repository support for both **Deciders** and **AggregateRoots**
 ### Component 1: `libs/nestjs-kurrent`
 
 #### [NEW] `libs/nestjs-kurrent/src/events/domain-event.ts`
+
 Unrecorded `DomainEvent` vs `RecordedEvent` interfaces and converters.
 
 #### [NEW] `libs/nestjs-kurrent/src/events/event-factory.ts`
+
 `defineEvent` helper for type-safe event creation.
 
 #### [NEW] `libs/nestjs-kurrent/src/decider/decider.ts`
+
 Pure `Decider` interface and type helpers (`CommandOf`, `EventOf`, `StateOf`).
 
 #### [NEW] `libs/nestjs-kurrent/src/aggregate/event-sourced-aggregate-root.ts`
+
 Mandatory `EventSourcedAggregateRoot` extending `@nestjs/cqrs` `AggregateRoot` with revision management.
 
 #### [NEW] `libs/nestjs-kurrent/src/repository/event-sourced-repository.ts`
+
 Repository supporting both Deciders and AggregateRoots with optimistic concurrency control.
 
 #### [NEW] `libs/nestjs-kurrent/src/projections/projection.decorator.ts`
+
 `@Projection(options)` decorator and `IProjection` interface.
 
 #### [NEW] `libs/nestjs-kurrent/src/projections/checkpoint-store.ts`
+
 `ICheckpointStore` interface, `InMemoryCheckpointStore`, and `DrizzleCheckpointStore`.
 
 #### [NEW] `libs/nestjs-kurrent/src/reactors/reactor.decorator.ts`
+
 `@Reactor(options)` decorator and `IReactor` interface.
 
 #### [NEW] `libs/nestjs-kurrent/src/subscriptions/subscription.manager.ts`
+
 Automated catch-up subscription manager for projections and reactors.
 
 #### [MODIFY] `libs/nestjs-kurrent/src/index.ts`
+
 Export all new abstractions.
 
 #### [MODIFY] `libs/nestjs-kurrent/src/nestjs-kurrent.module.ts`
+
 Register providers and exports.
 
 ---
@@ -173,21 +189,27 @@ Register providers and exports.
 ### Component 2: `src/consent-manager`
 
 #### [NEW] `src/consent-manager/user-consent.decider.ts`
+
 Pure `UserConsentDecider` implementing `Decider`.
 
 #### [MODIFY] `src/consent-manager/user-consent.aggregate.ts`
+
 Refactor to extend `EventSourcedAggregateRoot`.
 
 #### [MODIFY] `src/consent-manager/command-handlers/grant-consent.command-handler.ts`
+
 Use `EventSourcedRepository` with Decider/AggregateRoot.
 
 #### [MODIFY] `src/consent-manager/event-handlers/orcid-permission-granted.handler.ts`
+
 Convert to `@Projection()` with checkpoint tracking.
 
 #### [DELETE] `src/consent-manager/services/subscription.service.ts`
+
 Replaced by `KurrentSubscriptionManager`.
 
 #### [DELETE] `src/consent-manager/services/event-handler-manager.service.ts`
+
 Replaced by `nestjs-kurrent` auto-discovery.
 
 ---
@@ -242,16 +264,19 @@ Each component will have dedicated unit tests verifying explicit compliance rule
 ## Execution Commands
 
 Run all tests:
+
 ```bash
 npm test
 ```
 
 Run build:
+
 ```bash
 npm run build
 ```
 
 Run linter:
+
 ```bash
 npm run lint
 ```

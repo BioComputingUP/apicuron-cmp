@@ -3,40 +3,40 @@
  * with a manifest, into the publishable package
  * packages/apicuron-consent-wc/ (same version as the Angular library).
  */
-const fs = require("fs-extra");
-const concat = require("concat");
-const { join } = require("path");
+const fs = require('fs-extra');
+const concat = require('concat');
+const { join } = require('path');
 
 /** Major version of the CMP REST API this widget talks to. */
-const API_COMPAT = "1";
+const API_COMPAT = '1';
 
-const distDir = "dist/apicuron-consent-wc";
-const packageDir = "packages/apicuron-consent-wc";
-const libPackage = require("../../apicuron-consent/package.json");
+const distDir = 'dist/apicuron-consent-wc';
+const packageDir = 'packages/apicuron-consent-wc';
+const libPackage = require('../../apicuron-consent/package.json');
 
 (async function build() {
   // vendor.js only exists in development builds (vendorChunk)
-  const files = ["vendor.js", "runtime.js", "polyfills.js", "main.js"]
+  const files = ['vendor.js', 'runtime.js', 'polyfills.js', 'main.js']
     .map((f) => join(distDir, f))
     .filter((f) => fs.existsSync(f));
-  if (!files.some((f) => f.endsWith("main.js"))) {
+  if (!files.some((f) => f.endsWith('main.js'))) {
     throw new Error(`No main.js found in ${distDir}; run ng build first.`);
   }
 
   await fs.ensureDir(packageDir);
-  const widgetPath = join(packageDir, "widget.js");
+  const widgetPath = join(packageDir, 'widget.js');
   await concat(files, widgetPath);
 
-  const pkgPath = join(packageDir, "package.json");
+  const pkgPath = join(packageDir, 'package.json');
   const pkg = await fs.readJson(pkgPath);
   pkg.version = libPackage.version;
   await fs.writeJson(pkgPath, pkg, { spaces: 2 });
 
   const manifest = { name: pkg.name, version: pkg.version, apiCompat: API_COMPAT };
-  await fs.writeJson(join(packageDir, "manifest.json"), manifest, { spaces: 2 });
+  await fs.writeJson(join(packageDir, 'manifest.json'), manifest, { spaces: 2 });
 
   const size = (fs.statSync(widgetPath).size / 1024).toFixed(0);
-  console.log(`Wrote ${widgetPath} (${size} kB, v${pkg.version}) from\n\t${files.join(",\n\t")}`);
+  console.log(`Wrote ${widgetPath} (${size} kB, v${pkg.version}) from\n\t${files.join(',\n\t')}`);
 })().catch((err) => {
   console.error(err);
   process.exit(1);

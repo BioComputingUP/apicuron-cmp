@@ -5,11 +5,11 @@ description: Run the CMP in production on your own infrastructure with Docker Co
 
 A CMP deployment is three containers behind your own reverse proxy.
 
-| Service | Image | Exposed |
-|---------|-------|---------|
-| `backend` | CMP backend (`node dist/main`) | Through the reverse proxy, e.g. `https://cmp.example.org` |
-| `dashboard` | Static dashboard on nginx | Through the reverse proxy, e.g. `https://cmp-admin.example.org` |
-| `kurrentdb` | `kurrentplatform/kurrentdb` | **Never.** Internal Docker network only. |
+| Service     | Image                          | Exposed                                                         |
+| ----------- | ------------------------------ | --------------------------------------------------------------- |
+| `backend`   | CMP backend (`node dist/main`) | Through the reverse proxy, e.g. `https://cmp.example.org`       |
+| `dashboard` | Static dashboard on nginx      | Through the reverse proxy, e.g. `https://cmp-admin.example.org` |
+| `kurrentdb` | `kurrentplatform/kurrentdb`    | **Never.** Internal Docker network only.                        |
 
 ## Prerequisites
 
@@ -76,10 +76,10 @@ Follow [Create the first admin](/partners/first-admin/).
 
 ## Data and backups
 
-| Volume | Contents | Back up? |
-|--------|----------|----------|
-| `kurrentdb-data` | The event log, which is your **audit trail** | **Yes.** This is the source of truth. |
-| `backend-data` | SQLite database: the clause and consent read model, plus **admin accounts, webhook endpoints and their secrets**, the delivery log and subscription checkpoints | **Yes.** Clauses and consent decisions are rebuilt from events, but admin accounts and webhooks are not. |
+| Volume           | Contents                                                                                                                                                        | Back up?                                                                                                 |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `kurrentdb-data` | The event log, which is your **audit trail**                                                                                                                    | **Yes.** This is the source of truth.                                                                    |
+| `backend-data`   | SQLite database: the clause and consent read model, plus **admin accounts, webhook endpoints and their secrets**, the delivery log and subscription checkpoints | **Yes.** Clauses and consent decisions are rebuilt from events, but admin accounts and webhooks are not. |
 
 Back up both volumes regularly, and store the copies somewhere the CMP host can't modify.
 

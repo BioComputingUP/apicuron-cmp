@@ -1,10 +1,7 @@
 import { KurrentStreamSubscription } from './stream-subscription';
 import { ICheckpointStore } from '../projections/checkpoint-store';
 import { UpcasterChain } from '../upcasting/upcaster';
-import {
-  IProjection,
-  ProjectionOptions,
-} from '../projections/projection.decorator';
+import { IProjection, ProjectionOptions } from '../projections/projection.decorator';
 import { IReactor, ReactorOptions } from '../reactors/reactor.decorator';
 
 /** Mimics the client's streaming read: errors surface while iterating. */
@@ -71,9 +68,7 @@ describe('KurrentStreamSubscription', () => {
       mockKurrentService.client.readStream.mockImplementation(() =>
         failingStream(new Error('Stream not found')),
       );
-      mockKurrentService.client.subscribeToStream.mockReturnValue(
-        (async function* () {})(),
-      );
+      mockKurrentService.client.subscribeToStream.mockReturnValue((async function* () {})());
 
       const sub = createSubscription(
         { name: 'Proj1', stream: 'test-stream' },
@@ -91,9 +86,7 @@ describe('KurrentStreamSubscription', () => {
       mockKurrentService.client.readStream.mockImplementation(() =>
         failingStream(new Error('Stream not found')),
       );
-      mockKurrentService.client.subscribeToStream.mockReturnValue(
-        (async function* () {})(),
-      );
+      mockKurrentService.client.subscribeToStream.mockReturnValue((async function* () {})());
 
       const sub = createSubscription(
         { name: 'Proj1', stream: 'test-stream' },
@@ -117,9 +110,7 @@ describe('KurrentStreamSubscription', () => {
           yield { event: { revision: 50n } };
         })(),
       );
-      mockKurrentService.client.subscribeToStream.mockReturnValue(
-        (async function* () {})(),
-      );
+      mockKurrentService.client.subscribeToStream.mockReturnValue((async function* () {})());
 
       const sub = createSubscription(
         { name: 'Proj1', stream: 'test-stream' },
@@ -129,10 +120,7 @@ describe('KurrentStreamSubscription', () => {
       await (sub as any).createStreamSubscription();
 
       // Reactor should have its checkpoint stored at 50n
-      expect(mockCheckpointStore.storeCheckpoint).toHaveBeenCalledWith(
-        'React1',
-        50n,
-      );
+      expect(mockCheckpointStore.storeCheckpoint).toHaveBeenCalledWith('React1', 50n);
 
       // The subscription should start from the projection's checkpoint (5n)
       // because it's the minimum, even though the reactor is at 50n.
@@ -201,21 +189,15 @@ describe('KurrentStreamSubscription', () => {
         React1: null,
       };
 
-      mockCheckpointStore.getCheckpoint.mockImplementation(
-        async (name) => checkpoints[name],
-      );
-      mockCheckpointStore.storeCheckpoint.mockImplementation(
-        async (name, position) => {
-          checkpoints[name] = position;
-        },
-      );
+      mockCheckpointStore.getCheckpoint.mockImplementation(async (name) => checkpoints[name]);
+      mockCheckpointStore.storeCheckpoint.mockImplementation(async (name, position) => {
+        checkpoints[name] = position;
+      });
 
       mockKurrentService.client.readStream.mockImplementation(() =>
         failingStream(new Error('no stream')),
       );
-      mockKurrentService.client.subscribeToStream.mockReturnValue(
-        (async function* () {})(),
-      );
+      mockKurrentService.client.subscribeToStream.mockReturnValue((async function* () {})());
 
       // 1. Initial Start
       let sub = createSubscription(

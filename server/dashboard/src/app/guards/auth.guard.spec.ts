@@ -16,16 +16,18 @@ describe('authGuard', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: AuthService, useValue: mockAuthService },
-        { provide: Router, useValue: mockRouter }
-      ]
+        { provide: Router, useValue: mockRouter },
+      ],
     });
   });
 
   it('should return true if logged in', () => {
     mockAuthService.isLoggedIn.mockReturnValue(of(true));
-    const result = TestBed.runInInjectionContext(() => authGuard({} as any, {} as any)) as Observable<boolean>;
-    
-    result.subscribe(res => {
+    const result = TestBed.runInInjectionContext(() =>
+      authGuard({} as any, {} as any),
+    ) as Observable<boolean>;
+
+    result.subscribe((res) => {
       expect(res).toBe(true);
     });
   });
@@ -34,10 +36,12 @@ describe('authGuard', () => {
     mockAuthService.isLoggedIn.mockReturnValue(of(false));
     const urlTree = {} as UrlTree;
     mockRouter.parseUrl.mockReturnValue(urlTree);
-    
-    const result = TestBed.runInInjectionContext(() => authGuard({} as any, {} as any)) as Observable<UrlTree>;
-    
-    result.subscribe(res => {
+
+    const result = TestBed.runInInjectionContext(() =>
+      authGuard({} as any, {} as any),
+    ) as Observable<UrlTree>;
+
+    result.subscribe((res) => {
       expect(res).toBe(urlTree);
       expect(mockRouter.parseUrl).toHaveBeenCalledWith('/login');
     });

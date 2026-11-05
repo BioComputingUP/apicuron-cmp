@@ -10,10 +10,7 @@ import { ClauseManagerModule } from './clause-manager/clause-manager.module';
 import { ConsentManagerModule } from './consent-manager/consent-manager.module';
 import { DatabaseModule } from './database/database.module';
 import { OrcidModule } from './orcid/orcid.module';
-import {
-  DEFAULT_DB_FILE_PATH,
-  DEFAULT_KURRENTDB_CONNECTION_STRING,
-} from './config/app-config';
+import { DEFAULT_DB_FILE_PATH, DEFAULT_KURRENTDB_CONNECTION_STRING } from './config/app-config';
 import { KurrentPersistenceModule } from './kurrent/kurrent-persistence.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
 import { WidgetModule } from './widget/widget.module';
@@ -30,8 +27,7 @@ import { DBConfigType } from './database/database.providers';
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         connectionString:
-          config.get<string>('KURRENTDB_CONNECTION_STRING') ||
-          DEFAULT_KURRENTDB_CONNECTION_STRING,
+          config.get<string>('KURRENTDB_CONNECTION_STRING') || DEFAULT_KURRENTDB_CONNECTION_STRING,
       }),
     }),
     KurrentPersistenceModule,

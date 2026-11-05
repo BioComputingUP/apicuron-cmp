@@ -19,8 +19,6 @@ function scriptOrigin(): string | null {
 
 const defaultApiUrl = scriptOrigin();
 
-platformBrowserDynamic([
-  { provide: CMP_DEFAULT_API_URL, useValue: defaultApiUrl },
-])
+platformBrowserDynamic([{ provide: CMP_DEFAULT_API_URL, useValue: defaultApiUrl }])
   .bootstrapModule(AppModule)
   .catch((err) => console.error(err));
