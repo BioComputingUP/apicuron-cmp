@@ -9,9 +9,12 @@
   }
   <form [formGroup]="form" (ngSubmit)="onSubmit()">
     <div class="mb-4">
-      <label class="block text-sm font-medium text-gray-700">Identifier</label>
+      <label for="clause-identifier" class="block text-sm font-medium text-gray-700"
+        >Identifier</label
+      >
       <input
         type="text"
+        id="clause-identifier"
         formControlName="identifier"
         placeholder="e.g. basic-data-sharing"
         class="mt-1 block w-full rounded-md border shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 outline-none"
@@ -33,9 +36,10 @@
     </div>
 
     <div class="mb-4">
-      <label class="block text-sm font-medium text-gray-700">Name</label>
+      <label for="clause-name" class="block text-sm font-medium text-gray-700">Name</label>
       <input
         type="text"
+        id="clause-name"
         formControlName="name"
         placeholder="e.g. Basic Data Sharing"
         class="mt-1 block w-full rounded-md border shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 outline-none"
@@ -48,8 +52,11 @@
     </div>
 
     <div class="mb-4">
-      <label class="block text-sm font-medium text-gray-700">Description</label>
+      <label for="clause-description" class="block text-sm font-medium text-gray-700"
+        >Description</label
+      >
       <textarea
+        id="clause-description"
         formControlName="description"
         rows="3"
         placeholder="Describe the purpose of this clause..."

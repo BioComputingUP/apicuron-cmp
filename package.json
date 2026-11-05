@@ -11,7 +11,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint:md": "markdownlint-cli2",
-    "lint:api": "npm --prefix server/api run lint:check"
+    "lint:api": "npm --prefix server/api run lint:check",
+    "lint:dashboard": "npm --prefix server/dashboard run lint:check"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",

@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { AppConfigService } from './app-config.service';
 import { ConsentDecisionRow, ConsentResponse, UserConsentSummary } from '../models/consent.model';
+import { errorMessage } from '../utils/error-message';
 
 /** Maps the GET /consent payload to table rows (newest first). */
 export function toDecisionRows(response: ConsentResponse | null | undefined): ConsentDecisionRow[] {
@@ -62,9 +63,9 @@ export class ConsentService {
         this.http.get<ConsentResponse>(this.config.url('/consent')),
       );
       this._rows.set(toDecisionRows(response));
-    } catch (err: any) {
+    } catch (err) {
       console.error('Failed to fetch consents', err);
-      this._error.set(err?.error?.message || err?.message || 'Failed to load consent decisions');
+      this._error.set(errorMessage(err, 'Failed to load consent decisions'));
     } finally {
       this._loading.set(false);
     }

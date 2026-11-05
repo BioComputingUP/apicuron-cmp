@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { concatMap, delay, firstValueFrom } from 'rxjs';
 import { AppConfigService } from './app-config.service';
 import { Clause } from '../models/clause.model';
+import { errorMessage } from '../utils/error-message';
 
 interface ClauseState {
   data: Clause[];
@@ -33,12 +34,12 @@ export class ClauseService {
     try {
       const data = await firstValueFrom(this.http.get<Clause[]>(this.apiUrl));
       this._state.update((s) => ({ ...s, data, loading: false }));
-    } catch (err: any) {
+    } catch (err) {
       console.error('Failed to load clauses', err);
       this._state.update((s) => ({
         ...s,
         loading: false,
-        error: err.message || 'Failed to load clauses',
+        error: errorMessage(err, 'Failed to load clauses'),
       }));
     }
   }
@@ -86,12 +87,12 @@ export class ClauseService {
           }),
         ),
       );
-    } catch (err: any) {
+    } catch (err) {
       console.error('Failed to update clause', err);
       this._state.update((s) => ({
         ...s,
         loading: false,
-        error: err?.error?.message || err.message || 'Failed to update clause',
+        error: errorMessage(err, 'Failed to update clause'),
       }));
       throw err;
     }
@@ -108,12 +109,12 @@ export class ClauseService {
           }),
         ),
       );
-    } catch (err: any) {
+    } catch (err) {
       console.error('Failed to delete clause', err);
       this._state.update((s) => ({
         ...s,
         loading: false,
-        error: err.message || 'Failed to delete clause',
+        error: errorMessage(err, 'Failed to delete clause'),
       }));
       throw err;
     }

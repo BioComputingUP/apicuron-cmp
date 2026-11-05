@@ -12,6 +12,7 @@ import {
   WebhookEventType,
   WebhookTestResult,
 } from '../../models/webhook.model';
+import { apiErrorMessage, errorMessage } from '../../utils/error-message';
 
 /**
  * Admin page to connect APICURON and other systems: register endpoints,
@@ -89,8 +90,8 @@ export class WebhooksComponent implements OnInit {
       });
       this.revealed.set({ webhookId: created.id, url: created.url, secret: created.secret });
       this.showForm.set(false);
-    } catch (err: any) {
-      const message = err?.error?.message;
+    } catch (err) {
+      const message = apiErrorMessage(err);
       this.formError.set(
         Array.isArray(message) ? message.join(', ') : message || 'Failed to create webhook',
       );
@@ -118,10 +119,10 @@ export class WebhooksComponent implements OnInit {
     try {
       const result = await this.webhookService.test(hook.id);
       this.testResults.update((r) => ({ ...r, [hook.id]: result }));
-    } catch (err: any) {
+    } catch (err) {
       this.testResults.update((r) => ({
         ...r,
-        [hook.id]: { ok: false, status: null, error: err?.message ?? 'Request failed' },
+        [hook.id]: { ok: false, status: null, error: errorMessage(err, 'Request failed') },
       }));
     }
     if (this.openDeliveries() === hook.id) await this.loadDeliveries(hook.id);

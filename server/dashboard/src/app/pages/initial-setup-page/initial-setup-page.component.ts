@@ -1,23 +1,19 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, inject } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 
-import { CommonModule } from '@angular/common';
-
 @Component({
   selector: 'app-initial-setup-page',
   standalone: true,
-  imports: [FormsModule, CommonModule],
+  imports: [FormsModule],
   templateUrl: './initial-setup-page.component.html',
 })
 export class InitialSetupPageComponent {
   @ViewChild('setupForm') setupForm!: NgForm;
 
-  constructor(
-    private authService: AuthService,
-    private router: Router,
-  ) {}
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
   get passwordsMismatch(): boolean {
     if (!this.setupForm?.value) return false;

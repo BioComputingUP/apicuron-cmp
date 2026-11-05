@@ -9,6 +9,7 @@ import {
   WebhookTestResult,
   WebhookWithSecret,
 } from '../models/webhook.model';
+import { errorMessage } from '../utils/error-message';
 
 /** Admin management of webhook endpoints (APICURON and partner systems). */
 @Injectable({ providedIn: 'root' })
@@ -33,8 +34,8 @@ export class WebhookService {
     this._error.set(null);
     try {
       this._webhooks.set(await firstValueFrom(this.http.get<Webhook[]>(this.url())));
-    } catch (err: any) {
-      this._error.set(err?.error?.message || err?.message || 'Failed to load webhooks');
+    } catch (err) {
+      this._error.set(errorMessage(err, 'Failed to load webhooks'));
     } finally {
       this._loading.set(false);
     }

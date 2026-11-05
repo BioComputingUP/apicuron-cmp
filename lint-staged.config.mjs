@@ -10,5 +10,6 @@ const eslintIn = (dir) => (files) => {
 export default {
   '*': 'prettier --write --ignore-unknown',
   'server/api/{src,libs,test}/**/*.ts': eslintIn('server/api'),
+  'server/dashboard/src/**/*.{ts,html}': eslintIn('server/dashboard'),
   '*.md': 'markdownlint-cli2',
 };
