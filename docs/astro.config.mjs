@@ -1,9 +1,19 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import rehypeBaseLinks from './src/plugins/rehype-base-links.mjs';
+
+// Published on GitHub Pages under /apicuron-cmp/ (see .github/workflows/docs.yml).
+const site = 'https://biocomputingup.github.io';
+const base = '/apicuron-cmp';
 
 // https://astro.build/config
 export default defineConfig({
+  site,
+  base,
+  markdown: {
+    rehypePlugins: [[rehypeBaseLinks, { base }]],
+  },
   integrations: [
     starlight({
       title: 'APICURON CMP',

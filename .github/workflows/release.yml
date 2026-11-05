@@ -1,0 +1,132 @@
+# One version for the whole repository.
+#
+# release-please keeps a release PR open on main (version bump + CHANGELOG,
+# from Conventional Commits). Merging it tags vX.Y.Z and creates the GitHub
+# Release; the jobs below then publish:
+#   - @biocomputingup/apicuron-consent     (npm, Angular 14+ library)
+#   - @biocomputingup/apicuron-consent-wc  (npm, prebuilt widget.js)
+#   - ghcr.io/biocomputingup/apicuron-cmp-server:X.Y.Z and :latest
+# Every push to main also publishes the server image as :edge.
+#
+# npm uses trusted publishing (OIDC): configure this repository and workflow
+# (release.yml) as a trusted publisher of both packages on npmjs.com.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      version: ${{ steps.release.outputs.version }}
+      tag: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  npm:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing + provenance
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release-please.outputs.tag }}
+      - uses: docker/setup-buildx-action@v3
+      # Lint + tests, then the two package outputs, all in the Node 16 image.
+      - uses: docker/build-push-action@v6
+        with:
+          context: consent-lib
+          target: check
+          cache-from: type=gha,scope=consent-lib
+      - name: Build packages
+        run: |
+          for t in lib wc; do
+            docker buildx build consent-lib --target $t \
+              --build-arg GIT_SHA=${{ github.sha }} \
+              --cache-from type=gha,scope=consent-lib \
+              --output out/$t
+          done
+      - name: Check package versions match the release
+        run: |
+          for t in lib wc; do
+            v=$(node -p "require('./out/$t/package.json').version")
+            test "$v" = "${{ needs.release-please.outputs.version }}" || { echo "out/$t is $v"; exit 1; }
+          done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24 # npm >= 11.5 for trusted publishing
+          registry-url: https://registry.npmjs.org
+      - run: npm publish --provenance --access public
+        working-directory: out/lib
+      - run: npm publish --provenance --access public
+        working-directory: out/wc
+
+  image-release:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release-please.outputs.tag }}
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/bake-action@v6
+        with:
+          source: .
+          targets: server
+          push: true
+          set: |
+            *.cache-from=type=gha,scope=server
+        env:
+          TAG: ${{ needs.release-please.outputs.version }}
+          LATEST: true
+          GIT_SHA: ${{ github.sha }}
+
+  image-edge:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/bake-action@v6
+        with:
+          source: .
+          targets: server
+          push: true
+          set: |
+            *.cache-from=type=gha,scope=server
+            *.cache-to=type=gha,scope=server,mode=max
+        env:
+          TAG: edge
+          GIT_SHA: ${{ github.sha }}

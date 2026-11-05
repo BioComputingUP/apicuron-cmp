@@ -1,0 +1,50 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":semanticCommits", "group:monorepos"],
+  "schedule": ["before 6am on monday"],
+  "timezone": "Europe/Rome",
+  "labels": ["dependencies"],
+  "rangeStrategy": "bump",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on the first day of the month"]
+  },
+  "packageRules": [
+    { "matchFileNames": ["server/api/**"], "groupName": "api dependencies" },
+    { "matchFileNames": ["server/dashboard/**"], "groupName": "dashboard dependencies" },
+    { "matchFileNames": ["consent-lib/**"], "groupName": "consent-lib dependencies" },
+    { "matchFileNames": ["docs/**"], "groupName": "docs dependencies" },
+    { "matchFileNames": ["package.json"], "groupName": "repository tooling" },
+    {
+      "description": "Angular 14 is the library's support floor; Node 16 is what it needs.",
+      "matchFileNames": ["consent-lib/**"],
+      "matchPackageNames": [
+        "@angular/**",
+        "@angular-devkit/**",
+        "@angular-eslint/**",
+        "ng-packagr",
+        "typescript",
+        "zone.js",
+        "@types/node",
+        "eslint",
+        "@typescript-eslint/**",
+        "eslint-config-prettier"
+      ],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Node 16 stays the consent-lib build image.",
+      "matchFileNames": ["consent-lib/Dockerfile", "consent-lib/.nvmrc"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Low-risk dev tooling patches merge themselves once CI is green.",
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["patch"],
+      "matchFileNames": ["package.json", "server/**", "docs/**"],
+      "automerge": true
+    }
+  ]
+}

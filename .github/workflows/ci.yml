@@ -5,8 +5,48 @@ on:
     branches: [main]
   pull_request:
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
-  backend:
+  # Formatting, markdown and links for the whole repository (root tooling).
+  repo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint:md
+      - name: Check links in repository markdown (offline)
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --offline --no-progress
+            --exclude-path docs/src/content --exclude-path node_modules
+            --exclude-path '.agents/skills/angular-developer'
+            './**/*.md'
+          fail: true
+
+  pr-title:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    steps:
+      # Squash merges use the PR title as the commit message, which drives releases.
+      - uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  api:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -31,27 +71,12 @@ jobs:
           cache: npm
           cache-dependency-path: server/api/package-lock.json
       - run: npm ci
+      - run: npm run lint:check
       - run: npm test
       - run: npm run test:e2e
         env:
           KURRENTDB_CONNECTION_STRING: kurrentdb://localhost:2113?tls=false
       - run: npm run build
-
-  consent-lib:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: consent-lib
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: consent-lib/.nvmrc
-          cache: npm
-          cache-dependency-path: consent-lib/package-lock.json
-      - run: npm ci
-      - run: npm run test:lib
-      - run: npm run build:wc
 
   dashboard:
     runs-on: ubuntu-latest
@@ -66,5 +91,51 @@ jobs:
           cache: npm
           cache-dependency-path: server/dashboard/package-lock.json
       - run: npm ci
+      - run: npm run lint:check
       - run: npx ng test --watch=false
       - run: npx ng build
+
+  # Lint + Karma in the Node 16 image (same as `npm run lib:check`).
+  consent-lib:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: consent-lib
+          target: check
+          cache-from: type=gha,scope=consent-lib
+          cache-to: type=gha,scope=consent-lib,mode=max
+
+  docs:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: docs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: docs/.nvmrc
+          cache: npm
+          cache-dependency-path: docs/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+
+  # The production image (widget from consent-lib + dashboard + API); not pushed.
+  server-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/bake-action@v6
+        with:
+          source: .
+          targets: server
+          set: |
+            *.cache-from=type=gha,scope=server
+            *.cache-to=type=gha,scope=server,mode=max
+        env:
+          GIT_SHA: ${{ github.sha }}
