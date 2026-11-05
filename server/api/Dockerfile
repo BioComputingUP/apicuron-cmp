@@ -3,7 +3,7 @@
 # ---------------------------------------------------------------- development
 # Source is bind-mounted by docker-compose.yml; dependencies are installed on
 # first start if missing.
-FROM node:jod-bookworm AS dev
+FROM node:24-bookworm AS dev
 WORKDIR /home/node/app
 ARG UID=1000
 ARG GID=1000
@@ -12,7 +12,7 @@ USER node
 CMD ["sh", "-c", "[ -d node_modules ] || npm ci; npm run start:dev"]
 
 # ---------------------------------------------------------------------- build
-FROM node:jod-bookworm AS build
+FROM node:24-bookworm AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -20,7 +20,7 @@ COPY . .
 RUN npm run build && npm prune --omit=dev
 
 # ----------------------------------------------------------------- production
-FROM node:jod-bookworm-slim AS prod
+FROM node:24-bookworm-slim AS prod
 ENV NODE_ENV=production \
     PORT=3000 \
     DB_FILE_PATH=data/data.sqlite

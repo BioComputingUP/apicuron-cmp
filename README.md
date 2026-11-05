@@ -93,7 +93,7 @@ Each project pins its Node version in `.nvmrc`. Run `nvm use` in each folder.
 
 | Project        | Folder              | Node               | Framework                                    |
 | -------------- | ------------------- | ------------------ | -------------------------------------------- |
-| Backend        | `server/api/`       | 22 (`lts/jod`)     | NestJS 11, CQRS, Drizzle + SQLite, KurrentDB |
+| Backend        | `server/api/`       | 24                 | NestJS 11, CQRS, Drizzle + SQLite, KurrentDB |
 | Consent widget | `consent-lib/`      | 16 (`lts/gallium`) | Angular 14 library + Angular Elements        |
 | Dashboard      | `server/dashboard/` | 24                 | Angular 22                                   |
 | Docs           | `docs/`             | 24                 | Astro Starlight                              |

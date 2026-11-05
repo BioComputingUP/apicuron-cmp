@@ -9,7 +9,7 @@ Guidelines for the `backend` directory of the APICURON Consent Management Platfo
 
 ## 1. Node Version Requirement
 
-**Always** use `lts/jod` (Node.js 22), as specified in `/server/api/.nvmrc`: `source ~/.nvm/nvm.sh && nvm use`.
+**Always** use Node.js 24, as specified in `/server/api/.nvmrc`: `source ~/.nvm/nvm.sh && nvm use`.
 
 ## 2. Technology Stack
 

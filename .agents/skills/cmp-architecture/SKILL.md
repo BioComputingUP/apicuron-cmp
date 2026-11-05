@@ -11,7 +11,7 @@ The APICURON Consent Management Platform (CMP) is **self-hosted by each partner*
 
 | Component       | Path                | Stack                                        | Node (`.nvmrc`)    | Skill                             |
 | --------------- | ------------------- | -------------------------------------------- | ------------------ | --------------------------------- |
-| Backend API     | `/backend`          | NestJS 11, CQRS, KurrentDB, Drizzle + SQLite | 22 (`lts/jod`)     | `cmp-backend`, `cmp-kurrent-cqrs` |
+| Backend API     | `/backend`          | NestJS 11, CQRS, KurrentDB, Drizzle + SQLite | 24                 | `cmp-backend`, `cmp-kurrent-cqrs` |
 | Consent widget  | `/consent-lib`      | Angular 14 library + Angular Elements        | 16 (`lts/gallium`) | `cmp-consent-lib`                 |
 | Admin dashboard | `/server/dashboard` | Angular 22 (standalone, signals)             | 24                 | `cmp-dashboard`                   |
 | User docs       | `/docs`             | Astro Starlight                              | 24                 | –                                 |
