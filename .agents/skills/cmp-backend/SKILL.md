@@ -27,13 +27,15 @@ Guidelines for the `backend` directory of the APICURON Consent Management Platfo
 - `consent-manager`: grant/revoke and consent queries (access rules D2)
 - `orcid`: ORCID OAuth + registry checks
 - `webhooks`: outbox reactor, dispatcher, admin API
-- `widget`: serves `/widget/widget.js`
+- `widget`: serves `/widget/widget.js` and `/widget/manifest.json` (outside the `/api` prefix)
+- `version`: `GET /api/version` → `{ version, apiVersion }`; bump `API_VERSION` (`src/version/version.ts`) when the HTTP contract changes
+- `dashboard/serve-dashboard.ts`: serves the dashboard build (`DASHBOARD_DIR`) at `/` with SPA fallback; every route is under `API_PREFIX` (`/api`), set in `configureApp` (`main.ts`)
 - `kurrent`: SQLite checkpoint store for subscriptions
 - `config/app-config.ts`: env parsing helpers (CORS, ORCID sandbox, background jobs)
 
 ## 4. Configuration
 
-Root `.env.example` documents every variable. Key ones: `JWT_SECRET` (required, startup fails without it), `CORS_ORIGINS`, `DB_FILE_PATH`, `KURRENTDB_CONNECTION_STRING`, `ORCID_*`, `ORCID_SANDBOX` (explicit flag; inferring from `ORCID_API_URL` is deprecated), `WIDGET_DIR`.
+Root `.env.example` documents every variable. Key ones: `JWT_SECRET` (required, startup fails without it), `CORS_ORIGINS`, `DB_FILE_PATH`, `KURRENTDB_CONNECTION_STRING`, `ORCID_*`, `ORCID_SANDBOX` (explicit flag; inferring from `ORCID_API_URL` is deprecated), `WIDGET_DIR`, `DASHBOARD_DIR` (both set by the server image).
 
 ## 5. Testing
 

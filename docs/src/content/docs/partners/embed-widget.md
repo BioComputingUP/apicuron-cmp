@@ -14,7 +14,7 @@ description: Add <ac-consent-gather> to your website so users can grant or revok
 
 ## Quick start
 
-Your CMP backend serves the widget script itself, so it always matches the API version:
+Your CMP server serves the widget script itself, so it always matches the API version:
 
 ```html
 <script src="https://cmp.example.org/widget/widget.js" defer></script>
@@ -22,13 +22,9 @@ Your CMP backend serves the widget script itself, so it always matches the API v
 <ac-consent-gather clause-identifier="share-with-apicuron"></ac-consent-gather>
 ```
 
-That's it. The widget calls the backend it was loaded from. `clause-identifier` must match a clause your administrators created. Use one element per clause.
+That's it. The widget calls the API of the server it was loaded from (`<origin>/api/`). `clause-identifier` must match a clause your administrators created. Use one element per clause.
 
-Also add your site's origin (e.g. `https://www.my-resource.org`) to the backend's `CORS_ORIGINS` setting.
-
-:::note[Before the first npm release]
-`@biocomputingup/apicuron-consent-wc` is not published to npm yet (task `WIDGET-3`). Until it is, the backend only serves the widget if you build it and point the backend at it: run `npm run build:wc` in `consent-lib`, then mount `consent-lib/packages/apicuron-consent-wc` and set `WIDGET_DIR` (the volume is pre-written, commented out, in `docker-compose.prod.yml`). Check with `curl https://cmp.example.org/widget/manifest.json`.
-:::
+Also add your site's origin (e.g. `https://www.my-resource.org`) to the server's `CORS_ORIGINS` setting.
 
 ## Options
 
@@ -69,11 +65,7 @@ If your site is built with Angular (version 14 or later), install the component 
 npm install @biocomputingup/apicuron-consent
 ```
 
-Use the **same version** as your CMP backend. Your backend reports its widget version at `/widget/manifest.json`.
-
-:::note[Before the first npm release]
-`@biocomputingup/apicuron-consent` is not published yet (task `WIDGET-3`). Until then, build it with `npm run build:lib` in `consent-lib` and install `dist/apicuron-consent` from the file system.
-:::
+Prefer the **same version** as your CMP server (`GET /api/version`). Set `apiUrl` to your server's API, e.g. `https://cmp.example.org/api/`. If the server's API version is outside the range the library supports, it logs a console warning; see [Compatibility](/partners/reference/api/#compatibility).
 
 ## Privacy notes
 

@@ -10,7 +10,7 @@ description: Development guidelines for the apicuron-cmp Angular 14 consent widg
 
 ## 1. Node Version Requirement
 
-`lts/gallium` (Node.js 16), specified in `/consent-lib/.nvmrc`. Run `nvm use` in `/consent-lib`.
+`lts/gallium` (Node.js 16), specified in `/consent-lib/.nvmrc`. Builds and tests run in `consent-lib/Dockerfile` (targets `check`, `lib`, `wc`, `demo`); from the root use `npm run lib:check` and `npm run lib:build`. For interactive work, run `nvm use` in `/consent-lib`. ESLint is angular-eslint 14 (`.eslintrc.json`, ESLint 8). Prettier uses no trailing commas here because Angular 14 templates reject them.
 
 ## 2. Structure (`angular.json` projects)
 
@@ -25,7 +25,8 @@ description: Development guidelines for the apicuron-cmp Angular 14 consent widg
 
 - `POST consent/grant` / `consent/revoke` with `{ orcidId, clauseIdentifier }` and the ORCID JWT.
 - `GET consent/:clause/:orcid` with the ORCID JWT (self access only).
-- The API URL defaults to the origin of the `widget.js` script (`CMP_DEFAULT_API_URL`, set in `projects/apicuron-consent-wc/src/main.ts`); `api-url` / `config.apiUrl` override it.
+- The API URL defaults to `<origin of widget.js>/api/` (`CMP_DEFAULT_API_URL`, set in `projects/apicuron-consent-wc/src/main.ts`); `api-url` / `config.apiUrl` override it.
+- `ApiCompatService` checks `GET <apiUrl>version` once per API URL against `API_COMPAT` (`src/lib/version.ts`, semver range, matched by `util/semver.ts`) and only warns. Raise `API_COMPAT` when the library starts using newer endpoints.
 
 ## 4. Scripts
 
@@ -37,7 +38,7 @@ description: Development guidelines for the apicuron-cmp Angular 14 consent widg
 
 ## 5. Releasing
 
-The library version in `projects/apicuron-consent/package.json` is the single source of truth. Push a tag `consent-lib-vX.Y.Z` → `.github/workflows/release-consent-lib.yml` tests, builds and publishes both packages with that version. Then bump the pinned `@biocomputingup/apicuron-consent-wc` dependency in `/server/api/package.json`.
+Versions are managed by release-please for the whole repository (`release-please-config.json` bumps `projects/apicuron-consent/package.json`; `scripts/build.js` copies it to the `-wc` package). Merging the release PR publishes both packages from `.github/workflows/release.yml` via npm trusted publishing. Do not edit versions by hand.
 
 ## 6. Development Flow
 

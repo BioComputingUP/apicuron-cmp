@@ -5,7 +5,7 @@ import { ApicuronConsentModule, ApicuronConsentService, ConfigInput } from 'apic
 import { map, ReplaySubject } from 'rxjs';
 
 const ExampleConfig: ConfigInput = {
-  apiUrl: 'http://localhost:3000/',
+  apiUrl: 'http://localhost:3000/api/',
   privacyPolicyUrl:
     'https://raw.githubusercontent.com/intact-portal/intact-portal-documentation/master/assets/IntAct-and-Complex-Portal-websites-privacy-notice.pdf',
   tosUrl: 'https://www.ebi.ac.uk/about/terms-of-use/',

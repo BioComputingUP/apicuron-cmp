@@ -3,15 +3,15 @@ import { CMP_DEFAULT_API_URL } from '../../apicuron-consent/src/public-api';
 import { AppModule } from './app.module';
 
 /**
- * The CMP backend serves this bundle at `<backend>/widget/widget.js`, so the
- * origin of the script is the default API URL. Must be read synchronously while
+ * The CMP server serves this bundle at `<server>/widget/widget.js`, so the
+ * default API URL is `<script origin>/api/`. Must be read synchronously while
  * the script executes (document.currentScript is null afterwards).
  */
 function scriptOrigin(): string | null {
   const script = document.currentScript as HTMLScriptElement | null;
   if (!script?.src) return null;
   try {
-    return new URL('/', script.src).href;
+    return new URL('/api/', script.src).href;
   } catch {
     return null;
   }

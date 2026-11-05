@@ -15,12 +15,12 @@ The bundle registers the custom elements and includes its own styles, so no CSS 
 
 ### Attributes
 
-| Attribute           | Type                 | Default                          | Description                                                                                         |
-| ------------------- | -------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `clause-identifier` | string               | –                                | **Required.** The clause to collect consent for.                                                    |
-| `api-url`           | URL                  | origin of the `widget.js` script | Base URL of the CMP backend (with trailing slash). Set it only when the script is hosted elsewhere. |
-| `dark-mode`         | `"true"` / `"false"` | `"false"`                        | Dark colour scheme.                                                                                 |
-| `disabled`          | boolean              | `false`                          | Disables the action buttons.                                                                        |
+| Attribute           | Type                 | Default                | Description                                                                                                                          |
+| ------------------- | -------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `clause-identifier` | string               | –                      | **Required.** The clause to collect consent for.                                                                                     |
+| `api-url`           | URL                  | `<script origin>/api/` | Base URL of the CMP API (with trailing slash), e.g. `https://cmp.example.org/api/`. Set it only when the script is hosted elsewhere. |
+| `dark-mode`         | `"true"` / `"false"` | `"false"`              | Dark colour scheme.                                                                                                                  |
+| `disabled`          | boolean              | `false`                | Disables the action buttons.                                                                                                         |
 
 ### `config` property
 
@@ -59,13 +59,9 @@ The widget is released together with the Angular library under one version:
 - `@biocomputingup/apicuron-consent` is the Angular 14+ library.
 - `@biocomputingup/apicuron-consent-wc` is the prebuilt `widget.js`.
 
-Each backend release pins one widget version, so `/widget/widget.js` always matches that backend's API.
+Each server image contains the widget built from the same release, so `/widget/widget.js` always matches that server's API. `/widget/manifest.json` on your server returns `{ name, version, apiCompat, commit }` for the bundle it serves.
 
-`/widget/manifest.json` on your backend returns `{ name, version, apiCompat }` for the bundle it serves.
-
-:::note[Before the first npm release]
-The npm packages are not published yet (task `WIDGET-3`). See [Embed the widget](/partners/embed-widget/#quick-start) for how to serve a locally built widget in the meantime.
-:::
+If you install a package from npm instead, it can be paired with any server version. The widget and library check `GET /api/version` when they start and log a console warning if the server's `apiVersion` is outside their `apiCompat` range. See [Compatibility](/partners/reference/api/#compatibility).
 
 ## `<ac-apicuron-consent>` (deprecated)
 

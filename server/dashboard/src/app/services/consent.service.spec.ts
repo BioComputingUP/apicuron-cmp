@@ -53,7 +53,7 @@ describe('ConsentService', () => {
     const http = TestBed.inject(HttpTestingController);
 
     const done = service.load();
-    http.expectOne('http://localhost:3000/consent').flush(response);
+    http.expectOne('/api/consent').flush(response);
     await done;
 
     expect(service.rows().length).toBe(3);

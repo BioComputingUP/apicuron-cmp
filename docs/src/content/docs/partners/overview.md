@@ -29,14 +29,14 @@ There is no central CMP operated by APICURON.
 ```
   Your website                            Your admins
   ┌──────────────────────────┐            ┌──────────────────────────┐
-  │ <script src=".../widget/ │            │  Dashboard (nginx)       │
+  │ <script src=".../widget/ │            │  Dashboard  (/)          │
   │   widget.js">            │            │  clauses · consent ·     │
   │ <ac-consent-gather>      │            │  webhooks                │
   └───────────┬──────────────┘            └────────────┬─────────────┘
               │ ORCID sign-in, grant/revoke             │ admin JWT
               ▼                                         ▼
      ┌─────────────────────────────────────────────────────────────┐
-     │                  CMP backend (NestJS)                        │
+     │       CMP server: API (/api) · dashboard · widget            │
      │  commands ──► KurrentDB (append-only event log)              │
      │  projector ◄── events ──► SQLite read model (queries)        │
      │  webhook dispatcher ◄── events ──► signed POSTs              │
@@ -47,12 +47,12 @@ There is no central CMP operated by APICURON.
                  APICURON                     Your own services
 ```
 
-| Component     | What it does                                                                                                                        |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| **Backend**   | REST API, ORCID sign-in, event store writes, read model, webhook delivery. It also serves the widget script at `/widget/widget.js`. |
-| **KurrentDB** | Append-only event store and source of truth for the audit trail.                                                                    |
-| **Dashboard** | Admin UI.                                                                                                                           |
-| **Widget**    | `<ac-consent-gather>` web component, also available as an Angular 14 library.                                                       |
+| Component     | What it does                                                                                                                                                                |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Server**    | One container: the REST API at `/api` (ORCID sign-in, event store writes, read model, webhook delivery), the dashboard at `/` and the widget script at `/widget/widget.js`. |
+| **KurrentDB** | Append-only event store and source of truth for the audit trail.                                                                                                            |
+| **Dashboard** | Admin UI, served by the server.                                                                                                                                             |
+| **Widget**    | `<ac-consent-gather>` web component, also available as an Angular 14 library.                                                                                               |
 
 ## Scope
 

@@ -35,7 +35,7 @@
         <ac-consent-gather clause-identifier="share-with-apicuron"></ac-consent-gather>
     -->
     <ac-consent-gather
-      api-url="http://localhost:3000/"
+      api-url="http://localhost:3000/api/"
       clause-identifier="demo-clause"
     ></ac-consent-gather>
 
@@ -46,7 +46,7 @@
     <script>
       const widget = document.querySelector('ac-consent-gather');
       widget.config = {
-        apiUrl: 'http://localhost:3000/',
+        apiUrl: 'http://localhost:3000/api/',
         clause_identifier: 'demo-clause',
         privacyPolicyUrl: 'https://example.org/privacy',
         tosUrl: 'https://example.org/terms'

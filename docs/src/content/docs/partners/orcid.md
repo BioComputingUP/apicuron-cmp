@@ -13,7 +13,7 @@ Users prove who they are by signing in with ORCID, so each CMP instance needs it
 4. Under **Redirect URIs**, add exactly:
 
    ```
-   https://cmp.example.org/orcid/oauth/callback
+   https://cmp.example.org/api/orcid/oauth/callback
    ```
 
    Replace `cmp.example.org` with your backend's public hostname. This page receives the ORCID response and hands it back to the widget.
@@ -25,7 +25,7 @@ Users prove who they are by signing in with ORCID, so each CMP instance needs it
 ```dotenv
 ORCID_CLIENT_ID=APP-XXXXXXXXXXXXXXXX
 ORCID_CLIENT_SECRET=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
-ORCID_REDIRECT_URI=https://cmp.example.org/orcid/oauth/callback
+ORCID_REDIRECT_URI=https://cmp.example.org/api/orcid/oauth/callback
 ```
 
 Restart the backend. You can check the settings with:
@@ -45,7 +45,7 @@ The widget asks only for the `/authenticate` scope. This proves the user's ORCID
 ORCID runs a separate [sandbox](https://sandbox.orcid.org) for testing integrations, with its own accounts. To try the CMP before going live:
 
 1. Create an account at <https://sandbox.orcid.org>. The sandbox only sends email to `mailinator.com` addresses, so register with one.
-2. Register a sandbox application the same way as above. The redirect URI can be `http://localhost:3000/orcid/oauth/callback`.
+2. Register a sandbox application the same way as above. The redirect URI can be `http://localhost:3000/api/orcid/oauth/callback`.
 3. Set:
 
    ```dotenv

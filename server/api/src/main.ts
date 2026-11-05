@@ -1,12 +1,19 @@
-import { Logger, ValidationPipe } from '@nestjs/common';
+import { Logger, RequestMethod, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
-import { getAllowedOrigins } from './config/app-config';
+import { API_PREFIX, getAllowedOrigins } from './config/app-config';
+import { serveDashboard } from './dashboard/serve-dashboard';
 import { setupSwagger } from './util';
 
 export function configureApp(app: NestExpressApplication) {
+  app.setGlobalPrefix(API_PREFIX, {
+    exclude: [
+      { path: 'widget/widget.js', method: RequestMethod.GET },
+      { path: 'widget/manifest.json', method: RequestMethod.GET },
+    ],
+  });
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -24,7 +31,10 @@ async function bootstrap() {
   // Stop subscriptions and flush checkpoints on SIGTERM (e.g. `docker stop`).
   app.enableShutdownHooks();
   configureApp(app);
-  setupSwagger(app);
+  setupSwagger(app, `${API_PREFIX}/docs`);
+
+  const dashboardDir = app.get(ConfigService).get<string>('DASHBOARD_DIR');
+  if (dashboardDir) serveDashboard(app, dashboardDir);
 
   const origins = getAllowedOrigins(app.get(ConfigService));
   if (origins === '*') {

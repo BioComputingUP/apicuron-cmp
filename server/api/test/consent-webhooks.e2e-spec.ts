@@ -74,17 +74,17 @@ describe('Consent + webhooks (e2e, real KurrentDB)', () => {
   const http = () => request(app.getHttpServer());
 
   it('sets up the first admin once', async () => {
-    await http().get('/admin-auth/needs-setup').expect(200, { needsSetup: true });
+    await http().get('/api/admin-auth/needs-setup').expect(200, { needsSetup: true });
     await http()
-      .post('/admin-auth/setup')
+      .post('/api/admin-auth/setup')
       .send({ username: 'admin', password: 'secret123' })
       .expect(201);
     await http()
-      .post('/admin-auth/setup')
+      .post('/api/admin-auth/setup')
       .send({ username: 'admin2', password: 'secret123' })
       .expect(409);
     const res = await http()
-      .post('/admin-auth/login')
+      .post('/api/admin-auth/login')
       .send({ username: 'admin', password: 'secret123' })
       .expect(201);
     adminToken = res.body.access_token;
@@ -92,12 +92,12 @@ describe('Consent + webhooks (e2e, real KurrentDB)', () => {
 
   it('validates clause input and creates a clause', async () => {
     await http()
-      .post('/clauses')
+      .post('/api/clauses')
       .set('Authorization', `Bearer ${adminToken}`)
       .send({ identifier: 'Bad Id!', name: 'x', description: 'y' })
       .expect(400);
     await http()
-      .post('/clauses')
+      .post('/api/clauses')
       .set('Authorization', `Bearer ${userToken}`)
       .send({
         identifier: clause,
@@ -106,7 +106,7 @@ describe('Consent + webhooks (e2e, real KurrentDB)', () => {
       })
       .expect(403);
     await http()
-      .post('/clauses')
+      .post('/api/clauses')
       .set('Authorization', `Bearer ${adminToken}`)
       .send({
         identifier: clause,
@@ -119,28 +119,28 @@ describe('Consent + webhooks (e2e, real KurrentDB)', () => {
   it('registers a webhook for that clause', async () => {
     const { port } = receiver.address() as AddressInfo;
     const res = await http()
-      .post('/webhooks')
+      .post('/api/webhooks')
       .set('Authorization', `Bearer ${adminToken}`)
       .send({ url: `http://127.0.0.1:${port}/hook`, clauses: [clause] })
       .expect(201);
     expect(res.body.secret).toMatch(/^whsec_/);
     (global as { webhookSecret?: string }).webhookSecret = res.body.secret;
-    await http().get('/webhooks').expect(401);
+    await http().get('/api/webhooks').expect(401);
   });
 
   it('only lets a user grant consent for themselves', async () => {
     await http()
-      .post('/consent/grant')
+      .post('/api/consent/grant')
       .set('Authorization', `Bearer ${otherToken}`)
       .send({ orcidId: ORCID, clauseIdentifier: clause })
       .expect(403);
     await http()
-      .post('/consent/grant')
+      .post('/api/consent/grant')
       .set('Authorization', `Bearer ${userToken}`)
       .send({ orcidId: ORCID, clauseIdentifier: 'does-not-exist' })
       .expect(404);
     await http()
-      .post('/consent/grant')
+      .post('/api/consent/grant')
       .set('Authorization', `Bearer ${userToken}`)
       .send({ orcidId: ORCID, clauseIdentifier: clause })
       .expect(201);
@@ -149,32 +149,32 @@ describe('Consent + webhooks (e2e, real KurrentDB)', () => {
   it('enforces read access rules (D2)', async () => {
     const decision = await waitFor(async () => {
       const res = await http()
-        .get(`/consent/${clause}/${ORCID}`)
+        .get(`/api/consent/${clause}/${ORCID}`)
         .set('Authorization', `Bearer ${userToken}`);
       return res.status === 200 ? res.body : undefined;
     });
     expect(decision).toMatchObject({ user: { orcid: ORCID }, status: 1 });
 
-    await http().get(`/consent/${clause}/${ORCID}`).expect(401);
+    await http().get(`/api/consent/${clause}/${ORCID}`).expect(401);
     await http()
-      .get(`/consent/${clause}/${ORCID}`)
+      .get(`/api/consent/${clause}/${ORCID}`)
       .set('Authorization', `Bearer ${otherToken}`)
       .expect(403);
     await http()
-      .get(`/consent/${clause}/${ORCID}`)
+      .get(`/api/consent/${clause}/${ORCID}`)
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(403);
 
-    await http().get('/consent').expect(401);
-    await http().get('/consent').set('Authorization', `Bearer ${userToken}`).expect(403);
+    await http().get('/api/consent').expect(401);
+    await http().get('/api/consent').set('Authorization', `Bearer ${userToken}`).expect(403);
     const all = await http()
-      .get(`/consent/${clause}`)
+      .get(`/api/consent/${clause}`)
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(200);
     expect(all.body.data).toEqual([{ orcid: ORCID, status: 1, timestamp: expect.any(String) }]);
 
     const everything = await http()
-      .get('/consent')
+      .get('/api/consent')
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(200);
     const mine = everything.body.data.find(

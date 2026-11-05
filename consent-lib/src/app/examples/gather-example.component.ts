@@ -107,7 +107,7 @@ import { ApicuronConsentModule, ConfigInput, ConsentDecisionEvent } from 'apicur
 })
 export class GatherExampleComponent {
   clauseIdentifier = 'accept-email-share';
-  apiUrl = 'http://localhost:3000/';
+  apiUrl = 'http://localhost:3000/api/';
   isDarkMode = false;
 
   eventLogs: Array<{ time: string; type: string; detail: string }> = [];

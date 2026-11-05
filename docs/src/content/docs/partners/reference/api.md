@@ -1,9 +1,15 @@
 ---
 title: REST API
-description: All CMP backend endpoints, with their access rules.
+description: All CMP API endpoints, with their access rules.
 ---
 
-Every instance serves an interactive Swagger UI at **`/docs`**. This page summarises the API.
+Every API path below is relative to **`/api`** (e.g. `POST /consent/grant` is `https://cmp.example.org/api/consent/grant`). Every instance serves an interactive Swagger UI at **`/api/docs`**. This page summarises the API.
+
+## Versions
+
+| Method | Path       | Access | Description                                                                                                            |
+| ------ | ---------- | ------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `GET`  | `/version` | public | `{ version, apiVersion }`: the server release and the semver version of this API. See [Compatibility](#compatibility). |
 
 ## Authentication
 
@@ -66,10 +72,20 @@ The API issues HS256 JWTs signed with `JWT_SECRET`, valid for 12 hours. Send the
 | `POST` | `/admin-auth/login`       | public                   | `{ username, password }` → `{ access_token }` |
 | `GET`  | `/admin-auth/validate`    | admin                    | `{ valid: true }` if the token is valid       |
 
-## Static
+## Outside `/api`
 
-| Path                    | Description                                                      |
-| ----------------------- | ---------------------------------------------------------------- |
-| `/widget/widget.js`     | The consent widget bundle, at the version pinned by this backend |
-| `/widget/manifest.json` | `{ name, version, apiCompat }` of the served widget              |
-| `/docs`                 | Swagger UI                                                       |
+| Path                    | Description                                                          |
+| ----------------------- | -------------------------------------------------------------------- |
+| `/`                     | The admin dashboard                                                  |
+| `/widget/widget.js`     | The consent widget bundle, built from the same release as the server |
+| `/widget/manifest.json` | `{ name, version, apiCompat, commit }` of the served widget          |
+
+## Compatibility
+
+`apiVersion` follows semver: it gains a minor version when endpoints are added and a major version when they change incompatibly. It is independent of the server release number.
+
+The consent library and widget declare the range of `apiVersion` they support (`apiCompat`, e.g. `^1.0.0`). On start-up they read `GET /api/version` and log a console warning if the server is outside that range; the widget keeps working.
+
+| Library / widget | Supported `apiVersion` |
+| ---------------- | ---------------------- |
+| 0.x – 1.x        | `^1.0.0`               |

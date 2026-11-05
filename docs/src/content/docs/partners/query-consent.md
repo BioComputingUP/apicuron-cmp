@@ -49,4 +49,4 @@ Admin tokens are valid for 12 hours. For automated jobs, prefer webhooks, which 
 
 Reads come from a projection of the event log that is updated asynchronously. A read sent within a few hundred milliseconds of a change can return the previous state.
 
-The full list of endpoints is in the [REST API reference](/partners/reference/api/). Your instance also serves an interactive Swagger UI at `/docs`.
+The full list of endpoints is in the [REST API reference](/partners/reference/api/). Your instance also serves an interactive Swagger UI at `/api/docs`.

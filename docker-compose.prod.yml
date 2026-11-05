@@ -1,48 +1,36 @@
 # Production deployment of the APICURON CMP.
 #
 #   cp .env.example .env   # then edit
-#   docker compose -f docker-compose.prod.yml up -d --build
+#   docker compose -f docker-compose.prod.yml up -d
 #
-# The backend and dashboard are published on 127.0.0.1 only: put your reverse
-# proxy (TLS) in front of them. KurrentDB is never published; it is only
-# reachable on the internal network. Back up the `kurrentdb-data` volume.
+# `server` is one image (GHCR) with the API at /api, the dashboard at / and the
+# consent widget at /widget/widget.js. It is published on 127.0.0.1 only: put
+# your reverse proxy (TLS) in front of it. KurrentDB is never published; it is
+# only reachable on the internal network. Back up the `kurrentdb-data` and
+# `server-data` volumes.
+#
+# Pin CMP_VERSION to a release (e.g. 1.2.0). To run a locally built image:
+#   npm run server:build && CMP_IMAGE=apicuron-cmp-server CMP_VERSION=local \
+#     docker compose -f docker-compose.prod.yml up -d
 name: apicuron-cmp-prod
 
 services:
-  backend:
-    build:
-      context: ./backend
-      target: prod
+  server:
+    image: ${CMP_IMAGE:-ghcr.io/biocomputingup/apicuron-cmp-server}:${CMP_VERSION:-latest}
     restart: unless-stopped
     env_file:
       - .env
     environment:
       - DB_FILE_PATH=data/data.sqlite
       - KURRENTDB_CONNECTION_STRING=${KURRENTDB_CONNECTION_STRING:-kurrentdb://kurrentdb:2113?tls=false}
-      # Until @biocomputingup/apicuron-consent-wc is published to npm, mount a
-      # locally built widget (see consent-lib: npm run build:wc) and
-      # uncomment the volume below:
-      # - WIDGET_DIR=/app/widget
     volumes:
-      - backend-data:/app/data
-      # - ./consent-lib/packages/apicuron-consent-wc:/app/widget:ro
+      - server-data:/app/data
     ports:
-      - '127.0.0.1:${BACKEND_PORT:-3000}:3000'
+      - '127.0.0.1:${SERVER_PORT:-3000}:3000'
     networks: [internal, public]
     depends_on:
       kurrentdb:
         condition: service_healthy
-
-  dashboard:
-    build:
-      context: ./server/dashboard
-      target: prod
-    restart: unless-stopped
-    environment:
-      - API_URL=${API_URL:?Set API_URL to the public URL of the backend}
-    ports:
-      - '127.0.0.1:${DASHBOARD_PORT:-8080}:80'
-    networks: [public]
 
   kurrentdb:
     image: kurrentplatform/kurrentdb:25.0.1-x64-8.0-bookworm-slim
@@ -73,4 +61,4 @@ networks:
 volumes:
   kurrentdb-data:
   kurrentdb-logs:
-  backend-data:
+  server-data:

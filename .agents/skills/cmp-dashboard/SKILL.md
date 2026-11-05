@@ -10,7 +10,7 @@ description: Guidelines for the apicuron-cmp admin dashboard (Angular 22, standa
 
 ## 0. Basics
 
-- Node 24 (`/server/dashboard/.nvmrc`). `npm start` (dev server :4200), `npm test` (Vitest), `npx ng build`.
+- Node 24 (`/server/dashboard/.nvmrc`). `npm start` (dev server :4200), `npm test` (Vitest), `npm run lint` (angular-eslint, incl. template accessibility), `npx ng build`.
 - Pages: `overview` (all decisions), `clauses` (create/edit/delete), `users` (decisions per ORCID iD), `webhooks` (endpoints, secrets, test pings, delivery log). Routes in `src/app/app.routes.ts`.
 
 ## 1. Smart / Dumb Component Pattern
@@ -20,7 +20,7 @@ description: Guidelines for the apicuron-cmp admin dashboard (Angular 22, standa
 
 ## 2. Services own all HTTP and state
 
-- `AppConfigService`: runtime config. Use `config.url('/path')` for every API call; never import `environment` in services/components. In containers, `/config.json` is generated from `$API_URL` by the nginx entrypoint (`docker/40-write-config.sh`); `environment.ts` only holds dev defaults.
+- `AppConfigService`: API location. Use `config.url('/path')` for every API call (→ same-origin `/api/path`); never import `environment` in services/components. The server serves the dashboard, so there is no runtime config; `ng serve` proxies `/api` via `proxy.conf.mjs`.
 - `AuthService`: token storage, `login()`, `logout()`, `isLoggedIn()`, `currentUser()`, `needsSetup()`, `setup()`. Guards and components must use it rather than `localStorage`, `jwtDecode` or raw HTTP.
 - `ClauseService`, `ConsentService`, `WebhookService`: signal-based state (`signal`/`computed`) plus async methods.
 - `authInterceptor` adds the admin JWT to API calls.

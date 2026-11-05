@@ -7,6 +7,12 @@ import { ConfigService } from '@nestjs/config';
  */
 export const DEFAULT_DB_FILE_PATH = 'data/data.sqlite';
 
+/**
+ * Every API route lives under `/api`; the dashboard is served at `/` and the
+ * widget bundle at `/widget/*` (both outside the prefix).
+ */
+export const API_PREFIX = 'api';
+
 export const DEFAULT_KURRENTDB_CONNECTION_STRING =
   'kurrentdb://kurrentdb:2113?tls=false&gossipTimeout=10&defaultDeadline=10000&keepAliveInterval=15000&keepAliveTimeout=15000';
 

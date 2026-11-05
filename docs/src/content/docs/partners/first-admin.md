@@ -19,10 +19,10 @@ Until the first admin is created, **anyone** who reaches the dashboard can compl
 
 ## Option B: command line
 
-Run the interactive command inside the backend container:
+Run the interactive command inside the server container:
 
 ```bash
-docker compose -f docker-compose.prod.yml exec backend npm run create-admin
+docker compose -f docker-compose.prod.yml exec server npm run create-admin
 ```
 
 It asks for a username and password (twice) and asks again if they don't match or the username is taken. Use the same command to add **more administrators** later.

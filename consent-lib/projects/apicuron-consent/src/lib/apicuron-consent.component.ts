@@ -5,8 +5,10 @@ import { OrcidService } from './services/orcid.service';
 import { OrcidAuthService } from './services/orcid-auth.service';
 import { ConsentClientService } from './services/consent-client.service';
 import { BehaviorSubject, Observable } from 'rxjs';
+import { ApiCompatService } from './services/api-compat.service';
 export const AConsentProviders = [
   ConfigService,
+  ApiCompatService,
   ConsentClientService,
   ApicuronConsentService,
   OrcidService,

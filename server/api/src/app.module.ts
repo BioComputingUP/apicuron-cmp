@@ -14,6 +14,7 @@ import { DEFAULT_DB_FILE_PATH, DEFAULT_KURRENTDB_CONNECTION_STRING } from './con
 import { KurrentPersistenceModule } from './kurrent/kurrent-persistence.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
 import { WidgetModule } from './widget/widget.module';
+import { VersionModule } from './version/version.module';
 import { DBConfigType } from './database/database.providers';
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { DBConfigType } from './database/database.providers';
     AdminAuthModule,
     WebhooksModule,
     WidgetModule,
+    VersionModule,
     DatabaseModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService): DBConfigType => ({

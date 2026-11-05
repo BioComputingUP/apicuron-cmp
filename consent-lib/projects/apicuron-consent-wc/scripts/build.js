@@ -7,8 +7,16 @@ const fs = require('fs-extra');
 const concat = require('concat');
 const { join } = require('path');
 
-/** Major version of the CMP REST API this widget talks to. */
-const API_COMPAT = '1';
+/**
+ * Semver range of CMP API versions the widget supports, read from the
+ * library's single source of truth (projects/apicuron-consent/src/lib/version.ts).
+ */
+const versionTs = fs.readFileSync('projects/apicuron-consent/src/lib/version.ts', 'utf8');
+const API_COMPAT = /API_COMPAT\s*=\s*'([^']+)'/.exec(versionTs)?.[1];
+if (!API_COMPAT) throw new Error('API_COMPAT not found in version.ts');
+
+/** Commit the widget was built from (set by the Docker build), if known. */
+const COMMIT = process.env.GIT_SHA || 'unknown';
 
 const distDir = 'dist/apicuron-consent-wc';
 const packageDir = 'packages/apicuron-consent-wc';
@@ -32,7 +40,7 @@ const libPackage = require('../../apicuron-consent/package.json');
   pkg.version = libPackage.version;
   await fs.writeJson(pkgPath, pkg, { spaces: 2 });
 
-  const manifest = { name: pkg.name, version: pkg.version, apiCompat: API_COMPAT };
+  const manifest = { name: pkg.name, version: pkg.version, apiCompat: API_COMPAT, commit: COMMIT };
   await fs.writeJson(join(packageDir, 'manifest.json'), manifest, { spaces: 2 });
 
   const size = (fs.statSync(widgetPath).size / 1024).toFixed(0);

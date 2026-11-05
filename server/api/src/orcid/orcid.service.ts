@@ -5,7 +5,7 @@ import { AuthService } from '../auth/auth.service';
 import { UserRole } from '../auth/auth.types';
 import { isValidOrcid } from '../util/orcid-checksum';
 import { orcidUrls, SandboxUrls } from './constants';
-import { isOrcidSandbox } from '../config/app-config';
+import { API_PREFIX, isOrcidSandbox } from '../config/app-config';
 
 interface OrcidTokenResponse {
   access_token: string;
@@ -150,7 +150,7 @@ export class OrcidService {
       const trimmed = originOrBaseUrl.endsWith('/')
         ? originOrBaseUrl.slice(0, -1)
         : originOrBaseUrl;
-      callbackUrl = `${trimmed}/orcid/oauth/callback`;
+      callbackUrl = `${trimmed}/${API_PREFIX}/orcid/oauth/callback`;
     }
 
     return {

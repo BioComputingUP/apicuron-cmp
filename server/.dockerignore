@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/coverage
+**/.angular
+**/.env
+api/data
+api/test
+**/*.sqlite
+**/*.sqlite-*

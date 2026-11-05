@@ -10,15 +10,18 @@ export type WidgetManifest = {
   name: string;
   version: string;
   apiCompat?: string;
+  /** Commit the widget was built from. */
+  commit?: string;
 };
 
 /**
  * Locates the prebuilt consent widget bundle.
  *
  * Resolution order:
- *  1. `WIDGET_DIR` (absolute or relative to the working directory), e.g. the
- *     local build at frontend/consent-lib/packages/apicuron-consent-wc in development.
- *  2. The pinned npm dependency `@biocomputingup/apicuron-consent-wc`.
+ *  1. `WIDGET_DIR` (absolute or relative to the working directory). The server
+ *     image copies the widget built from consent-lib there; in development it
+ *     points at consent-lib/packages/apicuron-consent-wc.
+ *  2. An installed `@biocomputingup/apicuron-consent-wc` package (optional).
  */
 @Injectable()
 export class WidgetService implements OnModuleInit {
@@ -73,6 +76,7 @@ export class WidgetService implements OnModuleInit {
             name: json.name ?? WIDGET_PACKAGE,
             version: json.version,
             apiCompat: json.apiCompat,
+            commit: json.commit,
           };
         }
       } catch {

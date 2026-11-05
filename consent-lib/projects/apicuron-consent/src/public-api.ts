@@ -25,3 +25,6 @@ export {
   type OrcidOauthConfig
 } from './lib/services/orcid-auth.service';
 export { ApicuronConsentService } from './lib/apicuron-consent.service';
+export { ApiCompatService, type ApiVersionDto } from './lib/services/api-compat.service';
+export { API_COMPAT } from './lib/version';
+export { satisfies as satisfiesSemverRange } from './lib/util/semver';

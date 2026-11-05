@@ -54,19 +54,19 @@ describe('Webhook delivery across restarts (e2e, real KurrentDB)', () => {
     // 1st run: set up admin, clause and webhook.
     let app = await boot();
     const http = () => request(app.getHttpServer());
-    await http().post('/admin-auth/setup').send({ username: 'admin', password: 'secret123' });
+    await http().post('/api/admin-auth/setup').send({ username: 'admin', password: 'secret123' });
     const login = await http()
-      .post('/admin-auth/login')
+      .post('/api/admin-auth/login')
       .send({ username: 'admin', password: 'secret123' });
     const admin = `Bearer ${login.body.access_token}`;
     await http()
-      .post('/clauses')
+      .post('/api/clauses')
       .set('Authorization', admin)
       .send({ identifier: clause, name: 'Share', description: 'd' })
       .expect(201);
     const { port } = receiver.address() as AddressInfo;
     await http()
-      .post('/webhooks')
+      .post('/api/webhooks')
       .set('Authorization', admin)
       .send({ url: `http://127.0.0.1:${port}/hook`, clauses: [clause] })
       .expect(201);

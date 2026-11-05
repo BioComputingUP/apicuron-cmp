@@ -87,46 +87,65 @@ The system architecture mandates that the Web Server function as the authoritati
 
 ## Development
 
-### Projects and Node versions
+### Repository layout
 
-Each project pins its Node version in `.nvmrc`. Run `nvm use` in each folder.
+| Folder              | What ships                                        | Node                              | Framework                                    |
+| ------------------- | ------------------------------------------------- | --------------------------------- | -------------------------------------------- |
+| `server/api/`       | Server image (API at `/api`)                      | 24                                | NestJS 11, CQRS, Drizzle + SQLite, KurrentDB |
+| `server/dashboard/` | Server image (dashboard at `/`)                   | 24                                | Angular 22                                   |
+| `consent-lib/`      | npm packages + the widget inside the server image | 16, **inside its container only** | Angular 14 library + Angular Elements        |
+| `docs/`             | GitHub Pages site                                 | 24                                | Astro Starlight                              |
 
-| Project        | Folder              | Node               | Framework                                    |
-| -------------- | ------------------- | ------------------ | -------------------------------------------- |
-| Backend        | `server/api/`       | 24                 | NestJS 11, CQRS, Drizzle + SQLite, KurrentDB |
-| Consent widget | `consent-lib/`      | 16 (`lts/gallium`) | Angular 14 library + Angular Elements        |
-| Dashboard      | `server/dashboard/` | 24                 | Angular 22                                   |
-| Docs           | `docs/`             | 24                 | Astro Starlight                              |
+The root `package.json` holds repository tooling only (Prettier, ESLint wiring, git hooks, commitlint). Each project keeps its own `package.json` and lockfile. Run `npm install` at the root once to install the tooling and git hooks.
+
+### Everyday commands (from the root)
+
+| Command                                   | Purpose                                                                           |
+| ----------------------------------------- | --------------------------------------------------------------------------------- |
+| `npm run format` / `npm run format:check` | Prettier on the whole repository (one shared `.prettierrc.json`)                  |
+| `npm run lint`                            | markdownlint + ESLint for the API, dashboard and consent-lib                      |
+| `npm run lib:check`                       | consent-lib lint + Karma tests in its Node 16 container                           |
+| `npm run lib:build`                       | Build the Angular library, the widget and the demo into `consent-lib/dist/out/`   |
+| `npm run server:build`                    | Build the production server image `apicuron-cmp-server:local` (`docker-bake.hcl`) |
+
+On `git commit`, a hook formats and lints the staged files, and checks that the message follows [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `feat!:`…). Releases are generated from these messages.
+
+To hide the bulk formatting commit from `git blame`: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 
 ### Running the stack locally
 
 ```bash
 cp .env.example .env                                   # set JWT_SECRET and the ORCID sandbox credentials
-docker compose run --rm --no-deps backend npm ci       # the dev containers mount the source folders
+npm run lib:build                                      # widget for /widget/widget.js (once, or after changing consent-lib)
+docker compose run --rm --no-deps api npm ci           # the dev containers mount the source folders
 docker compose run --rm --no-deps dashboard npm ci
-docker compose up -d                                   # API :3000 (Swagger at /docs), dashboard :4200, KurrentDB UI :2113
+docker compose up -d                                   # dashboard :4200, API :3000/api (Swagger at /api/docs), KurrentDB UI :2113
 ```
 
-To run the backend on the host instead, start only `kurrentdb` (`docker compose up -d kurrentdb`) and set `KURRENTDB_CONNECTION_STRING=kurrentdb://localhost:2113?tls=false`. Build the widget once (`npm run build:wc` in `consent-lib`) so the backend can serve it at `/widget/widget.js` (the dev compose mounts it and sets `WIDGET_DIR`).
+The dashboard dev server proxies `/api` and `/widget` to the API (`server/dashboard/proxy.conf.mjs`), so development uses the same same-origin URLs as production. To run the API on the host instead, start only `kurrentdb` (`docker compose up -d kurrentdb`), set `KURRENTDB_CONNECTION_STRING=kurrentdb://localhost:2113?tls=false` and `WIDGET_DIR=../../consent-lib/dist/out/wc`.
 
 ### ORCID sandbox (development)
 
-Register an app at <https://sandbox.orcid.org> with the redirect URI `http://localhost:3000/orcid/oauth/callback`, then set `ORCID_SANDBOX=true` together with the sandbox client id and secret. (Inferring sandbox mode from a sandbox `ORCID_API_URL` still works but logs a deprecation warning.)
+Register an app at <https://sandbox.orcid.org> with the redirect URI `http://localhost:3000/api/orcid/oauth/callback`, then set `ORCID_SANDBOX=true` together with the sandbox client id and secret. (Inferring sandbox mode from a sandbox `ORCID_API_URL` still works but logs a deprecation warning.)
 
-### Backend
+### API
 
 | Command (in `server/api/`)             | Purpose                                                                                            |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `npm run start:dev`                    | Watch mode                                                                                         |
 | `npm test` / `npm run test:e2e`        | Jest unit tests / e2e against a real KurrentDB (`docker compose up -d kurrentdb`)                  |
-| `npm run lint` / `npm run format`      | ESLint / Prettier                                                                                  |
+| `npm run lint` / `npm run lint:check`  | ESLint (fix / check)                                                                               |
 | `npm run db:generate`                  | Generate a migration from `src/database/schema` into `drizzle/` (applied automatically on startup) |
 | `npm run create-admin`                 | Create an admin interactively (runs the compiled CLI: build or `start:dev` first)                  |
 | `npm run build` / `npm run start:prod` | Production build (`dist/src/main.js`)                                                              |
 
 The KurrentDB integration is the local library `server/api/libs/nestjs-kurrent`, imported as `@biocomputingup/nestjs-kurrent`. To rebuild the SQLite read model, delete the file at `DB_FILE_PATH` and restart; the projector replays every event.
 
+`API_VERSION` in `server/api/src/version/version.ts` is the semver version of the HTTP contract, reported by `GET /api/version`. Bump it when the API changes (minor: additions, major: breaking changes).
+
 ### Consent widget
+
+Angular 14 needs Node 16, so builds and tests run in `consent-lib/Dockerfile` (`npm run lib:check`, `npm run lib:build`). For interactive work, `cd consent-lib && nvm use`:
 
 | Command (in `consent-lib/`) | Purpose                                                                                                  |
 | --------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -136,15 +155,21 @@ The KurrentDB integration is the local library `server/api/libs/nestjs-kurrent`,
 | `npm run serve:demo`        | Serve the demo page using the built widget                                                               |
 | `npm run test:lib`          | Karma tests                                                                                              |
 
+`API_COMPAT` in `projects/apicuron-consent/src/lib/version.ts` is the range of server `apiVersion`s the library supports; it is checked at start-up (console warning on mismatch) and written into the widget's `manifest.json`.
+
 ### Dashboard
 
-In `server/dashboard/`: `npm start` serves on :4200, and `npm test` runs Vitest. The API URL defaults to `src/environments/environment.ts`; deployed containers load it at runtime from `/config.json` (`API_URL`).
+In `server/dashboard/`: `npm start` serves on :4200 (proxying `/api` to `localhost:3000`), `npm test` runs Vitest and `npm run lint` runs angular-eslint. The dashboard always calls the API at `/api` on its own origin.
 
 ### Releases & production
 
-- Production: `docker compose -f docker-compose.prod.yml up -d --build` (see the docs site, _Deploy_).
-- Widget packages: push a tag `consent-lib-vX.Y.Z`; `.github/workflows/release-consent-lib.yml` publishes `@biocomputingup/apicuron-consent` and `@biocomputingup/apicuron-consent-wc` (needs the `NPM_TOKEN` secret). Then pin that version in `server/api/package.json`.
-- CI: `.github/workflows/ci.yml` runs the backend (unit + e2e with KurrentDB), consent-lib and dashboard tests.
+- **One version for the repository.** [release-please](https://github.com/googleapis/release-please) keeps a release PR open on `main` with the next version and the changelog, computed from the Conventional Commit messages. Merging it tags `vX.Y.Z` and creates the GitHub Release, which then:
+  - publishes `@biocomputingup/apicuron-consent` and `@biocomputingup/apicuron-consent-wc` to npm (trusted publishing, with provenance);
+  - pushes the server image `ghcr.io/biocomputingup/apicuron-cmp-server:X.Y.Z` (and `:latest`).
+- Every push to `main` also pushes `:edge` and deploys the docs site to GitHub Pages.
+- Production: `docker compose -f docker-compose.prod.yml up -d` with `CMP_VERSION` pinned in `.env` (see the docs site, _Deploy_).
+- CI (`.github/workflows/ci.yml`) runs on every PR: formatting, markdown, commit-style PR title, API (lint, unit, e2e with KurrentDB), dashboard, consent-lib (in its container), docs build and the server image build.
+- Dependencies: Renovate opens grouped weekly PRs (`renovate.json`); consent-lib's Angular major is pinned to 14.
 
 ## License
 

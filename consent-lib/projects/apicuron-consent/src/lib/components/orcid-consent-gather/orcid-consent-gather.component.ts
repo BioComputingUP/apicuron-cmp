@@ -6,6 +6,7 @@ import {
   Input,
   OnDestroy,
   OnInit,
+  Optional,
   Output,
   PLATFORM_ID,
   ViewEncapsulation
@@ -27,6 +28,7 @@ import {
   startWith,
   switchMap
 } from 'rxjs/operators';
+import { ApiCompatService } from '../../services/api-compat.service';
 import { ComponentConf, ConfigInput, ConfigService } from '../../services/config.service';
 import { ClauseDto, ConsentClientService } from '../../services/consent-client.service';
 import { errorMessage } from '../../util/error-message';
@@ -83,7 +85,8 @@ export class OrcidConsentGatherComponent implements OnInit, OnDestroy {
     public orcidAuth: OrcidAuthService,
     public consentClient: ConsentClientService,
     private elementRef: ElementRef,
-    @Inject(PLATFORM_ID) private platformId: object
+    @Inject(PLATFORM_ID) private platformId: object,
+    @Optional() private apiCompat?: ApiCompatService
   ) {
     this.config$ = this.configService.config$;
     this.currentUser$ = this.orcidAuth.currentUser$;
@@ -169,6 +172,7 @@ export class OrcidConsentGatherComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.initClauseData();
+    if (isPlatformBrowser(this.platformId)) this.apiCompat?.check();
   }
 
   ngOnDestroy(): void {

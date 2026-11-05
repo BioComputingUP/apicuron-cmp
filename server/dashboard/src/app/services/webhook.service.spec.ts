@@ -6,7 +6,7 @@ import { WebhookService } from './webhook.service';
 describe('WebhookService', () => {
   let service: WebhookService;
   let http: HttpTestingController;
-  const base = 'http://localhost:3000/webhooks';
+  const base = '/api/webhooks';
   const hook = {
     id: 'a1',
     url: 'https://apicuron.org/hook',
