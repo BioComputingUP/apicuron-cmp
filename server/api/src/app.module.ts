@@ -39,7 +39,7 @@ import { DBConfigType } from './database/database.providers';
     DatabaseModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService): DBConfigType => ({
-        filePath: DEFAULT_DB_FILE_PATH,
+        filePath: config.get<string>('DB_FILE_PATH') || DEFAULT_DB_FILE_PATH,
         migrationConfig: { migrationsFolder: 'drizzle' },
       }),
     }),
