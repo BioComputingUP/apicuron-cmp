@@ -1,6 +1,7 @@
-# Image builds for the CMP. `docker buildx bake server` builds the widget with
+# Builds for the CMP. `docker buildx bake server` builds the widget with
 # consent-lib/Dockerfile (Node 16) and feeds it into server/Dockerfile.
 #
+#   docker buildx bake lib                         # consent-lib/dist/out/{lib,wc,demo}
 #   docker buildx bake server                      # local image apicuron-cmp-server:local
 #   TAG=1.2.0 LATEST=true docker buildx bake server --push   # what the release workflow does
 
@@ -12,12 +13,24 @@ variable "LATEST" { default = false }
 
 group "default" { targets = ["server"] }
 
-# Built widget package (widget.js + manifest.json); only used as a build context.
-target "widget" {
+# consent-lib/Dockerfile (Node 16) builds.
+target "_consent-lib" {
   context    = "consent-lib"
   dockerfile = "Dockerfile"
-  target     = "wc"
   args       = { GIT_SHA = GIT_SHA }
+}
+
+# Library, widget and demo files: consent-lib/dist/out/{lib,wc,demo}.
+target "lib" {
+  inherits = ["_consent-lib"]
+  target   = "out"
+  output   = ["type=local,dest=consent-lib/dist/out"]
+}
+
+# Built widget package (widget.js + manifest.json); only used as a build context.
+target "widget" {
+  inherits = ["_consent-lib"]
+  target   = "wc"
 }
 
 target "server" {

@@ -147,13 +147,18 @@ The KurrentDB integration is the local library `server/api/libs/nestjs-kurrent`,
 
 Angular 14 needs Node 16, so builds and tests run in `consent-lib/Dockerfile` (`npm run lib:check`, `npm run lib:build`). For interactive work, `cd consent-lib && nvm use`:
 
-| Command (in `consent-lib/`) | Purpose                                                                                                  |
-| --------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `npm run watch:app`         | Library + Tailwind in watch mode + demo app                                                              |
-| `npm run build:lib`         | Build the Angular library                                                                                |
-| `npm run build:wc`          | Build the production web component into `packages/apicuron-consent-wc/` (`build:wc:dev` for a dev build) |
-| `npm run serve:demo`        | Serve the demo page using the built widget                                                               |
-| `npm run test:lib`          | Karma tests                                                                                              |
+| Command (in `consent-lib/`)           | Purpose                                                                                        |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `npm start`                           | Demo app on :4200 with the library compiled from source, plus Tailwind in watch mode           |
+| `npm run build`                       | Library, web component and demo (what the Docker build runs)                                   |
+| `npm run build:lib`                   | Angular library into `dist/apicuron-consent/`                                                  |
+| `npm run build:wc`                    | Production web component into `packages/apicuron-consent-wc/` (`build:wc:dev` for a dev build) |
+| `npm run build:demo`                  | Demo app into `dist/consent-widget/`                                                           |
+| `npm run serve:demo`                  | Serve the widget demo page (`projects/apicuron-consent-wc/demo/`) using the built widget       |
+| `npm test` / `npm run test:ci`        | Karma tests in watch mode / once in headless Chrome                                            |
+| `npm run lint` / `npm run lint:check` | ESLint (fix / check)                                                                           |
+
+Every `build:*` script first regenerates the library's Tailwind stylesheet (`build:css`, written to the tracked `projects/apicuron-consent/styles.css`).
 
 `API_COMPAT` in `projects/apicuron-consent/src/lib/version.ts` is the range of server `apiVersion`s the library supports; it is checked at start-up (console warning on mismatch) and written into the widget's `manifest.json`.
 
@@ -176,3 +181,12 @@ In `server/dashboard/`: `npm start` serves on :4200 (proxying `/api` to `localho
 Copyright (C) the APICURON CMP contributors.
 
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. See [`LICENSE`](LICENSE).
+
+## TODO
+
+One-time setup you need to do (REL-2)
+
+1. On npmjs.com, add this repository and release.yml as a trusted publisher for both @biocomputingup/* packages.
+2. In the repository settings, set Pages to deploy from GitHub Actions and allow workflows to write packages (GHCR).
+3. Install the Renovate GitHub app.
+4. Update the redirect URI on your ORCID app.

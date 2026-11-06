@@ -25,7 +25,7 @@ import { ApicuronConsentModule, ConfigInput, ConsentDecisionEvent } from 'apicur
 
         <!-- Live Controls -->
         <div class="flex flex-wrap items-center gap-4 mb-4 text-xs">
-          <label class="flex items-center gap-2">
+          <label class="flex items-center gap-2 text-nowrap">
             <span>Clause ID:</span>
             <input
               type="text"
@@ -35,7 +35,7 @@ import { ApicuronConsentModule, ConfigInput, ConsentDecisionEvent } from 'apicur
             />
           </label>
 
-          <label class="flex items-center gap-2">
+          <label class="flex items-center gap-2 text-nowrap">
             <span>API URL:</span>
             <input
               type="text"
@@ -53,6 +53,26 @@ import { ApicuronConsentModule, ConfigInput, ConsentDecisionEvent } from 'apicur
               (change)="updateConfig()"
             />
             <span>Dark Mode</span>
+          </label>
+
+          <label class="flex items-center gap-2 text-nowrap">
+            <span>Terms of use URL:</span>
+            <input
+              type="text"
+              class="input input-bordered input-xs"
+              [(ngModel)]="tosUrl"
+              (change)="updateConfig()"
+            />
+          </label>
+
+          <label class="flex items-center gap-2 text-nowrap">
+            <span>Privacy Policy URL:</span>
+            <input
+              type="text"
+              class="input input-bordered input-xs"
+              [(ngModel)]="privacyPolicyUrl"
+              (change)="updateConfig()"
+            />
           </label>
         </div>
 
@@ -108,6 +128,8 @@ import { ApicuronConsentModule, ConfigInput, ConsentDecisionEvent } from 'apicur
 export class GatherExampleComponent {
   clauseIdentifier = 'accept-email-share';
   apiUrl = 'http://localhost:3000/api/';
+  tosUrl = 'https://www.ebi.ac.uk/about/terms-of-use/';
+  privacyPolicyUrl = 'https://apicuron.org/docs/developer-guide/privacy';
   isDarkMode = false;
 
   eventLogs: Array<{ time: string; type: string; detail: string }> = [];
@@ -115,8 +137,8 @@ export class GatherExampleComponent {
   widgetConfig: ConfigInput = {
     apiUrl: this.apiUrl,
     clause_identifier: this.clauseIdentifier,
-    tosUrl: 'https://www.ebi.ac.uk/about/terms-of-use/',
-    privacyPolicyUrl: 'https://apicuron.org/docs/developer-guide/privacy',
+    tosUrl: this.tosUrl,
+    privacyPolicyUrl: this.privacyPolicyUrl,
     darkMode: this.isDarkMode
   };
 

@@ -17,9 +17,9 @@
     "lint:lib": "npm --prefix consent-lib run lint:check",
     "lint": "npm run lint:md && npm run lint:api && npm run lint:dashboard && npm run lint:lib",
     "lib:check": "docker build --target check consent-lib",
-    "lib:build": "for t in lib wc demo; do docker build --target $t --build-arg GIT_SHA=$(git rev-parse --short HEAD) --output consent-lib/dist/out/$t consent-lib || exit 1; done",
+    "lib:build": "rm -rf consent-lib/dist/out && GIT_SHA=$(git rev-parse --short HEAD) docker buildx bake lib",
     "server:build": "GIT_SHA=$(git rev-parse --short HEAD) docker buildx bake server --load",
-    "lib:npm": "docker run --rm -it -u $(id -u):$(id -g) -e HOME=/tmp -v \"$PWD/consent-lib\":/app -w /app node:16-bookworm-slim npm"
+    "lib:npm": "docker run --rm -it -u $(id -u):$(id -g) -e HOME=/tmp -v \"$PWD/consent-lib\":/app -w /app $(docker build -q --target node consent-lib) npm"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",

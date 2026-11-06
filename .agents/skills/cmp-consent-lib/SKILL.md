@@ -30,11 +30,14 @@ description: Development guidelines for the apicuron-cmp Angular 14 consent widg
 
 ## 4. Scripts
 
-- `npm run build:lib` — ng-packagr build + Tailwind styles
-- `npm run build:wc` — library + **production** web component → `scripts/build.js` writes `packages/apicuron-consent-wc/{widget.js,manifest.json}` with the library version (`build:wc:dev` for a development build)
-- `npm run watch:app` — library + Tailwind watch + demo app
+Angular 14 needs Node 16: the authoritative builds run in `Dockerfile` (`npm run lib:check` / `lib:build` from the repo root). Locally (`nvm use`):
+
+- `npm start` — demo app (library compiled from source via `tsconfig` `paths`) + Tailwind watch
+- `npm run build` — `build:lib` + `build:wc` + `build:demo`; each `build:*` runs `build:css` first (Tailwind → tracked `projects/apicuron-consent/styles.css`, used by component `styleUrls`)
+- `npm run build:lib` — ng-packagr build → `dist/apicuron-consent/`
+- `npm run build:wc` — **production** web component → `scripts/build.js` writes `packages/apicuron-consent-wc/{widget.js,manifest.json}` with the library version (`build:wc:dev` for a development build)
 - `npm run serve:demo` — serves `projects/apicuron-consent-wc/demo/` (uses the built `widget.js`)
-- `npm run test:lib` — Karma (set `CHROME_BIN` if needed)
+- `npm test` / `npm run test:ci` — Karma watch / headless once (`ChromeHeadlessCI`; set `CHROME_BIN` if needed)
 
 ## 5. Releasing
 
