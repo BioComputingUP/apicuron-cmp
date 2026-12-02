@@ -58,6 +58,7 @@ jobs:
         uses: docker/bake-action@v6
         with:
           source: .
+          files: docker-bake.hcl
           targets: lib
           set: |
             *.cache-from=type=gha,scope=consent-lib
@@ -98,6 +99,7 @@ jobs:
       - uses: docker/bake-action@v6
         with:
           source: .
+          files: docker-bake.hcl
           targets: server
           push: true
           set: |
@@ -123,6 +125,7 @@ jobs:
       - uses: docker/bake-action@v6
         with:
           source: .
+          files: docker-bake.hcl
           targets: server
           push: true
           set: |

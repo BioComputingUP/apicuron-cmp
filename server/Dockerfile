@@ -8,7 +8,7 @@
 # this image never needs Node 16 itself. docker-bake.hcl at the repository
 # root wires the two together:
 #
-#   docker buildx bake server        # or: npm run server:build
+#   docker buildx bake -f docker-bake.hcl server   # or: npm run server:build
 
 # ---------------------------------------------------------------- development
 # Used by docker-compose.yml for both the api and dashboard services; the

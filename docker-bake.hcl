@@ -1,9 +1,9 @@
 # Builds for the CMP. `docker buildx bake server` builds the widget with
 # consent-lib/Dockerfile (Node 16) and feeds it into server/Dockerfile.
 #
-#   docker buildx bake lib                         # consent-lib/dist/out/{lib,wc,demo}
-#   docker buildx bake server                      # local image apicuron-cmp-server:local
-#   TAG=1.2.0 LATEST=true docker buildx bake server --push   # what the release workflow does
+#   docker buildx bake -f docker-bake.hcl lib                         # consent-lib/dist/out/{lib,wc,demo}
+#   docker buildx bake -f docker-bake.hcl server                      # local image apicuron-cmp-server:local
+#   TAG=1.2.0 LATEST=true docker buildx bake -f docker-bake.hcl server --push   # what the release workflow does
 
 variable "REGISTRY" { default = "ghcr.io/biocomputingup" }
 variable "TAG" { default = "local" }
