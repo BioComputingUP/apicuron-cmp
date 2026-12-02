@@ -1,6 +1,6 @@
 {
   "name": "apicuron-cmp",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Repository tooling only (formatting, hooks, commit conventions). Each project keeps its own package.json.",
   "license": "GPL-3.0-or-later",

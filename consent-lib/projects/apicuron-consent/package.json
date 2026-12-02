@@ -1,6 +1,6 @@
 {
   "name": "@biocomputingup/apicuron-consent",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "APICURON Consent Management Platform: Angular components to collect GDPR consent with ORCID sign-in.",
   "license": "GPL-3.0-or-later",
   "repository": {
