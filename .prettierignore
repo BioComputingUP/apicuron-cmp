@@ -19,4 +19,7 @@ consent-lib/packages/apicuron-consent-wc/manifest.json
 .agents/skills/grill-me/
 .agents/skills/grilling/
 .claude/
+
+# Written by release-please in its release PRs (no git hooks run there)
 CHANGELOG.md
+.release-please-manifest.json
